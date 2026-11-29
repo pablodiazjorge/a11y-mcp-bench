@@ -1,0 +1,32 @@
+@if (chart(); as chart) {
+  <details class="guide">
+    <summary class="summary">Size guide</summary>
+    <table class="table">
+      <caption class="caption">
+        {{
+          chart.caption
+        }}
+      </caption>
+      <thead>
+        <tr>
+          @for (column of chart.columns; track column) {
+            <th scope="col">{{ column }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of chart.rows; track row[0]) {
+          <tr>
+            @for (cell of row; track $index) {
+              @if ($first) {
+                <th scope="row">{{ cell }}</th>
+              } @else {
+                <td>{{ cell }}</td>
+              }
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </details>
+}

@@ -1,0 +1,58 @@
+:host {
+  display: block;
+}
+
+.heading {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-large);
+}
+
+.tab-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--color-border);
+  list-style: none;
+}
+
+/* Each tab is at least 44 px high, over the 24 px of 2.5.8. */
+.tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+}
+
+/* The shown tab is marked in more than color: bold, with a thick line under it. */
+.tab[aria-selected='true'] {
+  border-bottom-color: var(--color-accent);
+  font-weight: 700;
+}
+
+.panel {
+  padding: var(--space-3) 0;
+}
+
+/* Angular Aria makes a hidden panel inert, and leaves hiding it to the styles. */
+.panel[inert] {
+  display: none;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.facts dt {
+  font-weight: 700;
+}
+
+.facts dd {
+  margin: 0;
+}

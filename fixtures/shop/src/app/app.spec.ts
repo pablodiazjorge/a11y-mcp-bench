@@ -93,7 +93,7 @@ describe('the shell', () => {
 describe('the routes', () => {
   it.each([
     ['/catalog', 'Catalog - Shop', 'Catalog'],
-    ['/product/leather-boots', 'Product - Shop', 'Leather boots'],
+    ['/product/leather-boots', 'Leather boots - Shop', 'Leather boots'],
     ['/cart', 'Cart - Shop', 'Cart'],
     ['/checkout', 'Checkout - Shop', 'Checkout'],
     ['/no-such-page', 'Page not found - Shop', 'Page not found'],
