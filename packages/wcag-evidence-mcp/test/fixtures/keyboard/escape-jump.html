@@ -1,0 +1,72 @@
+<!doctype html>
+<!--
+  A dialog open at load, low and to the right, that holds focus until Escape closes it and gives
+  focus to the page's heading, above it and to the left, as the reference app's cart dialog does.
+  The walk's own Escape reaches the heading, which is no Tab step, so it is no jump back of 2.4.3
+  (ADR 0007). Below the heading, a row in `row-reverse` sends Tab back to the left once: a real
+  jump, which still gives a finding.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A dialog whose Escape sends focus up</title>
+    <style>
+      body {
+        margin: 0;
+        font: 14px sans-serif;
+        background: #fff;
+      }
+      main {
+        padding: 16px;
+      }
+      button {
+        width: 140px;
+        height: 32px;
+        font: inherit;
+      }
+      .reverse {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+      .dialog {
+        position: fixed;
+        top: 300px;
+        left: 400px;
+        padding: 16px;
+        border: 1px solid #333;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 id="heading" tabindex="-1">Page</h1>
+      <div class="reverse">
+        <button id="r1">r1</button>
+        <button id="r2">r2</button>
+      </div>
+    </main>
+    <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-label="Notice">
+      <button id="ok">OK</button>
+      <button id="cancel">Cancel</button>
+    </div>
+    <script>
+      const dialog = document.getElementById('dialog');
+      const ok = document.getElementById('ok');
+      const cancel = document.getElementById('cancel');
+      dialog.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          dialog.remove();
+          document.getElementById('heading').focus();
+          return;
+        }
+        if (event.key !== 'Tab') return;
+        event.preventDefault();
+        (document.activeElement === ok ? cancel : ok).focus();
+      });
+      ok.focus();
+    </script>
+  </body>
+</html>

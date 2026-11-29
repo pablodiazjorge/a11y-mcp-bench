@@ -4,7 +4,9 @@ Notable changes to this project, one section per release. The format follows [Ke
 
 ## Unreleased
 
-Nothing yet.
+### Fixed
+
+- **2.4.3 Focus Order** no longer reports a jump back to the element that the walk's own Escape gives focus to, such as a heading that a page focuses when its dialog closes: that move is not a Tab step. Before, such a dialog gave a false finding on a page with no defect, such as the reference app's cart dialog ([ADR 0007](docs/adr/0007-keyboard-checks.md)).
 
 ## [0.1.0](https://github.com/pablodiazjorge/a11y-mcp-bench/releases/tag/v0.1.0)
 

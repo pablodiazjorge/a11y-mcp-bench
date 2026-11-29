@@ -378,6 +378,11 @@ export async function walkKeyboard(
       escapes += 1;
       escaped = true;
       await keyboard.press('Escape');
+      // The stop that Escape reached is not a Tab step, and 2.4.3 concerns the Tab order (ADR 0007):
+      // compared with the last stop before Escape, it would score the walk's own key as a jump
+      // back, as when a dialog closes and gives focus to a heading above it. Only the forward walk
+      // scores jumps, so the backward walk needs nothing.
+      if (direction === 'forward') before = null;
       await stopAt(await keyboard.focused(), direction);
       const members = new Set(cycle);
       let left = false;
