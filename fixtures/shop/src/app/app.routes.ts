@@ -18,6 +18,15 @@ export const routes: Routes = [
     path: 'cart',
     title: 'Cart',
     loadComponent: () => import('./pages/cart/cart-page').then((m) => m.CartPage),
+    // The cart's dialog has a URL of its own, so that an audit can open it (ADR 0010, decision 7),
+    // and opens over the cart, which its close button and Escape go back to.
+    children: [
+      {
+        path: 'added',
+        title: 'Added to the cart',
+        loadComponent: () => import('./pages/cart/cart-added-route').then((m) => m.CartAddedRoute),
+      },
+    ],
   },
   {
     path: 'checkout',

@@ -1,5 +1,106 @@
-/* Not empty, so that Angular emulates encapsulation and a finding names this component (ADR 0010);
-   scripts/repo-checks.app.ts checks it. */
 :host {
   display: block;
+}
+
+/* Text for screen readers only, such as the product in "Remove Linen shirt, size M". */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  align-items: flex-end;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.product {
+  flex: 1 1 12rem;
+}
+
+.name {
+  font-weight: 700;
+}
+
+.size {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.label {
+  font-weight: 700;
+}
+
+.quantity {
+  width: 5rem;
+  min-height: 2.5rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  font: inherit;
+}
+
+.error {
+  max-width: 14rem;
+  margin: 0;
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+.price {
+  min-width: 6rem;
+  margin: 0;
+  font-weight: 700;
+  text-align: end;
+}
+
+/* The button is 40 px high, over the 24 px of 2.5.8. */
+.remove {
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-accent);
+  border-radius: 4px;
+  background: var(--color-background);
+  color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.subtotal {
+  margin: var(--space-3) 0;
+  font-size: var(--font-size-large);
+}
+
+.checkout {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border-radius: 4px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
+  text-decoration: none;
 }

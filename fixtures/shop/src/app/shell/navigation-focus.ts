@@ -42,6 +42,12 @@ export class NavigationFocus {
   }
 
   private focusPage(): void {
+    // A page that opens a modal dialog, such as `/cart/added`, gives focus to the dialog, which
+    // keeps it there: a heading behind the dialog is hidden from screen readers. Only a dialog
+    // open in the CDK's overlay counts, which the CDK removes when it closes; another element
+    // with `aria-modal`, such as a closed `<dialog>`, does not.
+    const open = '.cdk-overlay-container [role="dialog"][aria-modal="true"]';
+    if (this.document.querySelector(open) !== null) return;
     const main = this.document.getElementById('main');
     const target = main?.querySelector<HTMLElement>('h1') ?? main;
     if (target === null || target === undefined) return;

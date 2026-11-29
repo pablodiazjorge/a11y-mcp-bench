@@ -10,20 +10,23 @@ import {
 } from '@angular/common/http';
 import { DOCUMENT, inject, InjectionToken } from '@angular/core';
 import { NEVER, type Observable, of, throwError } from 'rxjs';
+import { CART_PATH } from './cart-api';
+import type { CartLine } from './product';
 import { filterProducts, PRODUCTS_PATH, readFilter } from './products-api';
 import { PRODUCTS } from './products';
 
 /**
- * How the mock API answers: with the data, never (the loading state), or with an error. The page's
- * URL chooses it, as `?mock=loading` or `?mock=error`, so that an audit or a test can reach each
- * state by loading a URL; any other value, or none, gives the data.
+ * How the mock API answers: with the data, with the data and a cart that holds a few lines, never
+ * (the loading state), or with an error. The page's URL chooses it, as `?mock=cart`,
+ * `?mock=loading` or `?mock=error`, so that an audit or a test can reach each state by loading a
+ * URL; any other value, or none, gives the data, with an empty cart.
  */
-export type MockMode = 'data' | 'loading' | 'error';
+export type MockMode = 'data' | 'cart' | 'loading' | 'error';
 
 /** Reads the mode from the query string of the page's URL, such as `?mock=error`. */
 export function readMockMode(search: string): MockMode {
   const value = new URLSearchParams(search).get('mock');
-  return value === 'loading' || value === 'error' ? value : 'data';
+  return value === 'cart' || value === 'loading' || value === 'error' ? value : 'data';
 }
 
 /**
@@ -55,9 +58,28 @@ const answer = (request: HttpRequest<unknown>, body: unknown) =>
 const failure = (request: HttpRequest<unknown>, status: number, statusText: string) =>
   throwError(() => new HttpErrorResponse({ status, statusText, url: request.url }));
 
-/** Answers a request of the API, at `url`, in the data mode. */
-function serve(request: HttpRequest<unknown>, url: URL): Observable<HttpResponse<unknown>> {
+/** A line of the sample cart, with the product's name and price from the catalog. */
+function sampleLine(productId: string, size: string, quantity: number): CartLine {
+  const product = PRODUCTS.find((each) => each.id === productId);
+  if (product === undefined) throw new Error(`the catalog has no product ${productId}`);
+  return { productId, name: product.name, size, quantity, priceCents: product.priceCents };
+}
+
+/** The cart of the cart mode: three lines, one of them for a product in one size. */
+export const SAMPLE_CART: readonly CartLine[] = [
+  sampleLine('linen-shirt', 'M', 1),
+  sampleLine('leather-boots', '42', 1),
+  sampleLine('wool-scarf', 'One size', 2),
+];
+
+/** Answers a request of the API, at `url`, with the data, and the sample cart in the cart mode. */
+function serve(
+  request: HttpRequest<unknown>,
+  url: URL,
+  mode: 'data' | 'cart',
+): Observable<HttpResponse<unknown>> {
   if (request.method !== 'GET') return failure(request, 405, 'Method Not Allowed');
+  if (url.pathname === CART_PATH) return answer(request, mode === 'cart' ? SAMPLE_CART : []);
   if (url.pathname === PRODUCTS_PATH) {
     return answer(request, filterProducts(PRODUCTS, readFilter(url.searchParams)));
   }
@@ -81,5 +103,5 @@ export const mockApiInterceptor: HttpInterceptorFn = (request, next) => {
   // loading state.
   if (mode === 'loading') return NEVER;
   if (mode === 'error') return failure(request, 500, 'Internal Server Error');
-  return serve(request, url);
+  return serve(request, url, mode);
 };

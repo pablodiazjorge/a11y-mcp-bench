@@ -54,3 +54,13 @@ export interface ProductFilter {
 
 /** The shop's one currency. */
 export const CURRENCY = 'EUR';
+
+/** One line of the cart: a product in one size, and how many of it. */
+export interface CartLine {
+  readonly productId: string;
+  readonly name: string;
+  readonly size: string;
+  readonly quantity: number;
+  /** The price of one item, in cents. */
+  readonly priceCents: number;
+}

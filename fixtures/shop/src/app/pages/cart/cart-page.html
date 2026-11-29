@@ -1,2 +1,51 @@
-<h1>Cart</h1>
-<p>This page is not built yet.</p>
+<h1 id="cart-heading" tabindex="-1">Cart</h1>
+<app-load-state [status]="cart.status()" what="cart" (retry)="cart.reload()" />
+@if (cart.status() === 'done') {
+  @if (cart.lines().length === 0) {
+    <p class="empty">Your cart is empty. <a routerLink="/catalog">Go to the catalog</a>.</p>
+  } @else {
+    <ul class="lines">
+      @for (line of cart.lines(); track key(line); let index = $index) {
+        @let id = key(line) + '-quantity';
+        @let wrong = invalid().has(key(line));
+        <li class="line">
+          <div class="product">
+            <a class="name" [routerLink]="['/product', line.productId]">{{ line.name }}</a>
+            <p class="size">{{ sizeText(line) }}</p>
+          </div>
+          <div class="field">
+            <label class="label" [for]="id">
+              Quantity<span class="visually-hidden"> of {{ lineName(line) }}</span>
+            </label>
+            <input
+              class="quantity"
+              type="number"
+              min="1"
+              step="1"
+              inputmode="numeric"
+              [id]="id"
+              [max]="maxQuantity"
+              [value]="line.quantity"
+              [attr.aria-invalid]="wrong ? 'true' : null"
+              [attr.aria-describedby]="wrong ? id + '-error' : null"
+              (change)="changeQuantity(line, $event)"
+            />
+            @if (wrong) {
+              <p class="error" [id]="id + '-error'">{{ quantityError }}</p>
+            }
+          </div>
+          <p class="price">{{ formatPrice(line.priceCents * line.quantity) }}</p>
+          <button class="remove" type="button" (click)="remove(line, index)">
+            Remove<span class="visually-hidden"> {{ lineName(line) }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+    <p class="subtotal">
+      Subtotal ({{ cart.count() }} {{ cart.count() === 1 ? 'item' : 'items' }}):
+      <strong>{{ formatPrice(cart.subtotalCents()) }}</strong>
+    </p>
+    <a class="checkout" routerLink="/checkout">Go to checkout</a>
+  }
+}
+<router-outlet />
