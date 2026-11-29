@@ -112,6 +112,20 @@ describe('the routes', () => {
 });
 
 describe('focus on navigation', () => {
+  it('moves to the heading when the page holds a closed element with aria-modal', async () => {
+    const closed = document.createElement('dialog');
+    closed.setAttribute('aria-modal', 'true');
+    document.body.append(closed);
+    try {
+      const { page, go } = await open('/catalog');
+      await go('/cart');
+
+      expect(document.activeElement).toBe(page.querySelector('main h1'));
+    } finally {
+      closed.remove();
+    }
+  });
+
   it('stays where it is on the first load', async () => {
     await open('/catalog');
 

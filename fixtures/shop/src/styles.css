@@ -1,5 +1,8 @@
 /* The app's global styles: its theme is its own CSS, with no component library (ADR 0010). */
 
+/* The CDK's overlay, which places the cart's dialog and its backdrop: structure only, no theme. */
+@import '@angular/cdk/overlay-prebuilt.css';
+
 /*
  * The design tokens. src/app/design/contrast.spec.ts reads every --color-* token of this file,
  * which must be written as #rrggbb, and checks the contrast of each pair of tokens that it lists:

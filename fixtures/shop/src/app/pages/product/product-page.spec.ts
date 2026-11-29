@@ -7,7 +7,8 @@ import { routes } from '../../app.routes';
 import { CartStore } from '../../cart/cart-store';
 import { MOCK_MODE, mockApiInterceptor, type MockMode } from '../../data/mock-api';
 import { ShopTitleStrategy } from '../../shell/shop-title-strategy';
-import { QUANTITY_ERROR, SIZE_ERROR } from './add-to-cart';
+import { QUANTITY_ERROR } from '../../cart/cart-store';
+import { SIZE_ERROR } from './add-to-cart';
 
 /** The shell at `/product/<id>`, with the mock API in `mode`. */
 async function open(id: string, mode: MockMode = 'data') {
@@ -228,16 +229,17 @@ describe('the choice of size', () => {
     const { option, press, add, cart } = await open('linen-shirt');
 
     await press(option('L'));
+    expect(option('L').getAttribute('aria-selected')).toBe('true');
+
     await press(add());
 
-    expect(option('L').getAttribute('aria-selected')).toBe('true');
     expect(cart()).toEqual([
       { productId: 'linen-shirt', name: 'Linen shirt', size: 'L', quantity: 1, priceCents: 3900 },
     ]);
   });
 
   it('shows the one size of a product that has no other, with no choice to make', async () => {
-    const { page, find, press, add, cart, announced } = await open('wool-scarf');
+    const { page, find, press, add, cart, router } = await open('wool-scarf');
 
     expect(page.querySelector('[role="listbox"]')).toBeNull();
     expect(find('.only-size').textContent.trim()).toBe('One size');
@@ -245,7 +247,7 @@ describe('the choice of size', () => {
     await press(add());
 
     expect(cart().map((line) => line.size)).toEqual(['One size']);
-    expect(announced()).toBe('Added to the cart: Wool scarf, quantity 1');
+    expect(router.url).toBe('/cart/added');
   });
 });
 
@@ -328,41 +330,21 @@ describe('the quantity', () => {
 });
 
 describe('"Add to cart"', () => {
-  it('adds the line, says so in the status region and shows it', async () => {
-    const { find, option, press, add, quantity, announced } = await open('linen-shirt');
+  it('adds the line and opens the cart dialog, which names it and takes focus', async () => {
+    const { option, press, add, quantity, router, cart } = await open('linen-shirt');
     await press(option('M'));
     await quantity('2');
 
     await press(add());
 
-    expect(announced()).toBe('Added to the cart: Linen shirt, size M, quantity 2');
-    expect(find('.added').textContent).toContain(
-      'Added to the cart: Linen shirt, size M, quantity 2.',
-    );
-    expect(find('.added a').getAttribute('href')).toBe('/cart');
-    expect(document.activeElement).toBe(add());
-  });
-
-  it('says it again for the same line, and the cart adds the quantities', async () => {
-    const { option, press, add, cart, region } = await open('linen-shirt').then((opened) => ({
-      ...opened,
-      region: opened.find('[role="status"]'),
-    }));
-    await press(option('M'));
-    await press(add());
-    const texts: string[] = [];
-    new MutationObserver(() => texts.push(region.textContent.trim())).observe(region, {
-      childList: true,
-      characterData: true,
-      subtree: true,
-    });
-
-    await press(add());
-    await vi.waitFor(() => {
-      expect(texts.at(-1)).toBe('Added to the cart: Linen shirt, size M, quantity 1');
-    });
-
-    expect(cart().map((line) => line.quantity)).toEqual([2]);
+    expect(router.url).toBe('/cart/added');
+    expect(cart()).toEqual([
+      { productId: 'linen-shirt', name: 'Linen shirt', size: 'M', quantity: 2, priceCents: 3900 },
+    ]);
+    const dialog = document.querySelector('[role="dialog"]');
+    const line = document.getElementById(dialog?.getAttribute('aria-describedby') ?? '');
+    expect(line?.textContent.trim()).toBe('Linen shirt, size M, quantity 2');
+    expect(dialog?.contains(document.activeElement)).toBe(true);
   });
 });
 

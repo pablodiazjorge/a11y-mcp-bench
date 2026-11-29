@@ -1,0 +1,15 @@
+<div class="header">
+  <h2 id="cart-added-heading" class="heading">Added to the cart</h2>
+  <!-- "Close", the word that a screen reader user expects of a dialog, though it leads to
+       `/cart`: the dialog lies over the cart, which closing it shows. -->
+  <button class="close" type="button" (click)="close()">Close</button>
+</div>
+<!-- The route opens the dialog only with a line to show. -->
+@if (cart.lastAdded(); as line) {
+  <p id="cart-added-line" class="line">{{ lineText(line) }}</p>
+  <p class="subtotal">Cart subtotal: {{ formatPrice(cart.subtotalCents()) }}</p>
+}
+<div class="actions">
+  <a class="action" routerLink="/catalog">Continue shopping</a>
+  <a class="action primary" routerLink="/checkout">Go to checkout</a>
+</div>

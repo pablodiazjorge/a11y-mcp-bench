@@ -7,8 +7,14 @@ import {
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import { MOCK_MODE, mockApiInterceptor, type MockMode, readMockMode } from './mock-api';
-import type { Product } from './product';
+import {
+  MOCK_MODE,
+  mockApiInterceptor,
+  type MockMode,
+  readMockMode,
+  SAMPLE_CART,
+} from './mock-api';
+import type { CartLine, Product } from './product';
 import { PRODUCTS } from './products';
 
 /** An HttpClient behind the mock API, in `mode`. */
@@ -38,6 +44,7 @@ describe('readMockMode', () => {
   it.each([
     ['?mock=loading', 'loading'],
     ['?mock=error', 'error'],
+    ['?mock=cart', 'cart'],
     ['?category=shoes&mock=error', 'error'],
     ['', 'data'],
     ['?mock=', 'data'],
@@ -49,6 +56,22 @@ describe('readMockMode', () => {
 });
 
 describe('the mock API', () => {
+  it('answers an empty cart, and the sample cart in the cart mode', async () => {
+    expect(await firstValueFrom(client('data').get<CartLine[]>('/api/cart'))).toEqual([]);
+    TestBed.resetTestingModule();
+
+    const lines = await firstValueFrom(client('cart').get<CartLine[]>('/api/cart'));
+
+    expect(lines).toEqual(SAMPLE_CART);
+    expect(lines.map((line) => line.name)).toEqual(['Linen shirt', 'Leather boots', 'Wool scarf']);
+  });
+
+  it('answers the products in the cart mode as in the data mode', async () => {
+    const products = await firstValueFrom(client('cart').get<Product[]>('/api/products'));
+
+    expect(products).toHaveLength(PRODUCTS.length);
+  });
+
   it('answers the list of products at once, with every product', async () => {
     const http = client('data');
 

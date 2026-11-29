@@ -1,16 +1,12 @@
-import { Component, computed, DOCUMENT, inject, input, linkedSignal, signal } from '@angular/core';
+import { Component, computed, DOCUMENT, inject, input, linkedSignal } from '@angular/core';
 import { Listbox, Option } from '@angular/aria/listbox';
 import { form, FormField, FormRoot, max, min, required, validate } from '@angular/forms/signals';
-import { RouterLink } from '@angular/router';
-import { addedText, CartStore } from '../../cart/cart-store';
+import { Router } from '@angular/router';
+import { CartStore, MAX_QUANTITY, QUANTITY_ERROR } from '../../cart/cart-store';
 import type { Product } from '../../data/product';
 import { StatusAnnouncer } from '../../shell/status-announcer';
 
-/** The most of one product that a single "Add to cart" takes. */
-export const MAX_QUANTITY = 10;
-
 export const SIZE_ERROR = 'Choose a size.';
-export const QUANTITY_ERROR = `Enter a whole number from 1 to ${String(MAX_QUANTITY)}.`;
 
 /** What the form holds: the size as the listbox gives it, a list of one, and the quantity. */
 interface OrderDraft {
@@ -45,7 +41,7 @@ interface OrderDraft {
  */
 @Component({
   selector: 'app-add-to-cart',
-  imports: [FormField, FormRoot, Listbox, Option, RouterLink],
+  imports: [FormField, FormRoot, Listbox, Option],
   templateUrl: './add-to-cart.html',
   styleUrl: './add-to-cart.css',
 })
@@ -53,6 +49,7 @@ export class AddToCart {
   private readonly cart = inject(CartStore);
   private readonly announcer = inject(StatusAnnouncer);
   private readonly document = inject(DOCUMENT);
+  private readonly router = inject(Router);
 
   readonly product = input.required<Product>();
 
@@ -113,9 +110,6 @@ export class AddToCart {
     return quantity.touched() && quantity.invalid() ? QUANTITY_ERROR : '';
   });
 
-  /** What the last "Add to cart" added, shown under the button. */
-  protected readonly added = signal('');
-
   private addToCart(): void {
     const { size, quantity } = this.draft();
     const product = this.product();
@@ -127,10 +121,8 @@ export class AddToCart {
       priceCents: product.priceCents,
     };
     this.cart.add(line);
-    // A later change opens the cart's dialog here, on its own route, `/cart/added` (ADR 0010,
-    // decision 7); until then, the status region says what was added, and the page shows it.
-    const text = addedText(line);
-    this.announcer.say(text);
-    this.added.set(text);
+    // The cart's dialog says what was added, on a route of its own, so that an audit can open it
+    // (ADR 0010, decision 7).
+    void this.router.navigateByUrl('/cart/added');
   }
 }
