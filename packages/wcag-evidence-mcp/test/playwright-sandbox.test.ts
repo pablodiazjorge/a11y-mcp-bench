@@ -26,6 +26,8 @@ interface Running {
   readonly pid: number;
   readonly ppid: number;
   readonly command: string;
+  /** When the process was created, on Windows only: a number that grows with time. */
+  readonly created: number | null;
 }
 
 /**
@@ -46,15 +48,22 @@ function processes(): Running[] {
         '-NoProfile',
         '-NonInteractive',
         '-Command',
-        'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId)`t$($_.ParentProcessId)`t$($_.CommandLine)" }',
+        'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId)`t$($_.ParentProcessId)`t$(if ($_.CreationDate) { $_.CreationDate.ToFileTimeUtc() } else { 0 })`t$($_.CommandLine)" }',
       ],
       options,
     );
     return listing.split('\n').flatMap((line) => {
-      const [pid, ppid, ...command] = line.replace(/\r$/, '').split('\t');
-      return pid === undefined || ppid === undefined
+      const [pid, ppid, created, ...command] = line.replace(/\r$/, '').split('\t');
+      return pid === undefined || ppid === undefined || created === undefined
         ? []
-        : [{ pid: Number(pid), ppid: Number(ppid), command: command.join('\t') }];
+        : [
+            {
+              pid: Number(pid),
+              ppid: Number(ppid),
+              command: command.join('\t'),
+              created: Number(created),
+            },
+          ];
     });
   }
   const listing = execFileSync('ps', ['-A', '-ww', '-o', 'pid=,ppid=,args='], options);
@@ -62,23 +71,38 @@ function processes(): Running[] {
     const found = /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(line);
     return found === null
       ? []
-      : [{ pid: Number(found[1]), ppid: Number(found[2]), command: found[3] ?? '' }];
+      : [
+          {
+            pid: Number(found[1]),
+            ppid: Number(found[2]),
+            command: found[3] ?? '',
+            created: null,
+          },
+        ];
   });
 }
 
-/** The processes that this test process started, and those that they started, and so on. */
+/**
+ * The processes that this test process started, and those that they started, and so on. On
+ * Windows, a process keeps the id of its parent after the parent ends, and a new process can get
+ * that id again, so the processes of another run could seem to descend from this one: a child
+ * counts only when it was created after its parent, as in `smoke.test.ts`. On Linux and macOS an
+ * orphan gets a new parent, so `ps` needs no such check, and `created` is null there.
+ */
 function descendants(): Running[] {
   const all = processes();
+  const byPid = new Map(all.map((each) => [each.pid, each]));
   const found: Running[] = [];
   const parents = new Set([process.pid]);
   for (let added = true; added;) {
     added = false;
     for (const each of all) {
-      if (parents.has(each.ppid) && !parents.has(each.pid)) {
-        parents.add(each.pid);
-        found.push(each);
-        added = true;
-      }
+      if (!parents.has(each.ppid) || parents.has(each.pid)) continue;
+      const parent = byPid.get(each.ppid)?.created ?? null;
+      if (each.created !== null && parent !== null && each.created < parent) continue;
+      parents.add(each.pid);
+      found.push(each);
+      added = true;
     }
   }
   return found;

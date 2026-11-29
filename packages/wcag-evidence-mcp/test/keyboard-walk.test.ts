@@ -33,6 +33,7 @@ beforeAll(async () => {
     'backdrop.html',
     'material-field.html',
     'reveal.html',
+    'escape-jump.html',
   ]) {
     site.page(`/${name}`, fixture(name));
   }
@@ -315,6 +316,13 @@ describe('2.4.3 Focus Order', { timeout: TIMEOUT_MS }, () => {
     const output = await audited(`/order.html?case=${kind}`, ['2.4.3']);
 
     expect(selectors(output, 'focus-order')).toStrictEqual(jumps);
+  });
+
+  it('scores no jump to the stop that its own Escape reached, and still the jump of Tab after it', async () => {
+    const output = await audited('/escape-jump.html', ['2.4.3']);
+
+    // Escape closes the dialog and gives focus to the heading, above and to its left: no jump.
+    expect(selectors(output, 'focus-order')).toStrictEqual(['#r2']);
   });
 });
 
