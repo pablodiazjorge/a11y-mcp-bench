@@ -1,0 +1,57 @@
+<form class="order" [formRoot]="order">
+  <div class="field">
+    <span id="order-size-label" class="label">Size</span>
+    @if (onlySize(); as size) {
+      <p class="only-size">{{ size }}</p>
+    } @else {
+      <ul
+        id="order-size"
+        class="sizes"
+        ngListbox
+        orientation="horizontal"
+        selectionMode="explicit"
+        [attr.aria-labelledby]="
+          sizeError() ? 'order-size-label order-size-error' : 'order-size-label'
+        "
+        aria-required="true"
+        [attr.aria-invalid]="sizeError() ? 'true' : null"
+        [formField]="order.size"
+      >
+        @for (size of product().sizes; track size) {
+          <li
+            [id]="'order-size-' + size + '-option'"
+            class="size"
+            ngOption
+            [value]="size"
+            [label]="size"
+          >
+            {{ size }}
+          </li>
+        }
+      </ul>
+      @if (sizeError(); as error) {
+        <p id="order-size-error" class="error">{{ error }}</p>
+      }
+    }
+  </div>
+  <div class="field">
+    <label class="label" for="order-quantity">Quantity</label>
+    <input
+      id="order-quantity"
+      class="quantity"
+      type="number"
+      step="1"
+      inputmode="numeric"
+      [attr.aria-invalid]="quantityError() ? 'true' : null"
+      [attr.aria-describedby]="quantityError() ? 'order-quantity-error' : null"
+      [formField]="order.quantity"
+    />
+    @if (quantityError(); as error) {
+      <p id="order-quantity-error" class="error">{{ error }}</p>
+    }
+  </div>
+  <button class="add" type="submit">Add to cart</button>
+  @if (added(); as text) {
+    <p class="added">{{ text }}. <a routerLink="/cart">View the cart</a></p>
+  }
+</form>

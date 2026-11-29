@@ -1,0 +1,31 @@
+<h2 id="product-information" class="heading">Product information</h2>
+<div class="tabs" ngTabs>
+  <ul class="tab-list" ngTabList selectedTab="details" aria-labelledby="product-information">
+    <li class="tab" id="tab-details" ngTab value="details">Details</li>
+    <li class="tab" id="tab-care" ngTab value="care">Care</li>
+    <li class="tab" id="tab-delivery" ngTab value="delivery">Delivery and returns</li>
+  </ul>
+  <div class="panel" id="panel-details" ngTabPanel value="details">
+    <ng-template ngTabContent>
+      <dl class="facts">
+        <dt>Category</dt>
+        <dd>{{ category() }}</dd>
+        <dt>Sizes</dt>
+        <dd>{{ sizes() }}</dd>
+        <dt>Product code</dt>
+        <dd>{{ product().id }}</dd>
+      </dl>
+    </ng-template>
+  </div>
+  <div class="panel" id="panel-care" ngTabPanel value="care">
+    <ng-template ngTabContent>
+      <p>{{ care() }}</p>
+    </ng-template>
+  </div>
+  <div class="panel" id="panel-delivery" ngTabPanel value="delivery">
+    <ng-template ngTabContent>
+      <p>Delivery in 2 to 4 working days, free on orders over €50.</p>
+      <p>Returns are free within 30 days, for items unworn and with their labels.</p>
+    </ng-template>
+  </div>
+</div>

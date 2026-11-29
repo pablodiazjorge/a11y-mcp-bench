@@ -1,13 +1,23 @@
 import type { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, effect, inject, input } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { filter } from 'rxjs';
 import { formatPrice, productResource } from '../../data/products-api';
 import { LoadState, type LoadStatus } from '../../shared/load-state';
+import { shopTitle } from '../../shell/shop-title-strategy';
+import { AddToCart } from './add-to-cart';
+import { ProductTabs } from './product-tabs';
+import { SizeGuide } from './size-guide';
 
-/** A placeholder for the product page, with its data and its states; a later change builds it. */
+/**
+ * A product: its name, picture, price and description, the form that adds it to the cart, its
+ * information in tabs and its size guide.
+ */
 @Component({
   selector: 'app-product-page',
-  imports: [RouterLink, LoadState],
+  imports: [AddToCart, LoadState, ProductTabs, RouterLink, SizeGuide],
   templateUrl: './product-page.html',
   styleUrl: './product-page.css',
 })
@@ -34,4 +44,19 @@ export class ProductPage {
     () => this.item()?.name ?? (this.notFound() ? 'Product not found' : 'Product'),
   );
   protected readonly formatPrice = formatPrice;
+
+  constructor() {
+    // The route's title, "Product", names no product: once the data arrives, the title names it,
+    // such as "Linen shirt - Shop", or says that it was not found. The router sets the route's
+    // title as each navigation ends, before this effect runs, so the effect runs again after each
+    // one, the next product's included.
+    const title = inject(Title);
+    const ended = toSignal(
+      inject(Router).events.pipe(filter((event) => event instanceof NavigationEnd)),
+    );
+    effect(() => {
+      ended();
+      title.setTitle(shopTitle(this.heading()));
+    });
+  }
 }

@@ -1,12 +1,18 @@
 <h1>{{ heading() }}</h1>
 <app-load-state [status]="status()" what="product" (retry)="product.reload()" />
 @if (item(); as product) {
-  @for (picture of product.images; track picture.src) {
-    <img [src]="picture.src" [alt]="picture.alt" width="240" height="200" />
-  }
-  <p>{{ formatPrice(product.priceCents) }}</p>
-  <p>{{ product.description }}</p>
-  <p>This page is not built yet.</p>
+  <div class="layout">
+    @if (product.images[0]; as picture) {
+      <img class="picture" [src]="picture.src" [alt]="picture.alt" width="240" height="200" />
+    }
+    <div class="buy">
+      <p class="price">{{ formatPrice(product.priceCents) }}</p>
+      <p class="description">{{ product.description }}</p>
+      <app-add-to-cart [product]="product" />
+    </div>
+  </div>
+  <app-product-tabs class="section" [product]="product" />
+  <app-size-guide class="section" [product]="product" />
 } @else if (notFound()) {
   <p>The shop has no product at this address. <a routerLink="/catalog">Go to the catalog</a>.</p>
 }

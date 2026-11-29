@@ -1,5 +1,33 @@
-/* Not empty, so that Angular emulates encapsulation and a finding names this component (ADR 0010);
-   scripts/repo-checks.app.ts checks it. */
 :host {
   display: block;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-5);
+  align-items: start;
+  margin-block: var(--space-3) var(--space-5);
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+  height: auto;
+  border-radius: 4px;
+}
+
+.price {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-large);
+  font-weight: 700;
+}
+
+.description {
+  margin: 0 0 var(--space-4);
+}
+
+.section {
+  margin-bottom: var(--space-5);
 }
