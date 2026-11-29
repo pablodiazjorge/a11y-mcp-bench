@@ -1,12 +1,7 @@
 // The catalog that the mock API serves (ADR 0010). Invented products, with no real brand, and a
 // picture of each on the app's own server, so that no request leaves it.
 
-import type { Product } from './product';
-
-const TOP_SIZES = ['XS', 'S', 'M', 'L', 'XL'];
-const WAIST_SIZES = ['28', '30', '32', '34', '36'];
-const SHOE_SIZES = ['38', '39', '40', '41', '42', '43', '44', '45'];
-const ONE_SIZE = ['One size'];
+import { LETTER_SIZES, ONE_SIZE, type Product, SHOE_SIZES, WAIST_SIZES } from './product';
 
 /**
  * A product's one picture, at `/images/products/<id>.svg`. Its text alternative says what the
@@ -22,7 +17,7 @@ export const PRODUCTS: readonly Product[] = [
     name: 'Linen shirt',
     category: 'tops',
     priceCents: 3900,
-    sizes: TOP_SIZES,
+    sizes: LETTER_SIZES,
     description: 'A loose shirt in washed linen, with a button-down collar.',
     images: image('linen-shirt', 'Sand-colored shirt, laid flat'),
   },
@@ -31,7 +26,7 @@ export const PRODUCTS: readonly Product[] = [
     name: 'Oxford shirt',
     category: 'tops',
     priceCents: 4500,
-    sizes: TOP_SIZES,
+    sizes: LETTER_SIZES,
     description: 'A cotton Oxford shirt with a chest pocket, cut for every day.',
     images: image('oxford-shirt', 'Light blue shirt, laid flat'),
   },
@@ -40,7 +35,7 @@ export const PRODUCTS: readonly Product[] = [
     name: 'Striped T-shirt',
     category: 'tops',
     priceCents: 1900,
-    sizes: TOP_SIZES,
+    sizes: LETTER_SIZES,
     description: 'A heavy cotton T-shirt with narrow navy stripes.',
     images: image('striped-tee', 'White T-shirt with navy stripes, laid flat'),
   },
@@ -49,7 +44,7 @@ export const PRODUCTS: readonly Product[] = [
     name: 'Merino sweater',
     category: 'tops',
     priceCents: 6900,
-    sizes: TOP_SIZES,
+    sizes: LETTER_SIZES,
     description: 'A fine-knit crew-neck sweater in merino wool.',
     images: image('merino-sweater', 'Olive green sweater, laid flat'),
   },
@@ -76,7 +71,7 @@ export const PRODUCTS: readonly Product[] = [
     name: 'Drawstring shorts',
     category: 'bottoms',
     priceCents: 2900,
-    sizes: TOP_SIZES,
+    sizes: LETTER_SIZES,
     description: 'Light cotton shorts with an elastic drawstring waist.',
     images: image('drawstring-shorts', 'Slate gray shorts, laid flat'),
   },

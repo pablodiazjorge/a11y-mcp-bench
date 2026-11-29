@@ -1,12 +1,126 @@
 <h1>Catalog</h1>
-<app-load-state [status]="status()" what="products" [done]="count()" (retry)="products.reload()" />
-@if (list(); as products) {
-  <p>This page is not built yet.</p>
-  <ul>
-    @for (product of products; track product.id) {
-      <li>
-        <a [routerLink]="['/product', product.id]">{{ product.name }}</a>
-      </li>
+
+<form class="filters" role="search" aria-labelledby="filters-heading" (submit)="apply($event)">
+  <h2 id="filters-heading" class="filters-heading">Filter products</h2>
+  <fieldset class="field">
+    <legend class="label">Category</legend>
+    <div class="choices">
+      <label class="choice">
+        <input type="radio" value="" [formField]="filters.category" />
+        All
+      </label>
+      @for (category of categories; track category.value) {
+        <label class="choice">
+          <input type="radio" [value]="category.value" [formField]="filters.category" />
+          {{ category.name }}
+        </label>
+      }
+    </div>
+  </fieldset>
+  <div class="field">
+    <label class="label" for="filter-size">Size</label>
+    <select id="filter-size" class="control" [formField]="filters.size">
+      <option value="">Any size</option>
+      @for (group of sizeGroups; track group.label) {
+        <optgroup [label]="group.label">
+          @for (size of group.sizes; track size) {
+            <option [value]="size">{{ size }}</option>
+          }
+        </optgroup>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <label class="label" for="filter-max">Maximum price, in euros</label>
+    <input
+      id="filter-max"
+      class="control price-control"
+      type="number"
+      step="1"
+      [formField]="filters.max"
+    />
+  </div>
+  <div class="field">
+    <label class="label" for="filter-keyword">Keyword</label>
+    <input id="filter-keyword" class="control" type="search" [formField]="filters.q" />
+  </div>
+  <div class="actions">
+    <button class="apply" type="submit">Apply filters</button>
+    <button class="clear" type="button" (click)="clear()">Clear filters</button>
+  </div>
+</form>
+
+<section class="results">
+  <h2 #results id="results" class="results-heading" tabindex="-1">{{ heading() }}</h2>
+  <app-load-state
+    [status]="status()"
+    what="products"
+    [done]="count()"
+    [data]="list()"
+    (retry)="products.reload()"
+  />
+  @if (list() !== undefined) {
+    @let view = shown();
+    <p class="count">{{ count() }}</p>
+    @if (view.items.length > 0) {
+      <ul class="products">
+        @for (product of view.items; track product.id) {
+          <li class="card">
+            <a class="card-link" [routerLink]="['/product', product.id]">
+              @if (product.images[0]; as picture) {
+                <img class="picture" [src]="picture.src" alt="" width="240" height="200" />
+              }
+              <h3 class="name">{{ product.name }}</h3>
+            </a>
+            <p class="price">{{ formatPrice(product.priceCents) }}</p>
+          </li>
+        }
+      </ul>
     }
-  </ul>
-}
+    @if (view.pages > 1) {
+      <nav class="pagination" aria-label="Pagination">
+        <p class="position">Page {{ view.page }} of {{ view.pages }}</p>
+        <ul class="pages">
+          @if (view.page > 1) {
+            <li>
+              <a
+                class="page-link"
+                [routerLink]="[]"
+                [queryParams]="{ page: pageParam(view.page - 1) }"
+                queryParamsHandling="merge"
+                [state]="toResults"
+                >Previous</a
+              >
+            </li>
+          }
+          @for (number of pageNumbers(); track number) {
+            <li>
+              <a
+                class="page-link"
+                [routerLink]="[]"
+                [queryParams]="{ page: pageParam(number) }"
+                queryParamsHandling="merge"
+                [state]="toResults"
+                [attr.aria-current]="number === view.page ? 'page' : null"
+                [attr.aria-label]="'Page ' + number"
+                >{{ number }}</a
+              >
+            </li>
+          }
+          @if (view.page < view.pages) {
+            <li>
+              <a
+                class="page-link"
+                [routerLink]="[]"
+                [queryParams]="{ page: pageParam(view.page + 1) }"
+                queryParamsHandling="merge"
+                [state]="toResults"
+                >Next</a
+              >
+            </li>
+          }
+        </ul>
+      </nav>
+    }
+  }
+</section>

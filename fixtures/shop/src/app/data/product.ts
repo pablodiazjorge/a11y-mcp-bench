@@ -5,6 +5,23 @@ export const CATEGORIES = ['tops', 'bottoms', 'shoes', 'accessories'] as const;
 
 export type Category = (typeof CATEGORIES)[number];
 
+/** The name of each category, as the shop shows it. */
+export const CATEGORY_NAMES: Readonly<Record<Category, string>> = {
+  tops: 'Tops',
+  bottoms: 'Bottoms',
+  shoes: 'Shoes',
+  accessories: 'Accessories',
+};
+
+/** Sizes by letter, for tops, shorts and belts, smallest first. */
+export const LETTER_SIZES: readonly string[] = ['XS', 'S', 'M', 'L', 'XL'];
+/** Waist sizes in inches, for trousers and jeans. */
+export const WAIST_SIZES: readonly string[] = ['28', '30', '32', '34', '36'];
+/** European shoe sizes. */
+export const SHOE_SIZES: readonly string[] = ['38', '39', '40', '41', '42', '43', '44', '45'];
+/** The one size of a scarf, a bag or a hat. */
+export const ONE_SIZE: readonly string[] = ['One size'];
+
 /** A picture of a product, with the text that stands for it. */
 export interface ProductImage {
   /** A path on the app's own server, under `/images/`. */
