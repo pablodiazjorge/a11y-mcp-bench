@@ -1,5 +1,187 @@
-/* Not empty, so that Angular emulates encapsulation and a finding names this component (ADR 0010);
-   scripts/repo-checks.app.ts checks it. */
 :host {
   display: block;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  align-items: flex-end;
+  margin-block: var(--space-3) var(--space-5);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+}
+
+.filters-heading {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--font-size-large);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.label {
+  padding: 0;
+  font-weight: 700;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+
+.choice {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  cursor: pointer;
+}
+
+/* Chromium draws a radio button 13 px wide. At 24 px, it meets 2.5.8 by its own size, not only by
+   the space around it, which a narrower layout could take away. */
+.choice input {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.control {
+  min-height: 2.5rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.price-control {
+  width: 8rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.apply,
+.clear {
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-accent);
+  border-radius: 4px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.apply {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.clear {
+  background: var(--color-background);
+  color: var(--color-accent);
+}
+
+.results-heading {
+  margin: 0;
+  font-size: var(--font-size-large);
+}
+
+.count {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.card-link {
+  display: block;
+  color: var(--color-link);
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.name {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-base);
+}
+
+.price {
+  margin: 0;
+  font-weight: 700;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  margin-top: var(--space-5);
+}
+
+.position {
+  margin: 0;
+}
+
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each link is a target of at least 44 by 44 px, well over the 24 px of 2.5.8. */
+.page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+}
+
+/* The current page is marked in more than color: filled, bold and not underlined. */
+.page-link[aria-current='page'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
+  text-decoration: none;
 }

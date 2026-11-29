@@ -1,4 +1,4 @@
-import { Component, DestroyRef, effect, inject, input, output } from '@angular/core';
+import { Component, DestroyRef, effect, inject, input, output, untracked } from '@angular/core';
 import { StatusAnnouncer } from '../shell/status-announcer';
 
 /** Where a page's data stands. */
@@ -22,6 +22,12 @@ export class LoadState {
   readonly what = input.required<string>();
   /** What the status region says once the data has arrived, such as "16 products"; nothing by default. */
   readonly done = input('');
+  /**
+   * The data that the page shows, if the page gives it. Each new value has the region say the
+   * `done` text again, even when the text is the same, as when a new filter of the catalog finds
+   * as many products as the last one.
+   */
+  readonly data = input<unknown>();
   /** The user asks to load the data again. */
   readonly retry = output();
 
@@ -29,9 +35,15 @@ export class LoadState {
     const announcer = inject(StatusAnnouncer);
     effect(() => {
       const status = this.status();
-      announcer.say(
-        status === 'loading' ? `Loading ${this.what()}…` : status === 'done' ? this.done() : '',
-      );
+      // Read so that each new list says the `done` text again.
+      this.data();
+      const text =
+        status === 'loading' ? `Loading ${this.what()}…` : status === 'done' ? this.done() : '';
+      // The effect depends on its inputs alone, whatever `say` reads: a dependency on the
+      // region's text would run it again at each change of that text, without end.
+      untracked(() => {
+        announcer.say(text);
+      });
     });
     inject(DestroyRef).onDestroy(() => {
       announcer.say('');

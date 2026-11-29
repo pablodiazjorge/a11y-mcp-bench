@@ -43,9 +43,10 @@ describe('the shell', () => {
     expect(page.querySelectorAll('header')).toHaveLength(1);
     expect(page.querySelectorAll('footer')).toHaveLength(1);
     expect(page.querySelectorAll('main')).toHaveLength(1);
-    const navigations = [...page.querySelectorAll('nav')];
+    // The pages' own navigations, such as the catalog's pagination, are inside `main`.
+    const navigations = [...page.querySelectorAll('nav')].filter((nav) => !nav.closest('main'));
     expect(navigations.map((nav) => nav.getAttribute('aria-label'))).toEqual(['Main']);
-    const links = [...page.querySelectorAll('nav a')].map((link) => link.textContent.trim());
+    const links = [...page.querySelectorAll('header nav a')].map((link) => link.textContent.trim());
     expect(links).toEqual(['Catalog', 'Cart', 'Checkout']);
   });
 

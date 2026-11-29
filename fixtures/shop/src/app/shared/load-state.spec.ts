@@ -33,6 +33,18 @@ describe('LoadState', () => {
     expect(announced()).toBe('16 products');
   });
 
+  it('has the region say the same text again for new data, as for a new filter', async () => {
+    const { fixture, announced } = await render('done', '4 products');
+    expect(announced()).toBe('4 products');
+    // How the region says a text again is StatusAnnouncer's part, tested on its own.
+    const say = vi.spyOn(TestBed.inject(StatusAnnouncer), 'say');
+
+    fixture.componentRef.setInput('data', ['the shoes']);
+    await fixture.whenStable();
+
+    expect(say.mock.calls).toEqual([['4 products']]);
+  });
+
   it('shows an error as an alert, with a button to try again, and silences the region', async () => {
     const { fixture, element, announced } = await render('error');
     let retried = 0;
