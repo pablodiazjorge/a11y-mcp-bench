@@ -1,9 +1,11 @@
 import {
+  afterRenderEffect,
   booleanAttribute,
   Component,
   computed,
   contentChild,
   Directive,
+  DOCUMENT,
   inject,
   input,
 } from '@angular/core';
@@ -19,6 +21,30 @@ export function fieldId(name: string): string {
 }
 
 /**
+ * The focused element when part of it, or of the room that its `scroll-margin` keeps for its
+ * focus indicator, is outside the viewport, in a new object each time, so that the same element
+ * pushed out twice is scrolled twice; otherwise `null`. A control that ends exactly at the edge
+ * of the window would have its indicator cut off.
+ */
+function focusedOutOfView(document: Document): { element: Element } | null {
+  const element = document.activeElement;
+  const view = document.defaultView;
+  if (element === null || element === document.body || view === null) return null;
+  const box = element.getBoundingClientRect();
+  const style = view.getComputedStyle(element);
+  const margin = (value: string) => {
+    const pixels = Number.parseFloat(value);
+    return Number.isNaN(pixels) ? 0 : pixels;
+  };
+  const inView =
+    box.top - margin(style.scrollMarginTop) >= 0 &&
+    box.left - margin(style.scrollMarginLeft) >= 0 &&
+    box.bottom + margin(style.scrollMarginBottom) <= view.innerHeight &&
+    box.right + margin(style.scrollMarginRight) <= view.innerWidth;
+  return inView ? null : { element };
+}
+
+/**
  * The control of an `app-field`: an `<input>`, a `<select>` or a checkbox that a Signal Forms
  * field binds (`[formField]`). It gives the control its `id`, ties it to the field's hint and
  * error with `aria-describedby`, and sets `aria-invalid` once the field is touched and invalid
@@ -27,6 +53,12 @@ export function fieldId(name: string): string {
  * The `id` comes from the field's name in the form, such as `checkout-shipping-city`: fixed from
  * one load to the next, unique in the form, and with no number at its end, which a finding's
  * identifier would drop as a counter (ADR 0004).
+ *
+ * When the error shows or goes, the form below it moves. The error shows as the user leaves the
+ * field, so the control that has just taken focus is the one that moves: near the bottom of the
+ * window, it would leave the screen, and a keyboard user would lose where they are. Once the
+ * error is drawn, the focused control is scrolled back into view, only when part of it is out,
+ * and by the least distance; focus does not move.
  */
 @Directive({
   selector: '[appFieldControl]',
@@ -57,6 +89,23 @@ export class FieldControl {
     ].filter((id) => id !== '');
     return ids.length === 0 ? null : ids.join(' ');
   });
+
+  constructor() {
+    const document = inject(DOCUMENT);
+    // `undefined` until the first render, when no error has shown or gone yet.
+    let shown: string | undefined;
+    afterRenderEffect({
+      earlyRead: () => {
+        const error = this.error();
+        const changed = shown !== undefined && error !== shown;
+        shown = error;
+        return changed ? focusedOutOfView(document) : null;
+      },
+      write: (pushed) => {
+        pushed()?.element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      },
+    });
+  }
 }
 
 /**

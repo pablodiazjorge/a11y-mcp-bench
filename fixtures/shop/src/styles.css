@@ -67,6 +67,15 @@ a {
   outline-offset: var(--focus-offset);
 }
 
+/* A form control scrolled into view, as a field does when its error moves the control with focus,
+   keeps its focus indicator on screen too, with some room around it. */
+input,
+select,
+textarea,
+button {
+  scroll-margin: calc(var(--focus-width) + var(--focus-offset) + var(--space-2));
+}
+
 /* Motion is short, and none at all for those who ask the system for less. */
 @media (prefers-reduced-motion: reduce) {
   *,

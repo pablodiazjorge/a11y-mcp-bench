@@ -120,6 +120,91 @@ describe('AppField', () => {
     },
   );
 
+  describe('when an error moves the control that has focus', () => {
+    /** Gives the country focus, at `top` in a window of jsdom's 768 px, and watches its scroll. */
+    async function focusCountryAt(top: number) {
+      const tools = await host();
+      const country = tools.find<HTMLSelectElement>('#sample-country');
+      country.focus();
+      vi.spyOn(country, 'getBoundingClientRect').mockReturnValue(
+        DOMRect.fromRect({ x: 16, y: top, width: 384, height: 40 }),
+      );
+      // jsdom does not scroll, and has no `scrollIntoView`.
+      const scroll = vi.fn();
+      country.scrollIntoView = scroll;
+      return { ...tools, country, scroll };
+    }
+
+    it('scrolls it back into view, by the least distance, when the error pushed it out', async () => {
+      const { find, leave, country, scroll } = await focusCountryAt(740);
+
+      // The city's error shows as the user leaves it, above the country, which has focus.
+      await leave(find('#sample-city'));
+
+      expect(find('#sample-city-error')).toBeTruthy();
+      expect(scroll).toHaveBeenCalledExactlyOnceWith({ block: 'nearest', inline: 'nearest' });
+      expect(document.activeElement).toBe(country);
+    });
+
+    it('leaves the page where it is when the control is still in view', async () => {
+      const { find, leave, country, scroll } = await focusCountryAt(400);
+
+      await leave(find('#sample-city'));
+
+      expect(find('#sample-city-error')).toBeTruthy();
+      expect(scroll).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(country);
+    });
+
+    it("scrolls it back when it ends at the window's edge, with no room for its focus ring", async () => {
+      // The window of jsdom is 768 px high, and the country ends exactly there. Its scroll
+      // margin, the room for its ring, is 13 px, as the app's styles give a form control.
+      const realStyle = window.getComputedStyle.bind(window);
+      const { find, leave, country, scroll } = await focusCountryAt(728);
+      // jsdom does not compute `scroll-margin`, so the country's style says it here.
+      const margins = {
+        scrollMarginTop: '13px',
+        scrollMarginRight: '13px',
+        scrollMarginBottom: '13px',
+        scrollMarginLeft: '13px',
+      } as unknown as CSSStyleDeclaration;
+      vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) =>
+        element === country ? margins : realStyle(element, pseudo),
+      );
+
+      await leave(find('#sample-city'));
+
+      expect(scroll).toHaveBeenCalledExactlyOnceWith({ block: 'nearest', inline: 'nearest' });
+    });
+
+    it('scrolls it back when the error disappears and moves it up out of view', async () => {
+      const { find, leave, set, scroll } = await focusCountryAt(-30);
+      const city = find<HTMLInputElement>('#sample-city');
+      await leave(city);
+      scroll.mockClear();
+
+      await set(city, 'Dublin');
+
+      expect(scroll).toHaveBeenCalledOnce();
+    });
+
+    it("does not scroll on a field's first render, as when the billing fields appear", async () => {
+      const outside = document.createElement('button');
+      document.body.append(outside);
+      outside.focus();
+      vi.spyOn(outside, 'getBoundingClientRect').mockReturnValue(
+        DOMRect.fromRect({ x: 16, y: 900, width: 120, height: 40 }),
+      );
+      const scroll = vi.fn();
+      outside.scrollIntoView = scroll;
+
+      await host();
+
+      expect(scroll).not.toHaveBeenCalled();
+      outside.remove();
+    });
+  });
+
   it('puts the label of a checkbox after the box on screen only, and first in the page', async () => {
     const { find } = await host();
 

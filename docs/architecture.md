@@ -60,7 +60,7 @@ The reference app, in `fixtures/shop`, follows [ADR 0010](adr/0010-reference-app
 - **Catalog:** its filters and page number live in the URL's query string, and the shell's status region says how many products match.
 - **Product:** its size choice and tabs come from Angular Aria, its size guide is a native `<details>`, and "Add to cart" opens the cart's dialog.
 - **Cart:** its dialog is a dialog of the CDK on a route of its own, `/cart/added`. The cart is read once from the API and then changes in memory, with no write.
-- **Checkout:** a form in Signal Forms whose fields use the app's field component, `shared/field.ts`, which ties each error to its control; a submission with errors shows a summary of them, and one without sends the order.
+- **Checkout:** a form in Signal Forms whose fields use the app's field component, `shared/field.ts`, which ties each error to its control and, when an error moves the control that has focus out of the window, scrolls that control back into view; a submission with errors shows a summary of them, and one without sends the order.
 
 Its data comes from a mock API: an interceptor, an Angular function that sees each request of the app, answers those under `/api/` from the catalog bundled with the app, at once and with no request to the network. Its one write, an order placed, gets a fixed number; no page sends it at load. `?mock=cart` in the page's URL gives a cart with a few lines, `?mock=order-error` the same cart and an order that cannot be placed, and `?mock=loading` or `?mock=error` the other states; only the interceptor reads it.
 
