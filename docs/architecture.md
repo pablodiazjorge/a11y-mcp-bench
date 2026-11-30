@@ -1,6 +1,6 @@
 # Architecture
 
-The repository has six parts, and the dependencies between them run one way. `npm run check:deps` checks the main boundaries as part of the local gate (`npm run ci`). This page shows who takes part in a study, what each part may depend on, how the server is split inside and how that is checked.
+The repository has seven parts, and the dependencies between them run one way. `npm run check:deps` checks the main boundaries as part of the local gate (`npm run ci`). This page shows who takes part in a study, what each part may depend on, how the server is split inside and how that is checked.
 
 The reasons are in seven ADRs (architecture decision records):
 
@@ -43,16 +43,17 @@ sequenceDiagram
 
 ## The parts
 
-Only `scripts`, `docs`, the server and the first files of the app exist today: the server answers MCP requests and has two tools, `audit_route` and `explain_criterion`, and one resource for each of its twelve criteria. The [roadmap](../README.md#roadmap) says when each of the others arrives.
+Only `scripts`, `docs`, the server, the first files of the app and its end-to-end flows exist today: the server answers MCP requests and has two tools, `audit_route` and `explain_criterion`, and one resource for each of its twelve criteria. The [roadmap](../README.md#roadmap) says when each of the others arrives.
 
-| Path                         | Part                                                                           | Depends on                                               | Exists today |
-| ---------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------- | ------------ |
-| `packages/wcag-evidence-mcp` | The MCP server, which is published on its own                                  | Nothing else in the repository                           | One tool     |
-| `fixtures/shop`              | The reference Angular app and its unit tests                                   | Nothing else in the repository                           | Its shell    |
-| `fixtures/defects`           | One folder per seeded defect: a patch, its metadata and its test               | `fixtures/shop`, as the target of the patches            | No           |
-| `bench`                      | The harness (runner, grader, statistics, report), preregistrations and results | The two fixtures and the server's tool contract, as data | No           |
-| `scripts`                    | Repository checks                                                              | Nothing else in the repository                           | Yes          |
-| `docs`                       | ADRs and guides                                                                | Nothing (no code)                                        | Yes          |
+| Path                         | Part                                                                           | Depends on                                                                                     | Exists today |
+| ---------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- | ------------ |
+| `packages/wcag-evidence-mcp` | The MCP server, which is published on its own                                  | Nothing else in the repository                                                                 | One tool     |
+| `fixtures/shop`              | The reference Angular app and its unit tests                                   | Nothing else in the repository                                                                 | Its shell    |
+| `fixtures/shop-e2e`          | The app's end-to-end flows with axe-core, which the agent does not receive     | The build of `fixtures/shop`, as files to serve, and `scripts` for the server that serves them | Yes          |
+| `fixtures/defects`           | One folder per seeded defect: a patch, its metadata and its test               | `fixtures/shop`, as the target of the patches                                                  | No           |
+| `bench`                      | The harness (runner, grader, statistics, report), preregistrations and results | `fixtures/shop`, `fixtures/defects` and the server's tool contract, as data                    | No           |
+| `scripts`                    | Repository checks, and a static server for the app's build                     | Nothing else in the repository                                                                 | Yes          |
+| `docs`                       | ADRs and guides                                                                | Nothing (no code)                                                                              | Yes          |
 
 The reference app, in `fixtures/shop`, follows [ADR 0010](adr/0010-reference-app-architecture.md): its routes, building blocks, forms, mock API, Lighthouse budgets and tools. Today it is an npm workspace with Angular 22.3. It has its shell (a skip link, a banner with the main navigation, the main content and a footer), its design tokens in `src/styles.css` and the four routes of ADR 0010:
 
@@ -65,6 +66,12 @@ Its data comes from a mock API: an interceptor, an Angular function that sees ea
 
 It has its own toolchain, since the root's rules forbid the decorators that Angular needs. The Angular CLI builds it and runs its unit tests with the root's Vitest. Its own ESLint configuration, `fixtures/shop/eslint.config.mjs`, lints it with Angular's template accessibility rules, and its own `tsconfig.json` sets its TypeScript. `npm run ci` ends with `npm run ci --workspace shop`, the app's own gate: lint, type check, build and unit tests.
 
+The app's end-to-end flows are in `fixtures/shop-e2e`, a workspace of their own, outside the app: the agent of a study receives a copy of `fixtures/shop` and must not see the tests that grade it, which run from outside its copy ([ADR 0002](adr/0002-methodology.md)). Nothing in `fixtures/shop` names the folder: the tests find each element by its role and accessible name. Where such hidden tests live is for the ADR of the harness to decide ([ADR 0003](adr/0003-monorepo-layout.md)), so this place is provisional until then.
+
+- **What they do:** they serve the app's production build with `scripts/static-server.ts` on `127.0.0.1`, drive it in Chromium through `playwright-core`, with a mouse on a desktop and with taps on a phone (Playwright's Pixel 7), and run every axe-core rule tagged WCAG 2.x A or AA, `target-size` included, at each state. A state with a violation fails.
+- **The flows:** browse (the catalog, a filter, a page of results and a product), buy (a size, "Add to cart", the cart's dialog, a new quantity and a removed line) and check out (the summary of errors, a billing address apart, the confirmation and an order that fails), plus the loading and error states of each page by URL.
+- **How to run them:** `npm run test:e2e`, after a build of the app (`npm run build --workspace shop`, which `npm run ci` runs). `SHOP_BUILD` names another build folder to serve, by its absolute path, and `SHOP_URL` an app that is already served, so the same tests can check any copy of the app. `npm run ci:full`, which CI runs on each OS, is `npm run ci` followed by them.
+
 The tool contract, `packages/wcag-evidence-mcp/tools.contract.json`, is what the server shows an MCP client: see [The tool contract](#the-tool-contract). The harness reads it as a file and never imports the server's code.
 
 Each arrow is a dependency from the table above. A part with no arrow leaving it depends on no other part. `docs` holds no code and is not drawn.
@@ -74,12 +81,15 @@ flowchart TD
   bench["bench"]
   defects["fixtures/defects"]
   shop["fixtures/shop"]
+  e2e["fixtures/shop-e2e"]
   server["packages/wcag-evidence-mcp"]
   scripts["scripts"]
 
   bench -->|"reads as data"| defects
   bench -->|"reads as data"| shop
   defects -->|"patches"| shop
+  e2e -->|"serves its build, imports no code"| shop
+  e2e -->|"imports the static server"| scripts
   bench -.->|"reads the tool contract, imports no code"| server
 ```
 
@@ -299,8 +309,9 @@ The command runs [dependency-cruiser](https://github.com/sverweij/dependency-cru
 | `server-adapter-imports-no-other-adapter`   | One adapter of the server importing another                                                                                                                                          |
 | `server-wires-adapters-only-in-bin`         | A file of the server importing an adapter, unless it is in an adapter's folder, is `src/bin.ts`, or is not published (a test or a configuration file at the server's root)           |
 | `nothing-imports-server-bin`                | Any file importing the server's binary, `src/bin.ts`, or its build, `dist/bin.js`                                                                                                    |
+| `shop-e2e-imports-no-other-part`            | `fixtures/shop-e2e` importing anything from `packages`, `bench` or another folder of `fixtures`                                                                                      |
 
-The first eight rules come from ADR 0003 and the last four from ADR 0004. Details of how the rules read the code:
+The first eight rules come from ADR 0003 and the next four from ADR 0004. The last one was added with the end-to-end flows, not by an ADR: it keeps them apart from the code they test, and lets them import `scripts`, for the static server, which the harness will need beside them wherever it runs them. Details of how the rules read the code:
 
 - An `import type` counts as an import in every rule, and so does a type that a JavaScript file takes in a JSDoc comment. A Node built-in loaded with `process.getBuiltinModule` counts as an import of it.
 - The rules for the core and the adapters skip the server's code that is not published: the tests (files named `*.test.*`, and the server's top-level `test` folder) and the configuration files at its root. So a test may import any adapter. No file may import the binary, tests included.
@@ -321,4 +332,4 @@ A rule for a part that does not exist yet checks nothing until the part's first 
 npm run --silent deps:graph
 ```
 
-The command prints the imports between the files of `packages`, `fixtures`, `bench` and `scripts` as a Mermaid diagram (a text format for diagrams that GitHub renders). `--silent` keeps npm's own lines out of the output. To see the diagram, paste the output into a `mermaid` code block in any Markdown file or comment on GitHub. Today it shows only `scripts` and the server.
+The command prints the imports between the files of `packages`, `fixtures`, `bench` and `scripts` as a Mermaid diagram (a text format for diagrams that GitHub renders). `--silent` keeps npm's own lines out of the output. To see the diagram, paste the output into a `mermaid` code block in any Markdown file or comment on GitHub. Today it shows `scripts`, the server, the app and the app's end-to-end flows.

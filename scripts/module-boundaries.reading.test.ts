@@ -69,6 +69,13 @@ describe('what the module boundaries read', { timeout: 60_000 }, () => {
         resolved: 'fixtures/defects/missing-label/metadata.json',
       }),
     );
+    expect(imports).toContainEqual(
+      expect.objectContaining({
+        source: 'fixtures/shop-e2e/support/shop.ts',
+        resolved: 'scripts/lines.ts',
+      }),
+    );
+    expect(typesOf('fixtures/shop-e2e/support/shop.ts', 'dev-tool')).toContain('npm-dev');
   });
 
   // The server's package has no `exports` or `main`, so an import by its name leads nowhere:

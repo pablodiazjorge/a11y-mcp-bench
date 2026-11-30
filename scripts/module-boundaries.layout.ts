@@ -181,6 +181,19 @@ export const LAYOUT: Tree = {
     "import { value } from 'runtime-lib';\nimport { total } from './cart';\nexport const shown = total + value;\n",
   'fixtures/shop/src/cart.ts': 'export const total = 0;\n',
   'fixtures/shop/serve.config.ts': "import { join } from 'node:path';\nexport default join('a');\n",
+  // The end-to-end flows: their own packages and the static server in `scripts/`.
+  'fixtures/shop-e2e/package.json': manifest({
+    name: 'shop-e2e',
+    devDependencies: { 'dev-tool': '1.0.0' },
+  }),
+  'fixtures/shop-e2e/support/shop.ts': [
+    "import { value } from 'dev-tool';",
+    "import { countLines } from '../../../scripts/lines.ts';",
+    "export const shop = countLines('') + value;",
+    '',
+  ].join('\n'),
+  'fixtures/shop-e2e/tests/browse.test.ts':
+    "import { shop } from '../support/shop.ts';\nexport const seen = shop;\n",
   'fixtures/defects/missing-label/metadata.json': '{ "criterion": "1.3.1" }\n',
   'fixtures/defects/missing-label/defect.test.ts':
     "import { total } from '../../shop/src/cart.ts';\nexport const seen = total;\n",
