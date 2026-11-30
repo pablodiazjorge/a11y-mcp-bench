@@ -21,11 +21,12 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
-    "typecheck": "tsc -p tsconfig.json && tsc -p packages/wcag-evidence-mcp/tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p packages/wcag-evidence-mcp/tsconfig.json && tsc -p fixtures/shop-e2e/tsconfig.json",
     "build": "npm run build --workspace wcag-evidence-mcp",
     "gen": "npm run gen --workspace wcag-evidence-mcp && prettier --write packages/wcag-evidence-mcp/src/core/axe-rules.json && vitest run packages/wcag-evidence-mcp/test/contract.test.ts --update",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:e2e": "npm run test --workspace shop-e2e",
     "browser:install": "playwright-core install --only-shell --no-remove chromium",
     "release:check": "npm run build && vitest run packages/wcag-evidence-mcp/test/package.test.ts packages/wcag-evidence-mcp/test/smoke.test.ts && npm pack --dry-run --workspace wcag-evidence-mcp",
     "check:lockfile-age": "node scripts/check-lockfile-age.ts",
@@ -33,7 +34,7 @@
     "check:deps": "depcruise .",
     "deps:graph": "depcruise . --include-only \"^(packages|fixtures|bench|scripts)/\" --output-type mermaid",
     "ci": "npm run format:check && npm run lint && npm run typecheck && npm run check:repo && npm run check:deps && npm run build && npm run test:coverage && npm run ci --workspace shop",
-    "ci:full": "npm run ci"
+    "ci:full": "npm run ci && npm run test:e2e"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

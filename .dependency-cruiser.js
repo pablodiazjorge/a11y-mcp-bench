@@ -1,7 +1,8 @@
 // The module boundaries of the repository as rules for dependency-cruiser, checked by
 // `npm run check:deps`. ADR 0003 (docs/adr/0003-monorepo-layout.md) decides the boundaries
 // between the parts, and ADR 0004 (docs/adr/0004-server-architecture.md) those inside the
-// server.
+// server. The last rule keeps the end-to-end flows of the app apart until the ADR of the
+// harness decides where they live.
 //
 // Paths are relative to the root of the repository and written with `/` on every OS. A rule
 // for a part that does not exist yet checks nothing until the part's first file arrives.
@@ -13,6 +14,8 @@ const SERVER = '^packages/wcag-evidence-mcp/';
 // link to a file in the server's folder, which `SERVER` matches.
 const SERVER_BY_NAME = '^wcag-evidence-mcp(/|$)';
 const APP = '^fixtures/shop/';
+// The end-to-end flows of the app, which the agent under test does not receive.
+const SHOP_E2E = '^fixtures/shop-e2e/';
 // The files of a part, without the packages that npm installs inside its folder: a
 // package is imported by its name, never by a relative path into `node_modules`.
 const SERVER_OWN_FILES = '^packages/wcag-evidence-mcp/(?!node_modules/)';
@@ -149,6 +152,17 @@ export default {
         'Importing the binary starts a server on the stdin and stdout of whoever imports it.',
       from: {},
       to: { path: BIN },
+    },
+    {
+      name: 'shop-e2e-imports-no-other-part',
+      severity: 'error',
+      comment:
+        'The flows drive a built copy of the app through a browser, so they import no code of the app, the server or the benchmark.',
+      // The static server in `scripts/` is the one part they share, with the later Lighthouse
+      // script. No ADR places this folder yet: ADR 0003 leaves the hidden tests to the ADR of
+      // the harness.
+      from: { path: SHOP_E2E },
+      to: { path: ['^(packages|bench)/', '^fixtures/(?!shop-e2e/)', SERVER_BY_NAME] },
     },
   ],
   options: {

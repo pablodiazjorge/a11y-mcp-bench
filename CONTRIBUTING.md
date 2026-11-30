@@ -8,7 +8,7 @@ Open an issue first and wait for an answer. Each study will be preregistered: it
 
 ## Set up
 
-Follow [Development](README.md#development) in the README. CI runs `npm run ci:full` on Ubuntu (Node 24 and 26) and on Windows (Node 26), and the lockfile age check. Today `ci:full` is the same as `npm run ci`. If you change `package-lock.json`, also run `npm run check:lockfile-age`: `npm run ci` does not run it.
+Follow [Development](README.md#development) in the README. CI runs `npm run ci:full` on Ubuntu (Node 24 and 26) and on Windows (Node 26), and the lockfile age check. `ci:full` is `npm run ci` followed by the end-to-end flows of the app, `npm run test:e2e`. If you change `package-lock.json`, also run `npm run check:lockfile-age`: `npm run ci` does not run it.
 
 ## Rules for a change
 

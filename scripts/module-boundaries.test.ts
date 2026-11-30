@@ -21,7 +21,8 @@ const ROOT_DEV_TOOL = 'node_modules/root-dev-tool/dist/index.js';
 const RUNTIME_LIB = 'node_modules/runtime-lib/dist/index.js';
 const ROOT_MANIFEST = "import manifest from '../../../package.json' with { type: 'json' };\n";
 
-// One case per rule: those of ADR 0003 in its order, then those of ADR 0004 in its order.
+// One case per rule: those of ADR 0003 in its order, then those of ADR 0004 in its order, then
+// the rule of the end-to-end flows, which no ADR places yet.
 const CASES: readonly Case[] = [
   {
     rule: 'server-imports-nothing-outside-its-folder',
@@ -236,6 +237,31 @@ const CASES: readonly Case[] = [
     ],
   },
   ...SERVER_CASES,
+  {
+    rule: 'shop-e2e-imports-no-other-part',
+    files: {
+      'fixtures/shop-e2e/tests/to-app.ts': "export { total } from '../../shop/src/cart.ts';\n",
+      'fixtures/shop-e2e/support/type-only.ts':
+        "import type { total } from '../../shop/src/cart.ts';\nexport type Total = typeof total;\n",
+      'fixtures/shop-e2e/tests/to-server.ts': `export { audit } from '../../../${AUDIT}';\n`,
+      'fixtures/shop-e2e/tests/by-subpath.ts':
+        "export { audit } from 'wcag-evidence-mcp/src/core/audit.ts';\n",
+      'fixtures/shop-e2e/tests/to-bench.ts': "export { report } from '../../../bench/report.ts';\n",
+      'fixtures/shop-e2e/tests/to-defects.ts':
+        "import metadata from '../../defects/missing-label/metadata.json' with { type: 'json' };\nexport default metadata;\n",
+      // The rule reaches every file of the folder, not only the tests.
+      'fixtures/shop-e2e/vitest.config.ts': "export { total } from '../shop/src/cart.ts';\n",
+    },
+    reported: [
+      'fixtures/shop-e2e/support/type-only.ts -> fixtures/shop/src/cart.ts',
+      `fixtures/shop-e2e/tests/by-subpath.ts -> ${AUDIT}`,
+      'fixtures/shop-e2e/tests/to-app.ts -> fixtures/shop/src/cart.ts',
+      'fixtures/shop-e2e/tests/to-bench.ts -> bench/report.ts',
+      'fixtures/shop-e2e/tests/to-defects.ts -> fixtures/defects/missing-label/metadata.json',
+      `fixtures/shop-e2e/tests/to-server.ts -> ${AUDIT}`,
+      'fixtures/shop-e2e/vitest.config.ts -> fixtures/shop/src/cart.ts',
+    ],
+  },
 ];
 
 afterAll(removeTrees);
