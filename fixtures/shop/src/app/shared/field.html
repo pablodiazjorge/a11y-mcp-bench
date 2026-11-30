@@ -1,0 +1,11 @@
+@let id = control().id();
+<div class="row" [class.inline]="inline()">
+  <label class="label" [for]="id">{{ label() }}</label>
+  <ng-content />
+</div>
+@if (hint()) {
+  <p class="hint" [id]="id + '-hint'">{{ hint() }}</p>
+}
+@if (control().error(); as error) {
+  <p class="error" [id]="id + '-error'">{{ error }}</p>
+}

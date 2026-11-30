@@ -89,6 +89,11 @@ export class CartStore {
     );
   }
 
+  /** Empties the cart, once its order is placed. */
+  clear(): void {
+    this.items.set([]);
+  }
+
   /** Removes a line. */
   remove(line: Pick<CartLine, 'productId' | 'size'>): void {
     this.items.update((lines) => lines.filter((each) => !sameLine(each, line)));

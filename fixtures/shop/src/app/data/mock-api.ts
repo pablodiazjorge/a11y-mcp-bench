@@ -11,22 +11,26 @@ import {
 import { DOCUMENT, inject, InjectionToken } from '@angular/core';
 import { NEVER, type Observable, of, throwError } from 'rxjs';
 import { CART_PATH } from './cart-api';
+import { ORDERS_PATH } from './order-api';
 import type { CartLine } from './product';
 import { filterProducts, PRODUCTS_PATH, readFilter } from './products-api';
 import { PRODUCTS } from './products';
 
 /**
- * How the mock API answers: with the data, with the data and a cart that holds a few lines, never
- * (the loading state), or with an error. The page's URL chooses it, as `?mock=cart`,
- * `?mock=loading` or `?mock=error`, so that an audit or a test can reach each state by loading a
- * URL; any other value, or none, gives the data, with an empty cart.
+ * How the mock API answers: with the data; with the data and a cart that holds a few lines; with
+ * that cart and an order that cannot be placed; never (the loading state); or with an error. The
+ * page's URL chooses it, as `?mock=cart`, `?mock=order-error`, `?mock=loading` or `?mock=error`,
+ * so that an audit or a test can reach each state by loading a URL; any other value, or none,
+ * gives the data, with an empty cart.
  */
-export type MockMode = 'data' | 'cart' | 'loading' | 'error';
+export type MockMode = 'data' | 'cart' | 'order-error' | 'loading' | 'error';
+
+const MODES: readonly MockMode[] = ['cart', 'order-error', 'loading', 'error'];
 
 /** Reads the mode from the query string of the page's URL, such as `?mock=error`. */
 export function readMockMode(search: string): MockMode {
   const value = new URLSearchParams(search).get('mock');
-  return value === 'cart' || value === 'loading' || value === 'error' ? value : 'data';
+  return MODES.find((mode) => mode === value) ?? 'data';
 }
 
 /**
@@ -45,11 +49,11 @@ const PRODUCT_PATH = new RegExp(`^${PRODUCTS_PATH}/([^/]+)$`);
 
 // A copy, so that a component that changes what it got does not change the catalog for the next
 // request.
-const answer = (request: HttpRequest<unknown>, body: unknown) =>
+const answer = (request: HttpRequest<unknown>, body: unknown, status = 200) =>
   of(
     new HttpResponse({
-      status: 200,
-      statusText: 'OK',
+      status,
+      statusText: status === 201 ? 'Created' : 'OK',
       url: request.url,
       body: structuredClone(body),
     }),
@@ -57,6 +61,9 @@ const answer = (request: HttpRequest<unknown>, body: unknown) =>
 
 const failure = (request: HttpRequest<unknown>, status: number, statusText: string) =>
   throwError(() => new HttpErrorResponse({ status, statusText, url: request.url }));
+
+/** The number of every order placed: the mock API keeps no orders. */
+export const ORDER_NUMBER = 'A-1042';
 
 /** A line of the sample cart, with the product's name and price from the catalog. */
 function sampleLine(productId: string, size: string, quantity: number): CartLine {
@@ -72,14 +79,23 @@ export const SAMPLE_CART: readonly CartLine[] = [
   sampleLine('wool-scarf', 'One size', 2),
 ];
 
-/** Answers a request of the API, at `url`, with the data, and the sample cart in the cart mode. */
+/**
+ * Answers a request of the API, at `url`, with the data, and the sample cart in the cart and
+ * order error modes.
+ */
 function serve(
   request: HttpRequest<unknown>,
   url: URL,
-  mode: 'data' | 'cart',
+  mode: 'data' | 'cart' | 'order-error',
 ): Observable<HttpResponse<unknown>> {
+  // The one write: placing an order, a user's action that no audit sends.
+  if (request.method === 'POST' && url.pathname === ORDERS_PATH) {
+    return mode === 'order-error'
+      ? failure(request, 500, 'Internal Server Error')
+      : answer(request, { number: ORDER_NUMBER }, 201);
+  }
   if (request.method !== 'GET') return failure(request, 405, 'Method Not Allowed');
-  if (url.pathname === CART_PATH) return answer(request, mode === 'cart' ? SAMPLE_CART : []);
+  if (url.pathname === CART_PATH) return answer(request, mode === 'data' ? [] : SAMPLE_CART);
   if (url.pathname === PRODUCTS_PATH) {
     return answer(request, filterProducts(PRODUCTS, readFilter(url.searchParams)));
   }

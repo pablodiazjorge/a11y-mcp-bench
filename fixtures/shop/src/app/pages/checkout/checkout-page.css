@@ -1,5 +1,126 @@
-/* Not empty, so that Angular emulates encapsulation and a finding names this component (ADR 0010);
-   scripts/repo-checks.app.ts checks it. */
 :host {
   display: block;
+}
+
+.order {
+  max-width: 36rem;
+  margin-bottom: var(--space-5);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+}
+
+.order h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-large);
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin: var(--space-2) 0 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.totals dd {
+  margin: 0;
+  text-align: end;
+}
+
+.totals dt:last-of-type,
+.totals dd:last-of-type {
+  font-weight: 700;
+}
+
+/* The summary of errors: a thick edge in the error color, and a heading, so it shows in more than
+   color. */
+.summary {
+  max-width: 36rem;
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  border: 4px solid var(--color-error);
+  border-radius: 4px;
+}
+
+.summary-heading {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-large);
+}
+
+.summary-list {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.summary-list a {
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 36rem;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+}
+
+.legend {
+  padding: 0 var(--space-1);
+  font-weight: 700;
+}
+
+.choice {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  cursor: pointer;
+}
+
+/* A radio button at 24 px, the size that 2.5.8 asks of a target. */
+.choice input {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.payment {
+  margin: 0;
+}
+
+.send-error {
+  margin: 0;
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+.place {
+  align-self: flex-start;
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-accent);
+  border-radius: 4px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
