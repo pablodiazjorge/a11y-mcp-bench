@@ -84,6 +84,15 @@ describe('CartStore', () => {
     expect(cart.lines()).toEqual([shirt('M', MAX_QUANTITY)]);
   });
 
+  it('empties itself once an order is placed', async () => {
+    const cart = await store('cart');
+
+    cart.clear();
+
+    expect(cart.lines()).toEqual([]);
+    expect(cart.count()).toBe(0);
+  });
+
   it('changes the quantity of a line, and removes a line', async () => {
     const cart = await store('cart');
 

@@ -1,2 +1,183 @@
 <h1>Checkout</h1>
-<p>This page is not built yet.</p>
+@if (placed(); as order) {
+  <section class="confirmation" aria-labelledby="confirmation-heading">
+    <h2 id="confirmation-heading" #confirmation tabindex="-1">Thank you for your order</h2>
+    <p>
+      Your order number is <strong>{{ order.number }}</strong
+      >. You pay on delivery.
+    </p>
+    <p><a routerLink="/catalog">Continue shopping</a>.</p>
+  </section>
+} @else {
+  <app-load-state [status]="cart.status()" what="cart" (retry)="cart.reload()" />
+  @if (cart.status() === 'done') {
+    @if (cart.lines().length === 0) {
+      <p class="empty">Your cart is empty. <a routerLink="/catalog">Go to the catalog</a>.</p>
+    } @else {
+      <section class="order" aria-labelledby="order-heading">
+        <h2 id="order-heading">Your order</h2>
+        <ul class="lines">
+          @for (line of cart.lines(); track line.productId + line.size) {
+            <li>
+              {{ lineText(line) }}:
+              <strong>{{ formatPrice(line.priceCents * line.quantity) }}</strong>
+            </li>
+          }
+        </ul>
+        <dl class="totals">
+          <dt>Subtotal</dt>
+          <dd>{{ formatPrice(cart.subtotalCents()) }}</dd>
+          <dt>Delivery</dt>
+          <dd>{{ deliveryCents() === 0 ? 'Free' : formatPrice(deliveryCents()) }}</dd>
+          <dt>Total</dt>
+          <dd>{{ formatPrice(cart.subtotalCents() + deliveryCents()) }}</dd>
+        </dl>
+      </section>
+
+      @if (errors().length > 0) {
+        <div class="summary">
+          <h2 id="error-summary-heading" class="summary-heading" tabindex="-1">
+            There is a problem with {{ errors().length }}
+            {{ errors().length === 1 ? 'field' : 'fields' }}
+          </h2>
+          <ul class="summary-list">
+            @for (error of errors(); track idOf(error)) {
+              <li>
+                <a [href]="'#' + idOf(error)" (click)="focusField($event, error)">{{
+                  error.message
+                }}</a>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
+      <form class="form" [formRoot]="checkout">
+        <fieldset class="section">
+          <legend class="legend">Contact</legend>
+          <app-field label="Email">
+            <input appFieldControl type="email" autocomplete="email" [formField]="checkout.email" />
+          </app-field>
+        </fieldset>
+
+        <fieldset class="section">
+          <legend class="legend">Shipping address</legend>
+          <app-field label="Full name">
+            <input
+              appFieldControl
+              autocomplete="shipping name"
+              [formField]="checkout.shipping.name"
+            />
+          </app-field>
+          <!-- `address-line1`, not `street-address`: the form has one line for the street, and
+               `street-address` is meant for a field that holds the whole street, on several lines. -->
+          <app-field label="Street address">
+            <input
+              appFieldControl
+              autocomplete="shipping address-line1"
+              [formField]="checkout.shipping.line1"
+            />
+          </app-field>
+          <app-field label="City">
+            <input
+              appFieldControl
+              autocomplete="shipping address-level2"
+              [formField]="checkout.shipping.city"
+            />
+          </app-field>
+          <app-field
+            label="Postal code"
+            hint="3 to 10 letters, digits, spaces or hyphens, such as D02 X285"
+          >
+            <input
+              appFieldControl
+              autocomplete="shipping postal-code"
+              [formField]="checkout.shipping.postalCode"
+            />
+          </app-field>
+          <app-field label="Country">
+            <select
+              appFieldControl
+              autocomplete="shipping country"
+              [formField]="checkout.shipping.country"
+            >
+              <option value="">Choose a country</option>
+              @for (country of countries; track country.code) {
+                <option [value]="country.code">{{ country.name }}</option>
+              }
+            </select>
+          </app-field>
+        </fieldset>
+
+        <fieldset class="section">
+          <legend class="legend">Billing address</legend>
+          <app-field label="Same as shipping address" inline>
+            <input appFieldControl type="checkbox" [formField]="checkout.sameAsShipping" />
+          </app-field>
+          @if (!checkout.sameAsShipping().value()) {
+            <app-field label="Full name">
+              <input
+                appFieldControl
+                autocomplete="billing name"
+                [formField]="checkout.billing.name"
+              />
+            </app-field>
+            <app-field label="Street address">
+              <input
+                appFieldControl
+                autocomplete="billing address-line1"
+                [formField]="checkout.billing.line1"
+              />
+            </app-field>
+            <app-field label="City">
+              <input
+                appFieldControl
+                autocomplete="billing address-level2"
+                [formField]="checkout.billing.city"
+              />
+            </app-field>
+            <app-field
+              label="Postal code"
+              hint="3 to 10 letters, digits, spaces or hyphens, such as D02 X285"
+            >
+              <input
+                appFieldControl
+                autocomplete="billing postal-code"
+                [formField]="checkout.billing.postalCode"
+              />
+            </app-field>
+            <app-field label="Country">
+              <select
+                appFieldControl
+                autocomplete="billing country"
+                [formField]="checkout.billing.country"
+              >
+                <option value="">Choose a country</option>
+                @for (country of countries; track country.code) {
+                  <option [value]="country.code">{{ country.name }}</option>
+                }
+              </select>
+            </app-field>
+          }
+        </fieldset>
+
+        <fieldset class="section">
+          <legend class="legend">Delivery</legend>
+          @for (option of deliveryOptions; track option.value) {
+            <label class="choice">
+              <input type="radio" [value]="option.value" [formField]="checkout.delivery" />
+              {{ option.name }}, {{ option.days }}:
+              {{ option.priceCents === 0 ? 'free' : formatPrice(option.priceCents) }}
+            </label>
+          }
+        </fieldset>
+
+        <p class="payment">You pay on delivery: the shop takes no card details.</p>
+        @if (sendError()) {
+          <p class="send-error" role="alert">The order could not be sent. Try again.</p>
+        }
+        <button class="place" type="submit">Place order</button>
+      </form>
+    }
+  }
+}

@@ -11,6 +11,7 @@ import {
   MOCK_MODE,
   mockApiInterceptor,
   type MockMode,
+  ORDER_NUMBER,
   readMockMode,
   SAMPLE_CART,
 } from './mock-api';
@@ -45,6 +46,7 @@ describe('readMockMode', () => {
     ['?mock=loading', 'loading'],
     ['?mock=error', 'error'],
     ['?mock=cart', 'cart'],
+    ['?mock=order-error', 'order-error'],
     ['?category=shoes&mock=error', 'error'],
     ['', 'data'],
     ['?mock=', 'data'],
@@ -112,6 +114,22 @@ describe('the mock API', () => {
     const http = client('data');
 
     expect((await failure(firstValueFrom(http.post('/api/products', {})))).status).toBe(405);
+  });
+
+  it('answers an order with its fixed number, the one write that it takes', async () => {
+    const http = client('cart');
+
+    const placed = await firstValueFrom(http.post('/api/orders', {}, { observe: 'response' }));
+
+    expect(placed.status).toBe(201);
+    expect(placed.body).toEqual({ number: ORDER_NUMBER });
+  });
+
+  it('answers the sample cart and refuses an order in the order error mode', async () => {
+    const http = client('order-error');
+
+    expect(await firstValueFrom(http.get<CartLine[]>('/api/cart'))).toEqual(SAMPLE_CART);
+    expect((await failure(firstValueFrom(http.post('/api/orders', {})))).status).toBe(500);
   });
 
   it('answers every request with 500 in the error mode', async () => {

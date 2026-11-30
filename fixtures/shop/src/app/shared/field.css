@@ -1,0 +1,58 @@
+:host {
+  display: block;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  align-items: flex-start;
+}
+
+/* A checkbox comes before its label on screen; in the page, the label comes first, which changes
+   nothing for the keyboard, since only the box takes focus. */
+.inline {
+  flex-direction: row-reverse;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.label {
+  font-weight: 700;
+}
+
+.inline .label {
+  font-weight: 400;
+}
+
+/* Every control is at least 40 px high, and a checkbox 24 px, for 2.5.8. */
+.row ::ng-deep input:not([type='checkbox']),
+.row ::ng-deep select {
+  width: min(100%, 24rem);
+  min-height: 2.5rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.row ::ng-deep input[type='checkbox'] {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.hint {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+}
+
+.error {
+  margin: var(--space-1) 0 0;
+  color: var(--color-error);
+  font-weight: 700;
+}
