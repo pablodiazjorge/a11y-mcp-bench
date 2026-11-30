@@ -58,10 +58,13 @@ export interface Profile {
 const PHONE = devices['Pixel 7'];
 if (PHONE === undefined) throw new Error('playwright-core describes no Pixel 7');
 
-export const PROFILES: readonly Profile[] = [
-  { name: 'desktop', context: { viewport: { width: 1280, height: 800 } } },
-  { name: 'mobile', context: PHONE },
-];
+/** A desktop screen, with a mouse or a keyboard. */
+export const DESKTOP: Profile = {
+  name: 'desktop',
+  context: { viewport: { width: 1280, height: 800 } },
+};
+
+export const PROFILES: readonly Profile[] = [DESKTOP, { name: 'mobile', context: PHONE }];
 
 /** The app, served, and Chromium; `close` stops both. */
 export interface Shop {
