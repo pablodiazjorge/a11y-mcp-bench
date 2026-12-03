@@ -48,6 +48,14 @@
   box-sizing: border-box;
 }
 
+/* The scrollbar's space is kept from the start. A classic scrollbar, which takes room beside the
+   page, appears once the content loads and makes the page taller than the window: it would
+   narrow the page and shift the centered header and content sideways, for every user whose
+   system shows such scrollbars. */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
   background: var(--color-background);
