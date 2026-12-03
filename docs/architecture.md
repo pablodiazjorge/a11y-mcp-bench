@@ -45,15 +45,15 @@ sequenceDiagram
 
 Only `scripts`, `docs`, the server, the first files of the app and its end-to-end flows exist today: the server answers MCP requests and has two tools, `audit_route` and `explain_criterion`, and one resource for each of its twelve criteria. The [roadmap](../README.md#roadmap) says when each of the others arrives.
 
-| Path                         | Part                                                                           | Depends on                                                                                     | Exists today |
-| ---------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- | ------------ |
-| `packages/wcag-evidence-mcp` | The MCP server, which is published on its own                                  | Nothing else in the repository                                                                 | One tool     |
-| `fixtures/shop`              | The reference Angular app and its unit tests                                   | Nothing else in the repository                                                                 | Its shell    |
-| `fixtures/shop-e2e`          | The app's end-to-end flows with axe-core, which the agent does not receive     | The build of `fixtures/shop`, as files to serve, and `scripts` for the server that serves them | Yes          |
-| `fixtures/defects`           | One folder per seeded defect: a patch, its metadata and its test               | `fixtures/shop`, as the target of the patches                                                  | No           |
-| `bench`                      | The harness (runner, grader, statistics, report), preregistrations and results | `fixtures/shop`, `fixtures/defects` and the server's tool contract, as data                    | No           |
-| `scripts`                    | Repository checks, and a static server for the app's build                     | Nothing else in the repository                                                                 | Yes          |
-| `docs`                       | ADRs and guides                                                                | Nothing (no code)                                                                              | Yes          |
+| Path                         | Part                                                                              | Depends on                                                                                     | Exists today |
+| ---------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------ |
+| `packages/wcag-evidence-mcp` | The MCP server, which is published on its own                                     | Nothing else in the repository                                                                 | One tool     |
+| `fixtures/shop`              | The reference Angular app and its unit tests                                      | Nothing else in the repository                                                                 | Its shell    |
+| `fixtures/shop-e2e`          | The app's end-to-end flows with axe-core, which the agent does not receive        | The build of `fixtures/shop`, as files to serve, and `scripts` for the server that serves them | Yes          |
+| `fixtures/defects`           | One folder per seeded defect: a patch, its metadata and its test                  | `fixtures/shop`, as the target of the patches                                                  | No           |
+| `bench`                      | The harness (runner, grader, statistics, report), preregistrations and results    | `fixtures/shop`, `fixtures/defects` and the server's tool contract, as data                    | No           |
+| `scripts`                    | Repository checks, a static server for the app's build and its Lighthouse budgets | Nothing else in the repository                                                                 | Yes          |
+| `docs`                       | ADRs and guides                                                                   | Nothing (no code)                                                                              | Yes          |
 
 The reference app, in `fixtures/shop`, follows [ADR 0010](adr/0010-reference-app-architecture.md): its routes, building blocks, forms, mock API, Lighthouse budgets and tools. Today it is an npm workspace with Angular 22.3. It has its shell (a skip link, a banner with the main navigation, the main content and a footer), its design tokens in `src/styles.css` and the four routes of ADR 0010:
 
@@ -75,6 +75,12 @@ The app's end-to-end flows are in `fixtures/shop-e2e`, a workspace of their own,
   - a walk with Tab, then Shift+Tab, over every stop of the catalog, the product page, the cart, the cart's dialog and the checkout: each key moves focus on, focus goes round only in the dialog, focus shows at each stop, and the header and the product page keep a fixed order;
   - focus shows when the element's box plus 12 px, captured with focus, differs from the same place in a reference page, the same URL opened beside it, which no key reaches. Any indicator counts, and no image is stored.
 - **How to run them:** `npm run test:e2e`, after a build of the app (`npm run build --workspace shop`, which `npm run ci` runs). `SHOP_BUILD` names another build folder to serve, by its absolute path, and `SHOP_URL` an app that is already served, so the same tests can check any copy of the app. `npm run ci:full`, which CI runs on each OS, is `npm run ci` followed by them.
+
+Lighthouse checks the app's build in a job of the Ubuntu CI ([ADR 0010](adr/0010-reference-app-architecture.md), decision 5). `npm run lighthouse` runs `scripts/lighthouse.ts`:
+
+- **What it runs:** Lighthouse 13.6.0, a development dependency of the root so that the agent's copy does not carry it, three times per route on its desktop profile and three on its mobile one, on the build that `scripts/static-server.ts` serves. The routes are `/catalog`, a product, `/cart?mock=cart`, `/cart/added?mock=cart` and `/checkout?mock=cart`.
+- **The browser:** the Chrome Headless Shell that `playwright-core` pins, found through its `browsers.json` and Playwright's cache folder. The figures change with the browser (in the trial of ADR 0010, Chrome for Testing measured an LCP about 400 ms higher than the shell), so the script fails when that file is missing, and when a report names another browser, since Lighthouse's launcher would otherwise take any Chrome on the machine.
+- **The budgets:** the median of the desktop runs must reach accessibility 100, performance 90 or more, LCP (the time until the largest element of the screen is drawn) under 2.5 s and CLS (how much the content moves while it loads) under 0.1. The mobile medians go to the job's summary and block nothing: in the trial of ADR 0010, the mobile LCP was within 30 ms of the limit and changed with the browser, so a mobile budget could fail with no change to the app.
 
 The tool contract, `packages/wcag-evidence-mcp/tools.contract.json`, is what the server shows an MCP client: see [The tool contract](#the-tool-contract). The harness reads it as a file and never imports the server's code.
 

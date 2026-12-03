@@ -56,6 +56,36 @@ jobs:
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: npm run ci:full
 
+  # Lighthouse on the production build of the reference app (ADR 0010, decision 5): its desktop
+  # budgets block, and its mobile figures go to the job's summary (why mobile only reports:
+  # docs/architecture.md). On Ubuntu only, since the figures depend on the machine; the first run
+  # sets the baseline.
+  lighthouse:
+    name: Lighthouse budgets
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The Node of .nvmrc, the version the repository is built with; Lighthouse 13.6.0 asks for
+      # Node 22.19 or later, which it meets.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # The script runs Lighthouse in the Chrome Headless Shell that playwright-core pins, and
+      # fails when that file is missing.
+      - name: Install Chromium and the system libraries it needs
+        run: npm run browser:install -- --with-deps
+      # As in the verify jobs: Chromium runs in its sandbox (ADR 0008).
+      - name: Allow the user namespaces of Chromium's sandbox
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Build the app
+        run: npm run build --workspace shop
+      - run: npm run lighthouse
+
   lockfile-age:
     name: Lockfile age
     runs-on: ubuntu-latest
