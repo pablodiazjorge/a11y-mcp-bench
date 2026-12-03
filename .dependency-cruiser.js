@@ -1,8 +1,9 @@
 // The module boundaries of the repository as rules for dependency-cruiser, checked by
 // `npm run check:deps`. ADR 0003 (docs/adr/0003-monorepo-layout.md) decides the boundaries
 // between the parts, and ADR 0004 (docs/adr/0004-server-architecture.md) those inside the
-// server. The last rule keeps the end-to-end flows of the app apart until the ADR of the
-// harness decides where they live.
+// server. The last two rules came later: one keeps the end-to-end flows of the app apart until
+// the ADR of the harness decides where they live, and one keeps `bench` to the fixtures' files,
+// as the table of ADR 0003 asks.
 //
 // Paths are relative to the root of the repository and written with `/` on every OS. A rule
 // for a part that does not exist yet checks nothing until the part's first file arrives.
@@ -163,6 +164,17 @@ export default {
       // the harness.
       from: { path: SHOP_E2E },
       to: { path: ['^(packages|bench)/', '^fixtures/(?!shop-e2e/)', SERVER_BY_NAME] },
+    },
+    {
+      name: 'bench-imports-no-fixture-code',
+      severity: 'error',
+      comment:
+        'The harness uses the fixtures as data (ADR 0003): it reads their files, JSON included, and imports none of their code.',
+      // Added with the statistics of `bench`, to enforce the table of ADR 0003, where `bench`
+      // depends on the fixtures as data only. A JSON import reads data; any other import of a
+      // fixture's file is code.
+      from: { path: '^bench/' },
+      to: { path: '^fixtures/', pathNot: '[.]json$' },
     },
   ],
   options: {

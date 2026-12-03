@@ -24,6 +24,14 @@ export default defineConfig({
           functions: 95,
           statements: 95,
         },
+        // The benchmark's code decides the study's result, so it meets the bar of the server's
+        // core.
+        'bench/**': {
+          lines: 95,
+          branches: 90,
+          functions: 95,
+          statements: 95,
+        },
         'packages/wcag-evidence-mcp/src/adapters/**': {
           lines: 95,
           branches: 84,

@@ -15,13 +15,14 @@
   "packageManager": "npm@11.20.0",
   "workspaces": [
     "packages/*",
-    "fixtures/*"
+    "fixtures/*",
+    "bench"
   ],
   "scripts": {
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
-    "typecheck": "tsc -p tsconfig.json && tsc -p packages/wcag-evidence-mcp/tsconfig.json && tsc -p fixtures/shop-e2e/tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p packages/wcag-evidence-mcp/tsconfig.json && tsc -p fixtures/shop-e2e/tsconfig.json && tsc -p bench/tsconfig.json",
     "build": "npm run build --workspace wcag-evidence-mcp",
     "gen": "npm run gen --workspace wcag-evidence-mcp && prettier --write packages/wcag-evidence-mcp/src/core/axe-rules.json && vitest run packages/wcag-evidence-mcp/test/contract.test.ts --update",
     "test": "vitest run",

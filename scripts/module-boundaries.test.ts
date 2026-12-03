@@ -22,7 +22,8 @@ const RUNTIME_LIB = 'node_modules/runtime-lib/dist/index.js';
 const ROOT_MANIFEST = "import manifest from '../../../package.json' with { type: 'json' };\n";
 
 // One case per rule: those of ADR 0003 in its order, then those of ADR 0004 in its order, then
-// the rule of the end-to-end flows, which no ADR places yet.
+// the two added later: the rule of the end-to-end flows, which no ADR places yet, and the one that
+// keeps `bench` to the fixtures' files.
 const CASES: readonly Case[] = [
   {
     rule: 'server-imports-nothing-outside-its-folder',
@@ -131,11 +132,10 @@ const CASES: readonly Case[] = [
       // Data inside the server's folder is out of reach too: the harness reads it as a file.
       [`${SERVER}/tool-contract.json`]: '{ "tools": [] }\n',
       'bench/contract.ts': `import contract from '../${SERVER}/tool-contract.json' with { type: 'json' };\nexport default contract;\n`,
-      // No rule stops the bridge itself. The file of `bench` that reaches the server through
-      // it is the one reported.
-      'fixtures/defects/missing-label/bridge.ts': `export { audit } from '../../../${AUDIT}';\n`,
-      'bench/via-defects.ts':
-        "export { audit } from '../fixtures/defects/missing-label/bridge.ts';\n",
+      // No rule stops the bridge itself, in a folder that is not one of the parts. The file of
+      // `bench` that reaches the server through it is the one reported.
+      'tools/bridge.ts': `export { audit } from '../${AUDIT}';\n`,
+      'bench/via-tools.ts': "export { audit } from '../tools/bridge.ts';\n",
     },
     reported: [
       `bench/by-path.ts -> ${AUDIT}`,
@@ -147,7 +147,7 @@ const CASES: readonly Case[] = [
       `bench/required.cjs -> ${AUDIT}`,
       `bench/runner.test.ts -> ${AUDIT}`,
       `bench/type-only.ts -> ${AUDIT}`,
-      `bench/via-defects.ts -> ${AUDIT}`,
+      `bench/via-tools.ts -> ${AUDIT}`,
     ],
   },
   {
@@ -260,6 +260,29 @@ const CASES: readonly Case[] = [
       'fixtures/shop-e2e/tests/to-defects.ts -> fixtures/defects/missing-label/metadata.json',
       `fixtures/shop-e2e/tests/to-server.ts -> ${AUDIT}`,
       'fixtures/shop-e2e/vitest.config.ts -> fixtures/shop/src/cart.ts',
+    ],
+  },
+  {
+    rule: 'bench-imports-no-fixture-code',
+    files: {
+      'bench/to-app.ts': "export { total } from '../fixtures/shop/src/cart.ts';\n",
+      'bench/grader/to-app.ts': "export { total } from '../../fixtures/shop/src/cart.ts';\n",
+      'bench/type-only-app.ts':
+        "import type { total } from '../fixtures/shop/src/cart.ts';\nexport type Total = typeof total;\n",
+      'bench/to-defect.ts':
+        "export { seen } from '../fixtures/defects/missing-label/defect.test.ts';\n",
+      'bench/to-e2e.ts': "export { shop } from '../fixtures/shop-e2e/support/shop.ts';\n",
+      // Reading a fixture's data is allowed, as the planned layout's runner does with a JSON
+      // import, so a JSON file is not reported.
+      'bench/to-metadata.ts':
+        "import metadata from '../fixtures/defects/missing-label/metadata.json' with { type: 'json' };\nexport default metadata;\n",
+    },
+    reported: [
+      'bench/grader/to-app.ts -> fixtures/shop/src/cart.ts',
+      'bench/to-app.ts -> fixtures/shop/src/cart.ts',
+      'bench/to-defect.ts -> fixtures/defects/missing-label/defect.test.ts',
+      'bench/to-e2e.ts -> fixtures/shop-e2e/support/shop.ts',
+      'bench/type-only-app.ts -> fixtures/shop/src/cart.ts',
     ],
   },
 ];
