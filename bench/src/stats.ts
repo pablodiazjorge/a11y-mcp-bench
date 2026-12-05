@@ -116,8 +116,26 @@ export interface McNemar {
  * how they enter.
  */
 export function mcnemarExact(pairs: readonly (readonly [boolean, boolean])[]): McNemar {
-  const onlyFirst = pairs.filter(([first, second]) => first && !second).length;
-  const onlySecond = pairs.filter(([first, second]) => !first && second).length;
+  return mcnemarFromCounts(
+    pairs.filter(([first, second]) => first && !second).length,
+    pairs.filter(([first, second]) => !first && second).length,
+  );
+}
+
+/**
+ * The same exact McNemar test from the two counts of discordant pairs: those where only the first
+ * condition succeeded and those where only the second did. The power simulation calls it with
+ * counts, since it never builds the pairs.
+ */
+export function mcnemarFromCounts(onlyFirst: number, onlySecond: number): McNemar {
+  if (
+    !Number.isInteger(onlyFirst) ||
+    !Number.isInteger(onlySecond) ||
+    onlyFirst < 0 ||
+    onlySecond < 0
+  ) {
+    throw new RangeError(`invalid counts ${String(onlyFirst)} and ${String(onlySecond)}`);
+  }
   const discordant = onlyFirst + onlySecond;
   if (discordant === 0) return { onlyFirst, onlySecond, discordant, pValue: 1 };
   const smaller = Math.min(onlyFirst, onlySecond);
