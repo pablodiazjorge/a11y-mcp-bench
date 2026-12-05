@@ -1,0 +1,123 @@
+// The commands for the defects in `fixtures/defects` (see its README). `npm run defects` at the
+// root runs this file:
+// - `list`: every defect, with its kind, stratum, criteria and route;
+// - `check`: every metadata file and the rules of the catalog that need no build;
+// - `apply <id>`: a clean copy of the app outside the repository, with the defect applied;
+// - `remove <folder>`: removes a copy that `apply` made;
+// - `verify <id>…`, or `verify --all`: the validator, on a clean copy of the app per defect.
+
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { DEFECT_FILES, loadCatalog, type Catalog, type Defect } from '../src/defects/catalog.ts';
+import { copyTools, makeCopy, removeCopy } from '../src/defects/copy.ts';
+import { verifyDefect, type CopyTools, type Verdict } from '../src/defects/verify.ts';
+
+/** The root of the repository. */
+export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+
+/** What the commands need from the outside, so that tests can give their own. */
+export interface Context {
+  readonly root: string;
+  readonly print: (line: string) => void;
+  readonly makeCopy: (root: string) => string;
+  readonly removeCopy: (copy: string) => void;
+  readonly tools: (root: string, copy: string, patch: string) => CopyTools;
+}
+
+export const REAL: Context = {
+  root: ROOT,
+  print: (line) => {
+    console.log(line);
+  },
+  makeCopy,
+  removeCopy,
+  tools: copyTools,
+};
+
+const USAGE =
+  'usage: npm run defects -- list | check | apply <id> | remove <folder> | verify <id>… | verify --all';
+
+/** The defect named `id`, or an error that lists the catalog's problems, which may hide it. */
+function find(catalog: Catalog, id: string): Defect {
+  const defect = catalog.defects.find(({ metadata }) => metadata.id === id);
+  if (defect === undefined) {
+    throw new Error(
+      `no well-formed defect named ${id}${catalog.problems.length > 0 ? `; the catalog has problems, which may be why it is missing:\n${catalog.problems.join('\n')}` : ''}`,
+    );
+  }
+  return defect;
+}
+
+/** Verifies one defect on a copy of its own, which is removed afterwards. */
+async function verifyOne(context: Context, defect: Defect): Promise<Verdict> {
+  const copy = context.makeCopy(context.root);
+  try {
+    const patch = join(context.root, defect.folder, DEFECT_FILES.patch);
+    return await verifyDefect(defect, context.tools(context.root, copy, patch));
+  } finally {
+    context.removeCopy(copy);
+  }
+}
+
+/** Runs one command; resolves with the exit code. */
+export async function main(args: readonly string[], context: Context = REAL): Promise<number> {
+  const [command, ...rest] = args;
+  const catalog = loadCatalog(context.root);
+  switch (command) {
+    case 'list':
+      for (const { metadata } of catalog.defects) {
+        context.print(
+          `${metadata.id}  ${metadata.kind}  ${metadata.stratum}  ${metadata.criteria.join(', ')}  ${metadata.route}`,
+        );
+      }
+      context.print(`${String(catalog.defects.length)} defects`);
+      return 0;
+    case 'check':
+      for (const problem of catalog.problems) context.print(problem);
+      context.print(
+        catalog.problems.length === 0
+          ? 'the catalog passes its checks'
+          : `${String(catalog.problems.length)} problems`,
+      );
+      return catalog.problems.length === 0 ? 0 : 1;
+    case 'apply': {
+      const defect = find(catalog, rest[0] ?? '');
+      const copy = context.makeCopy(context.root);
+      const applied = await context
+        .tools(context.root, copy, join(context.root, defect.folder, DEFECT_FILES.patch))
+        .applyPatch();
+      if (!applied.ok) {
+        context.removeCopy(copy);
+        context.print(applied.output);
+        return 1;
+      }
+      context.print(`${defect.metadata.id} applied to a copy of the app in ${copy}`);
+      context.print(`remove it with: npm run defects -- remove "${copy}"`);
+      return 0;
+    }
+    case 'remove':
+      context.removeCopy(rest[0] ?? '');
+      return 0;
+    case 'verify': {
+      const ids = rest[0] === '--all' ? catalog.defects.map(({ metadata }) => metadata.id) : rest;
+      if (ids.length === 0) throw new Error(USAGE);
+      let rejected = 0;
+      for (const id of ids) {
+        const started = Date.now();
+        const verdict = await verifyOne(context, find(catalog, id));
+        const seconds = Math.round((Date.now() - started) / 1000);
+        context.print(
+          `${id}: ${verdict.accepted ? 'accepted' : 'rejected'} in ${String(seconds)} s`,
+        );
+        for (const problem of verdict.problems) context.print(`  ${problem}`);
+        for (const test of verdict.failed) context.print(`  fails: ${test}`);
+        if (!verdict.accepted) rejected++;
+      }
+      return rejected === 0 ? 0 : 1;
+    }
+    default:
+      throw new Error(USAGE);
+  }
+}
+
+if (import.meta.main) process.exitCode = await main(process.argv.slice(2));

@@ -4,5 +4,5 @@
     "noEmit": true,
     "lib": ["ES2024", "DOM"]
   },
-  "include": ["support/**/*.ts", "tests/**/*.ts", "*.config.ts"]
+  "include": ["support/**/*.ts", "tests/**/*.ts", "*.config.ts", "../defects/*/defect.test.ts"]
 }

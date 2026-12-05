@@ -1,0 +1,7 @@
+// The settings of a defect's own hidden test, which runs with the end-to-end flows: theirs, for
+// the files that `defect.test.ts` names. The lint and the editor read this file; the type check
+// of `npm run ci` reaches the same tests through `fixtures/shop-e2e/tsconfig.json`.
+{
+  "extends": "../shop-e2e/tsconfig.json",
+  "include": ["*/defect.test.ts"]
+}

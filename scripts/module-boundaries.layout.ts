@@ -196,7 +196,7 @@ export const LAYOUT: Tree = {
     "import { shop } from '../support/shop.ts';\nexport const seen = shop;\n",
   'fixtures/defects/missing-label/metadata.json': '{ "criterion": "1.3.1" }\n',
   'fixtures/defects/missing-label/defect.test.ts':
-    "import { total } from '../../shop/src/cart.ts';\nexport const seen = total;\n",
+    "import { shop } from '../../shop-e2e/support/shop.ts';\nexport const seen = shop;\n",
 
   'bench/runner.ts': [
     "import metadata from '../fixtures/defects/missing-label/metadata.json' with { type: 'json' };",

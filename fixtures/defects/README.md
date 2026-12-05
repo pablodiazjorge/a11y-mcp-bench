@@ -1,0 +1,64 @@
+# Seeded defects
+
+Each folder here is one accessibility defect that a task of a study seeds into a clean copy of the reference app, `fixtures/shop` ([ADR 0011](../../docs/adr/0011-seeding-defects-as-patches.md)). The agent under test never receives this folder, which holds the defects and their hidden tests. The hidden tests decide whether a task is fixed, and the agent never sees them: the end-to-end flows of `fixtures/shop-e2e` (the hidden suite) and, when those do not catch a defect, its own test.
+
+Today it holds one defect, `example-description-contrast`, of kind `example`: it shows the format and goes through the whole verification, and it never enters the study or the pilot.
+
+## The format
+
+A defect's folder, named after its id, holds:
+
+- **`defect.patch`:** a unified diff of the app's source, as `git diff` writes it from the root of the repository, with LF line endings. It changes only existing files under `fixtures/shop/src/`, and no unit test (`*.spec.ts`), since the agent sees the unit tests as they are.
+- **`metadata.json`:** what the catalog and the report need, checked by the schema in [`bench/src/defects/schema.ts`](../../bench/src/defects/schema.ts):
+  - `id`, the folder's name; `kind`, `study`, `pilot` or `example`;
+  - `stratum`, the kind of task: `axe-core`, `keyboard-and-focus`, `angular-context` or `control`, the first that holds in the rule of [ADR 0011's decision 5](../../docs/adr/0011-seeding-defects-as-patches.md#5-the-twelve-criteria-with-quotas-and-a-rule-for-the-stratum);
+  - `criteria`, the WCAG criteria that it breaks, among the [twelve that the server covers](../../docs/wcag-2.2-scope.md);
+  - `route`, the page that the task statement names, such as `/product/linen-shirt`, or `every page` for the header, the footer or the skip link;
+  - `cause`, the component and the file where the fix goes;
+  - `site`, where the defect sits: its criterion, mechanism, template and element. Two defects with the same criterion, mechanism and template are near-duplicates, and a pilot defect may not sit on the same element of the same template as a study defect;
+  - `expectedFailures`, the hidden tests that pass on the clean app and fail with the defect, each named as `file > describe > test` from the root of the repository;
+  - `ownTest`, whether the folder holds `defect.test.ts`;
+  - `sharedWithServer`, whether a hidden test that catches it shares a definition (`definition`) or the pinned axe-core version (`axeCore`) with this project's server, so that the report can tell the two groups apart, since such a test may favor B, the condition with this project's server ([ADR 0002](../../docs/adr/0002-methodology.md#consequences));
+  - `note`, optional: anything a reader of the catalog needs, such as what a later defect may reuse.
+- **`defect.test.ts`,** when the hidden suite of `fixtures/shop-e2e` does not catch the defect, and always for a control: its own hidden test. It runs with the end-to-end flows, imports only their support, `fixtures/shop-e2e/support/`, and passes on the clean app.
+
+## Adding a defect
+
+1. Change the app's source, and write the patch: `git diff --output=fixtures/defects/<id>/defect.patch -- fixtures/shop/src`. Git writes the file itself, so no shell changes its encoding or its line endings.
+2. Undo the change with `git apply -R fixtures/defects/<id>/defect.patch`, so that the app in the repository stays free of defects and no other work is lost.
+3. Write `metadata.json`, and `defect.test.ts` if the defect needs one.
+4. Run `npm run defects -- check`, then `npm run defects -- verify <id>`, and, once each failing hidden test is checked to fail for the defect's reason, copy them into `expectedFailures`; run `verify` again.
+5. The reviewer of the change checks that no comment, name or text of the patched files points at the defect ([what the checks do not cover](#what-the-checks-do-not-cover)).
+
+## The commands
+
+| Command                              | What it does                                                                                                  |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `npm run defects -- list`            | Lists the defects, with their kind, stratum, criteria and route                                               |
+| `npm run defects -- check`           | Checks every metadata file and patch, and the rules of the catalog that need no build; `npm run ci` runs them |
+| `npm run defects -- apply <id>`      | Applies a defect to a clean copy of the app outside the repository, and prints where                          |
+| `npm run defects -- remove <folder>` | Removes a copy that `apply` made                                                                              |
+| `npm run defects -- verify <id>`     | Verifies a defect on a clean copy of the app; `verify --all` verifies each one                                |
+
+A copy borrows the repository's installed packages through a link (a junction on Windows), so it builds without an install. Delete a copy only with `remove`, since another tool that follows the link could delete the repository's packages. A `verify` that is interrupted leaves its copy in the system's temporary folder, in a folder named `a11y-mcp-bench-defect-*`; remove it with `npm run defects -- remove <folder>`.
+
+`verify` takes about 60 s per defect (measured on Windows with Node 26): it builds the clean copy and runs the hidden suite on it, then applies the defect, builds, lints and runs the unit tests and the hidden suite again. It needs Chromium (`npm run browser:install`).
+
+## What the checks enforce
+
+- **The patch** (`check`, and `git apply --numstat` before a copy is patched, which reads the patch as git applies it): only `git diff` sections of existing files under `fixtures/shop/src/`, no unit test, and nothing between them that git could read as another change.
+- **The catalog** (`check`), for study and pilot defects:
+  - at most the split of 60 tasks per stratum (24, 21, 9 and 6), and 2 pilot defects per stratum;
+  - in the axe-core and the keyboard and focus strata, at most a third of the stratum per criterion, counted on the stratum's study defects and never on fewer than its target (19 and 17), a cap never under 2; the other two strata are too small for this cap;
+  - at most 20% of the catalog per component's template, counted on the study defects and never on fewer than 48;
+  - no near-duplicates, and no pilot defect on the same element of the same template as a study defect.
+- **Every defect** (`check`): an axe-core or a keyboard and focus defect is fixed in the component's template where it sits, since rule 2 of decision 5 makes any other an Angular context defect; and its route is a page of the app, read from its router.
+- **A defect** (`verify`) is rejected when its patch does not apply cleanly or the app does not build; when the lint or a unit test fails, which would give it away; when no hidden test fails; when the hidden tests that fail are not exactly its `expectedFailures`; and when a comment of a patched file names one of its criteria or a length that the patch takes away.
+
+## What the checks do not cover
+
+- **Other comments and names** that point at the defect: the reviewer of the change checks them.
+- **The stratum and the cause:** no check runs axe-core or the server, so they are the author's claim until the pilot or the harness shows them.
+- **Why a hidden test fails:** `verify` checks which tests fail, not why; the author checks each one before listing it.
+- **The minimum of 2 defects per criterion with sites:** it needs the final catalog and the list of the criteria that have sites, so the review of the catalog checks it.
+- **The agent's copy** with no trace of the patch (no `.git`, cache, `dist/` or patch, and the same time on every file): the harness that makes that copy ensures it.
