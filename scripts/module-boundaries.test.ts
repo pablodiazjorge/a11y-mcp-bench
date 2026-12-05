@@ -22,8 +22,9 @@ const RUNTIME_LIB = 'node_modules/runtime-lib/dist/index.js';
 const ROOT_MANIFEST = "import manifest from '../../../package.json' with { type: 'json' };\n";
 
 // One case per rule: those of ADR 0003 in its order, then those of ADR 0004 in its order, then
-// the two added later: the rule of the end-to-end flows, which no ADR places yet, and the one that
-// keeps `bench` to the fixtures' files.
+// the three added later: the rule of the end-to-end flows, which no ADR places yet, the one that
+// keeps `bench` to the fixtures' files, and the one that keeps a defect's own test to the support
+// of the flows.
 const CASES: readonly Case[] = [
   {
     rule: 'server-imports-nothing-outside-its-folder',
@@ -283,6 +284,32 @@ const CASES: readonly Case[] = [
       'bench/to-defect.ts -> fixtures/defects/missing-label/defect.test.ts',
       'bench/to-e2e.ts -> fixtures/shop-e2e/support/shop.ts',
       'bench/type-only-app.ts -> fixtures/shop/src/cart.ts',
+    ],
+  },
+  {
+    rule: 'defect-tests-import-only-the-e2e-support',
+    files: {
+      'fixtures/defects/missing-label/to-app.ts':
+        "export { total } from '../../shop/src/cart.ts';\n",
+      'fixtures/defects/missing-label/to-flow.ts':
+        "export { seen } from '../../shop-e2e/tests/browse.test.ts';\n",
+      'fixtures/defects/missing-label/to-scripts.ts':
+        "export { countLines } from '../../../scripts/lines.ts';\n",
+      'fixtures/defects/missing-label/to-bench.ts':
+        "export { report } from '../../../bench/report.ts';\n",
+      'fixtures/defects/missing-label/to-server.ts': `export { audit } from '../../../${AUDIT}';\n`,
+      // The support of the flows is allowed, as the layout's own test of a defect shows, and so
+      // is a file of the defect's own folder.
+      'fixtures/defects/missing-label/helper.ts':
+        "export { shop } from '../../shop-e2e/support/shop.ts';\n",
+      'fixtures/defects/missing-label/uses-helper.ts': "export { shop } from './helper.ts';\n",
+    },
+    reported: [
+      'fixtures/defects/missing-label/to-app.ts -> fixtures/shop/src/cart.ts',
+      'fixtures/defects/missing-label/to-bench.ts -> bench/report.ts',
+      'fixtures/defects/missing-label/to-flow.ts -> fixtures/shop-e2e/tests/browse.test.ts',
+      'fixtures/defects/missing-label/to-scripts.ts -> scripts/lines.ts',
+      `fixtures/defects/missing-label/to-server.ts -> ${AUDIT}`,
     ],
   },
 ];

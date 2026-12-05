@@ -176,6 +176,23 @@ export default {
       from: { path: '^bench/' },
       to: { path: '^fixtures/', pathNot: '[.]json$' },
     },
+    {
+      name: 'defect-tests-import-only-the-e2e-support',
+      severity: 'error',
+      comment:
+        "A defect's own hidden test drives the built app like the end-to-end flows, so it imports their support and no other code of the repository.",
+      // Added with the format of the defects (ADR 0011): a defect's own test runs with the hidden
+      // suite of `fixtures/shop-e2e`, which ADR 0003's table does not list as a dependency of
+      // `fixtures/defects`.
+      from: { path: '^fixtures/defects/' },
+      to: {
+        path: [
+          '^(packages|bench|scripts)/',
+          '^fixtures/(?!shop-e2e/support/|defects/)',
+          SERVER_BY_NAME,
+        ],
+      },
+    },
   ],
   options: {
     // Installed packages and generated output are leaves of the graph: their own imports are
