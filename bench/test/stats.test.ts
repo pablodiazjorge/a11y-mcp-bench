@@ -8,6 +8,7 @@ import {
   hodgesLehmannInterval,
   holm,
   mcnemarExact,
+  mcnemarFromCounts,
   median,
   wilcoxonSignedRankExact,
   wilson,
@@ -114,6 +115,25 @@ describe('mcnemarExact', () => {
   it('gives 2 / 2^n when every discordant pair goes one way', () => {
     expect(mcnemarExact(pairs(6, [false, true])).pValue).toBeCloseTo(2 / 64, 12);
     expect(mcnemarExact(pairs(1, [true, false])).pValue).toBe(1);
+  });
+});
+
+describe('mcnemarFromCounts', () => {
+  it('gives what the test of the pairs gives', () => {
+    const fromPairs = mcnemarExact([
+      ...pairs(7, [false, true]),
+      ...pairs(2, [true, false]),
+      ...pairs(5, [true, true]),
+    ]);
+    expect(mcnemarFromCounts(2, 7)).toEqual(fromPairs);
+  });
+
+  it.each([
+    [-1, 3],
+    [2.5, 3],
+    [2, Number.NaN],
+  ])('refuses the counts %s and %s', (onlyFirst, onlySecond) => {
+    expect(() => mcnemarFromCounts(onlyFirst, onlySecond)).toThrow(RangeError);
   });
 });
 

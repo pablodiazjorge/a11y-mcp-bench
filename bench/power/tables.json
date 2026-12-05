@@ -1,0 +1,5040 @@
+{
+  "version": 1,
+  "config": {
+    "seed": "1",
+    "studies": 10000,
+    "alpha": 0.05,
+    "target": 0.8,
+    "maxTasks": 500,
+    "sigma": 1.5,
+    "tau": 0.5,
+    "tasks": [20, 24, 30, 40, 50],
+    "runs": [1, 3, 5],
+    "baseRates": [0.3, 0.5, 0.7],
+    "effects": [0, 0.1, 0.15, 0.2, 0.3],
+    "scenarios": [
+      {
+        "name": "Mixed effect",
+        "assumption": "The effect differs by kind of task: largest on keyboard and focus defects, smallest where the fix needs Angular context, none on the controls.",
+        "strata": [
+          { "name": "axe", "share": 0.4, "baseRate": 0.6, "effect": 0.15 },
+          { "name": "keyboard", "share": 0.3, "baseRate": 0.4, "effect": 0.25 },
+          { "name": "angular", "share": 0.15, "baseRate": 0.3, "effect": 0.1 },
+          { "name": "control", "share": 0.15, "baseRate": 0.5, "effect": 0 }
+        ]
+      },
+      {
+        "name": "Mixed effect, controls apart",
+        "assumption": "The strata of the mixed effect, with the controls left out of the pooled test and checked apart. The number of tasks still counts them.",
+        "strata": [
+          { "name": "axe", "share": 0.4, "baseRate": 0.6, "effect": 0.15 },
+          { "name": "keyboard", "share": 0.3, "baseRate": 0.4, "effect": 0.25 },
+          { "name": "angular", "share": 0.15, "baseRate": 0.3, "effect": 0.1 },
+          { "name": "control", "share": 0.15, "baseRate": 0.5, "effect": 0, "tested": false }
+        ]
+      },
+      {
+        "name": "Half the mixed effect",
+        "assumption": "The strata of the mixed effect, with every effect halved.",
+        "strata": [
+          { "name": "axe", "share": 0.4, "baseRate": 0.6, "effect": 0.075 },
+          { "name": "keyboard", "share": 0.3, "baseRate": 0.4, "effect": 0.125 },
+          { "name": "angular", "share": 0.15, "baseRate": 0.3, "effect": 0.05 },
+          { "name": "control", "share": 0.15, "baseRate": 0.5, "effect": 0 }
+        ]
+      },
+      {
+        "name": "Keyboard only",
+        "assumption": "The server helps only with keyboard and focus defects, which axe-core cannot see.",
+        "strata": [
+          { "name": "axe", "share": 0.4, "baseRate": 0.6, "effect": 0 },
+          { "name": "keyboard", "share": 0.3, "baseRate": 0.4, "effect": 0.3 },
+          { "name": "angular", "share": 0.15, "baseRate": 0.3, "effect": 0 },
+          { "name": "control", "share": 0.15, "baseRate": 0.5, "effect": 0 }
+        ]
+      }
+    ],
+    "falsePositives": { "tasks": 30, "baseRate": 0.5, "runs": [3, 5], "taus": [0, 0.5, 1] },
+    "difficulty": { "baseRate": 0.5, "sigmas": [0.5, 1.5, 2.5] },
+    "twoComparisons": { "alpha": 0.025, "baseRate": 0.5, "runs": [1, 5] }
+  },
+  "unreachable": [{ "baseRate": 0.7, "effect": 0.3 }],
+  "grid": [
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tasks": 20,
+      "runs": 1,
+      "exact": { "first": 0.01385437, "majority": 0.01385437 },
+      "monteCarlo": {
+        "seed": "677216666456694930",
+        "power": {
+          "first": { "rejections": 125, "power": 0.0125, "standardError": 0.00111102 },
+          "majority": { "rejections": 125, "power": 0.0125, "standardError": 0.00111102 },
+          "each-run": { "rejections": 125, "power": 0.0125, "standardError": 0.00111102 }
+        },
+        "fixRate": { "a": 0.300045, "b": 0.300285 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "first": 0.01385437, "majority": 0.00779332 },
+      "monteCarlo": {
+        "seed": "679182593247557748",
+        "power": {
+          "first": { "rejections": 137, "power": 0.0137, "standardError": 0.00116242 },
+          "majority": { "rejections": 82, "power": 0.0082, "standardError": 0.00090182 },
+          "each-run": { "rejections": 342, "power": 0.0342, "standardError": 0.00181743 }
+        },
+        "fixRate": { "a": 0.29947667, "b": 0.29933833 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "first": 0.01385437, "majority": 0.00504272 },
+      "monteCarlo": {
+        "seed": "681157316131446254",
+        "power": {
+          "first": { "rejections": 151, "power": 0.0151, "standardError": 0.00121951 },
+          "majority": { "rejections": 64, "power": 0.0064, "standardError": 0.00079744 },
+          "each-run": { "rejections": 481, "power": 0.0481, "standardError": 0.00213978 }
+        },
+        "fixRate": { "a": 0.300929, "b": 0.300329 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tasks": 24,
+      "runs": 1,
+      "exact": { "first": 0.01774624, "majority": 0.01774624 },
+      "monteCarlo": {
+        "seed": "11096716969587022902",
+        "power": {
+          "first": { "rejections": 178, "power": 0.0178, "standardError": 0.00132224 },
+          "majority": { "rejections": 178, "power": 0.0178, "standardError": 0.00132224 },
+          "each-run": { "rejections": 178, "power": 0.0178, "standardError": 0.00132224 }
+        },
+        "fixRate": { "a": 0.30165833, "b": 0.30009167 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tasks": 24,
+      "runs": 3,
+      "exact": { "first": 0.01774624, "majority": 0.01171605 },
+      "monteCarlo": {
+        "seed": "11098401421401063704",
+        "power": {
+          "first": { "rejections": 175, "power": 0.0175, "standardError": 0.00131125 },
+          "majority": { "rejections": 115, "power": 0.0115, "standardError": 0.0010662 },
+          "each-run": { "rejections": 348, "power": 0.0348, "standardError": 0.00183273 }
+        },
+        "fixRate": { "a": 0.29994722, "b": 0.30028194 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tasks": 24,
+      "runs": 5,
+      "exact": { "first": 0.01774624, "majority": 0.00835344 },
+      "monteCarlo": {
+        "seed": "11092776319912271578",
+        "power": {
+          "first": { "rejections": 172, "power": 0.0172, "standardError": 0.00130016 },
+          "majority": { "rejections": 86, "power": 0.0086, "standardError": 0.00092337 },
+          "each-run": { "rejections": 505, "power": 0.0505, "standardError": 0.00218974 }
+        },
+        "fixRate": { "a": 0.30040083, "b": 0.29995833 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tasks": 30,
+      "runs": 1,
+      "exact": { "first": 0.02142858, "majority": 0.02142858 },
+      "monteCarlo": {
+        "seed": "17239210155895710835",
+        "power": {
+          "first": { "rejections": 190, "power": 0.019, "standardError": 0.00136525 },
+          "majority": { "rejections": 190, "power": 0.019, "standardError": 0.00136525 },
+          "each-run": { "rejections": 190, "power": 0.019, "standardError": 0.00136525 }
+        },
+        "fixRate": { "a": 0.29984, "b": 0.29971 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "first": 0.02142858, "majority": 0.01659178 },
+      "monteCarlo": {
+        "seed": "17241184878779599341",
+        "power": {
+          "first": { "rejections": 244, "power": 0.0244, "standardError": 0.00154288 },
+          "majority": { "rejections": 179, "power": 0.0179, "standardError": 0.00132588 },
+          "each-run": { "rejections": 416, "power": 0.0416, "standardError": 0.00199673 }
+        },
+        "fixRate": { "a": 0.29954444, "b": 0.29903556 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "first": 0.02142858, "majority": 0.01317564 },
+      "monteCarlo": {
+        "seed": "17235269506220959511",
+        "power": {
+          "first": { "rejections": 216, "power": 0.0216, "standardError": 0.00145373 },
+          "majority": { "rejections": 113, "power": 0.0113, "standardError": 0.00105699 },
+          "each-run": { "rejections": 540, "power": 0.054, "standardError": 0.00226018 }
+        },
+        "fixRate": { "a": 0.30018733, "b": 0.30006133 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tasks": 40,
+      "runs": 1,
+      "exact": { "first": 0.02487642, "majority": 0.02487642 },
+      "monteCarlo": {
+        "seed": "10435298619528743792",
+        "power": {
+          "first": { "rejections": 233, "power": 0.0233, "standardError": 0.00150855 },
+          "majority": { "rejections": 233, "power": 0.0233, "standardError": 0.00150855 },
+          "each-run": { "rejections": 233, "power": 0.0233, "standardError": 0.00150855 }
+        },
+        "fixRate": { "a": 0.299835, "b": 0.300205 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "first": 0.02487642, "majority": 0.02151826 },
+      "monteCarlo": {
+        "seed": "10433332692737880974",
+        "power": {
+          "first": { "rejections": 226, "power": 0.0226, "standardError": 0.00148624 },
+          "majority": { "rejections": 208, "power": 0.0208, "standardError": 0.00142714 },
+          "each-run": { "rejections": 435, "power": 0.0435, "standardError": 0.0020398 }
+        },
+        "fixRate": { "a": 0.29965667, "b": 0.29986 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "first": 0.02487642, "majority": 0.01903146 },
+      "monteCarlo": {
+        "seed": "10431357969853992468",
+        "power": {
+          "first": { "rejections": 254, "power": 0.0254, "standardError": 0.00157337 },
+          "majority": { "rejections": 167, "power": 0.0167, "standardError": 0.00128145 },
+          "each-run": { "rejections": 525, "power": 0.0525, "standardError": 0.00223033 }
+        },
+        "fixRate": { "a": 0.2997975, "b": 0.300533 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tasks": 50,
+      "runs": 1,
+      "exact": { "first": 0.02802011, "majority": 0.02802011 },
+      "monteCarlo": {
+        "seed": "11523982562397755881",
+        "power": {
+          "first": { "rejections": 294, "power": 0.0294, "standardError": 0.00168925 },
+          "majority": { "rejections": 294, "power": 0.0294, "standardError": 0.00168925 },
+          "each-run": { "rejections": 294, "power": 0.0294, "standardError": 0.00168925 }
+        },
+        "fixRate": { "a": 0.300006, "b": 0.300492 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tasks": 50,
+      "runs": 3,
+      "exact": { "first": 0.02802011, "majority": 0.02428973 },
+      "monteCarlo": {
+        "seed": "11522007839513867375",
+        "power": {
+          "first": { "rejections": 283, "power": 0.0283, "standardError": 0.00165829 },
+          "majority": { "rejections": 235, "power": 0.0235, "standardError": 0.00151485 },
+          "each-run": { "rejections": 414, "power": 0.0414, "standardError": 0.00199214 }
+        },
+        "fixRate": { "a": 0.300082, "b": 0.29967 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tasks": 50,
+      "runs": 5,
+      "exact": { "first": 0.02802011, "majority": 0.02236305 },
+      "monteCarlo": {
+        "seed": "11527641737095685189",
+        "power": {
+          "first": { "rejections": 265, "power": 0.0265, "standardError": 0.00160617 },
+          "majority": { "rejections": 211, "power": 0.0211, "standardError": 0.00143718 },
+          "each-run": { "rejections": 587, "power": 0.0587, "standardError": 0.00235062 }
+        },
+        "fixRate": { "a": 0.3000884, "b": 0.3006056 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tasks": 20,
+      "runs": 1,
+      "exact": { "first": 0.04839748, "majority": 0.04839748 },
+      "monteCarlo": {
+        "seed": "13200189925341154727",
+        "power": {
+          "first": { "rejections": 478, "power": 0.0478, "standardError": 0.00213343 },
+          "majority": { "rejections": 478, "power": 0.0478, "standardError": 0.00213343 },
+          "each-run": { "rejections": 478, "power": 0.0478, "standardError": 0.00213343 }
+        },
+        "fixRate": { "a": 0.300285, "b": 0.401575 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "first": 0.04839748, "majority": 0.05719103 },
+      "monteCarlo": {
+        "seed": "13202164648225043233",
+        "power": {
+          "first": { "rejections": 469, "power": 0.0469, "standardError": 0.00211425 },
+          "majority": { "rejections": 551, "power": 0.0551, "standardError": 0.00228175 },
+          "each-run": { "rejections": 1990, "power": 0.199, "standardError": 0.00399248 }
+        },
+        "fixRate": { "a": 0.30035333, "b": 0.399075 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "first": 0.04839748, "majority": 0.05932 },
+      "monteCarlo": {
+        "seed": "13204130575015906051",
+        "power": {
+          "first": { "rejections": 500, "power": 0.05, "standardError": 0.00217945 },
+          "majority": { "rejections": 596, "power": 0.0596, "standardError": 0.00236744 },
+          "each-run": { "rejections": 3486, "power": 0.3486, "standardError": 0.00476527 }
+        },
+        "fixRate": { "a": 0.300421, "b": 0.400519 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tasks": 24,
+      "runs": 1,
+      "exact": { "first": 0.06494777, "majority": 0.06494777 },
+      "monteCarlo": {
+        "seed": "4822562852214318371",
+        "power": {
+          "first": { "rejections": 647, "power": 0.0647, "standardError": 0.00245996 },
+          "majority": { "rejections": 647, "power": 0.0647, "standardError": 0.00245996 },
+          "each-run": { "rejections": 647, "power": 0.0647, "standardError": 0.00245996 }
+        },
+        "fixRate": { "a": 0.30085, "b": 0.400825 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tasks": 24,
+      "runs": 3,
+      "exact": { "first": 0.06494777, "majority": 0.08556382 },
+      "monteCarlo": {
+        "seed": "4824537575098206877",
+        "power": {
+          "first": { "rejections": 651, "power": 0.0651, "standardError": 0.00246702 },
+          "majority": { "rejections": 872, "power": 0.0872, "standardError": 0.00282128 },
+          "each-run": { "rejections": 2452, "power": 0.2452, "standardError": 0.00430206 }
+        },
+        "fixRate": { "a": 0.299575, "b": 0.39995139 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tasks": 24,
+      "runs": 5,
+      "exact": { "first": 0.06494777, "majority": 0.09443481 },
+      "monteCarlo": {
+        "seed": "4818622202539567047",
+        "power": {
+          "first": { "rejections": 654, "power": 0.0654, "standardError": 0.0024723 },
+          "majority": { "rejections": 968, "power": 0.0968, "standardError": 0.00295685 },
+          "each-run": { "rejections": 4159, "power": 0.4159, "standardError": 0.00492876 }
+        },
+        "fixRate": { "a": 0.29990667, "b": 0.40001083 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tasks": 30,
+      "runs": 1,
+      "exact": { "first": 0.08692596, "majority": 0.08692596 },
+      "monteCarlo": {
+        "seed": "8051198736709258214",
+        "power": {
+          "first": { "rejections": 865, "power": 0.0865, "standardError": 0.00281101 },
+          "majority": { "rejections": 865, "power": 0.0865, "standardError": 0.00281101 },
+          "each-run": { "rejections": 865, "power": 0.0865, "standardError": 0.00281101 }
+        },
+        "fixRate": { "a": 0.30008667, "b": 0.40008667 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "first": 0.08692596, "majority": 0.1266322 },
+      "monteCarlo": {
+        "seed": "8053164663500121032",
+        "power": {
+          "first": { "rejections": 898, "power": 0.0898, "standardError": 0.00285895 },
+          "majority": { "rejections": 1305, "power": 0.1305, "standardError": 0.00336853 },
+          "each-run": { "rejections": 3118, "power": 0.3118, "standardError": 0.00463229 }
+        },
+        "fixRate": { "a": 0.29936444, "b": 0.39989778 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "first": 0.08692596, "majority": 0.14831313 },
+      "monteCarlo": {
+        "seed": "8047539562011328906",
+        "power": {
+          "first": { "rejections": 881, "power": 0.0881, "standardError": 0.0028344 },
+          "majority": { "rejections": 1525, "power": 0.1525, "standardError": 0.00359505 },
+          "each-run": { "rejections": 5030, "power": 0.503, "standardError": 0.00499991 }
+        },
+        "fixRate": { "a": 0.300768, "b": 0.40005467 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tasks": 40,
+      "runs": 1,
+      "exact": { "first": 0.12442573, "majority": 0.12442573 },
+      "monteCarlo": {
+        "seed": "8770969430240776421",
+        "power": {
+          "first": { "rejections": 1253, "power": 0.1253, "standardError": 0.00331059 },
+          "majority": { "rejections": 1253, "power": 0.1253, "standardError": 0.00331059 },
+          "each-run": { "rejections": 1253, "power": 0.1253, "standardError": 0.00331059 }
+        },
+        "fixRate": { "a": 0.3007275, "b": 0.4012975 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "first": 0.12442573, "majority": 0.19026157 },
+      "monteCarlo": {
+        "seed": "8769276182333709931",
+        "power": {
+          "first": { "rejections": 1274, "power": 0.1274, "standardError": 0.00333421 },
+          "majority": { "rejections": 1951, "power": 0.1951, "standardError": 0.00396278 },
+          "each-run": { "rejections": 4132, "power": 0.4132, "standardError": 0.00492408 }
+        },
+        "fixRate": { "a": 0.29997083, "b": 0.40004167 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "first": 0.12442573, "majority": 0.23257846 },
+      "monteCarlo": {
+        "seed": "8767310255542847113",
+        "power": {
+          "first": { "rejections": 1334, "power": 0.1334, "standardError": 0.00340007 },
+          "majority": { "rejections": 2363, "power": 0.2363, "standardError": 0.00424809 },
+          "each-run": { "rejections": 6309, "power": 0.6309, "standardError": 0.00482561 }
+        },
+        "fixRate": { "a": 0.3008005, "b": 0.401105 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tasks": 50,
+      "runs": 1,
+      "exact": { "first": 0.16310988, "majority": 0.16310988 },
+      "monteCarlo": {
+        "seed": "7621720479346269260",
+        "power": {
+          "first": { "rejections": 1685, "power": 0.1685, "standardError": 0.0037431 },
+          "majority": { "rejections": 1685, "power": 0.1685, "standardError": 0.0037431 },
+          "each-run": { "rejections": 1685, "power": 0.1685, "standardError": 0.0037431 }
+        },
+        "fixRate": { "a": 0.299802, "b": 0.400142 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tasks": 50,
+      "runs": 3,
+      "exact": { "first": 0.16310988, "majority": 0.25576165 },
+      "monteCarlo": {
+        "seed": "7620036027532228458",
+        "power": {
+          "first": { "rejections": 1621, "power": 0.1621, "standardError": 0.00368543 },
+          "majority": { "rejections": 2565, "power": 0.2565, "standardError": 0.00436701 },
+          "each-run": { "rejections": 5030, "power": 0.503, "standardError": 0.00499991 }
+        },
+        "fixRate": { "a": 0.29940467, "b": 0.39944733 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tasks": 50,
+      "runs": 5,
+      "exact": { "first": 0.16310988, "majority": 0.31289926 },
+      "monteCarlo": {
+        "seed": "7625661129021020584",
+        "power": {
+          "first": { "rejections": 1632, "power": 0.1632, "standardError": 0.00369548 },
+          "majority": { "rejections": 3093, "power": 0.3093, "standardError": 0.00462205 },
+          "each-run": { "rejections": 7195, "power": 0.7195, "standardError": 0.00449244 }
+        },
+        "fixRate": { "a": 0.3006336, "b": 0.400272 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tasks": 20,
+      "runs": 1,
+      "exact": { "first": 0.09836812, "majority": 0.09836812 },
+      "monteCarlo": {
+        "seed": "7440412590573682768",
+        "power": {
+          "first": { "rejections": 982, "power": 0.0982, "standardError": 0.00297585 },
+          "majority": { "rejections": 982, "power": 0.0982, "standardError": 0.00297585 },
+          "each-run": { "rejections": 982, "power": 0.0982, "standardError": 0.00297585 }
+        },
+        "fixRate": { "a": 0.298685, "b": 0.4491 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "first": 0.09836812, "majority": 0.1419991 },
+      "monteCarlo": {
+        "seed": "7438446663782819950",
+        "power": {
+          "first": { "rejections": 984, "power": 0.0984, "standardError": 0.00297855 },
+          "majority": { "rejections": 1403, "power": 0.1403, "standardError": 0.00347298 },
+          "each-run": { "rejections": 4077, "power": 0.4077, "standardError": 0.00491407 }
+        },
+        "fixRate": { "a": 0.30110333, "b": 0.44921667 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "first": 0.09836812, "majority": 0.16376898 },
+      "monteCarlo": {
+        "seed": "7436471940898931444",
+        "power": {
+          "first": { "rejections": 921, "power": 0.0921, "standardError": 0.00289167 },
+          "majority": { "rejections": 1655, "power": 0.1655, "standardError": 0.00371631 },
+          "each-run": { "rejections": 6519, "power": 0.6519, "standardError": 0.00476368 }
+        },
+        "fixRate": { "a": 0.300251, "b": 0.450228 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tasks": 24,
+      "runs": 1,
+      "exact": { "first": 0.13270885, "majority": 0.13270885 },
+      "monteCarlo": {
+        "seed": "2456711156831812148",
+        "power": {
+          "first": { "rejections": 1367, "power": 0.1367, "standardError": 0.0034353 },
+          "majority": { "rejections": 1367, "power": 0.1367, "standardError": 0.0034353 },
+          "each-run": { "rejections": 1367, "power": 0.1367, "standardError": 0.0034353 }
+        },
+        "fixRate": { "a": 0.29981667, "b": 0.44934167 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tasks": 24,
+      "runs": 3,
+      "exact": { "first": 0.13270885, "majority": 0.20537001 },
+      "monteCarlo": {
+        "seed": "2454745230040949330",
+        "power": {
+          "first": { "rejections": 1376, "power": 0.1376, "standardError": 0.0034448 },
+          "majority": { "rejections": 2028, "power": 0.2028, "standardError": 0.00402085 },
+          "each-run": { "rejections": 4868, "power": 0.4868, "standardError": 0.00499826 }
+        },
+        "fixRate": { "a": 0.30083889, "b": 0.44984722 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tasks": 24,
+      "runs": 5,
+      "exact": { "first": 0.13270885, "majority": 0.24550432 },
+      "monteCarlo": {
+        "seed": "2460370331529741456",
+        "power": {
+          "first": { "rejections": 1382, "power": 0.1382, "standardError": 0.0034511 },
+          "majority": { "rejections": 2470, "power": 0.247, "standardError": 0.00431267 },
+          "each-run": { "rejections": 7329, "power": 0.7329, "standardError": 0.00442445 }
+        },
+        "fixRate": { "a": 0.29964417, "b": 0.44943917 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tasks": 30,
+      "runs": 1,
+      "exact": { "first": 0.18069912, "majority": 0.18069912 },
+      "monteCarlo": {
+        "seed": "7657319736048148937",
+        "power": {
+          "first": { "rejections": 1779, "power": 0.1779, "standardError": 0.00382429 },
+          "majority": { "rejections": 1779, "power": 0.1779, "standardError": 0.00382429 },
+          "each-run": { "rejections": 1779, "power": 0.1779, "standardError": 0.00382429 }
+        },
+        "fixRate": { "a": 0.29956333, "b": 0.44897333 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "first": 0.18069912, "majority": 0.29422964 },
+      "monteCarlo": {
+        "seed": "7655626488141082447",
+        "power": {
+          "first": { "rejections": 1844, "power": 0.1844, "standardError": 0.0038781 },
+          "majority": { "rejections": 3013, "power": 0.3013, "standardError": 0.00458823 },
+          "each-run": { "rejections": 5994, "power": 0.5994, "standardError": 0.0049002 }
+        },
+        "fixRate": { "a": 0.29998, "b": 0.45019 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "first": 0.18069912, "majority": 0.36064318 },
+      "monteCarlo": {
+        "seed": "7661260385722900261",
+        "power": {
+          "first": { "rejections": 1872, "power": 0.1872, "standardError": 0.00390072 },
+          "majority": { "rejections": 3617, "power": 0.3617, "standardError": 0.00480493 },
+          "each-run": { "rejections": 8322, "power": 0.8322, "standardError": 0.00373689 }
+        },
+        "fixRate": { "a": 0.29934733, "b": 0.44906133 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tasks": 40,
+      "runs": 1,
+      "exact": { "first": 0.26478036, "majority": 0.26478036 },
+      "monteCarlo": {
+        "seed": "2655616488789031026",
+        "power": {
+          "first": { "rejections": 2632, "power": 0.2632, "standardError": 0.0044037 },
+          "majority": { "rejections": 2632, "power": 0.2632, "standardError": 0.0044037 },
+          "each-run": { "rejections": 2632, "power": 0.2632, "standardError": 0.0044037 }
+        },
+        "fixRate": { "a": 0.300065, "b": 0.45099 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "first": 0.26478036, "majority": 0.42692956 },
+      "monteCarlo": {
+        "seed": "2657582415579893844",
+        "power": {
+          "first": { "rejections": 2617, "power": 0.2617, "standardError": 0.0043956 },
+          "majority": { "rejections": 4284, "power": 0.4284, "standardError": 0.00494847 },
+          "each-run": { "rejections": 7470, "power": 0.747, "standardError": 0.00434731 }
+        },
+        "fixRate": { "a": 0.29968, "b": 0.45043833 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "first": 0.26478036, "majority": 0.5217556 },
+      "monteCarlo": {
+        "seed": "2659557138463782350",
+        "power": {
+          "first": { "rejections": 2658, "power": 0.2658, "standardError": 0.00441758 },
+          "majority": { "rejections": 5236, "power": 0.5236, "standardError": 0.00499443 },
+          "each-run": { "rejections": 9215, "power": 0.9215, "standardError": 0.00268957 }
+        },
+        "fixRate": { "a": 0.30026, "b": 0.4498025 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tasks": 50,
+      "runs": 1,
+      "exact": { "first": 0.34512061, "majority": 0.34512061 },
+      "monteCarlo": {
+        "seed": "7677039517753613779",
+        "power": {
+          "first": { "rejections": 3506, "power": 0.3506, "standardError": 0.00477158 },
+          "majority": { "rejections": 3506, "power": 0.3506, "standardError": 0.00477158 },
+          "each-run": { "rejections": 3506, "power": 0.3506, "standardError": 0.00477158 }
+        },
+        "fixRate": { "a": 0.29943, "b": 0.450654 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tasks": 50,
+      "runs": 3,
+      "exact": { "first": 0.34512061, "majority": 0.54911631 },
+      "monteCarlo": {
+        "seed": "7679014240637502285",
+        "power": {
+          "first": { "rejections": 3494, "power": 0.3494, "standardError": 0.0047678 },
+          "majority": { "rejections": 5491, "power": 0.5491, "standardError": 0.00497583 },
+          "each-run": { "rejections": 8472, "power": 0.8472, "standardError": 0.00359795 }
+        },
+        "fixRate": { "a": 0.300386, "b": 0.45065133 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tasks": 50,
+      "runs": 5,
+      "exact": { "first": 0.34512061, "majority": 0.65308666 },
+      "monteCarlo": {
+        "seed": "7673098868078862455",
+        "power": {
+          "first": { "rejections": 3456, "power": 0.3456, "standardError": 0.00475563 },
+          "majority": { "rejections": 6512, "power": 0.6512, "standardError": 0.00476591 },
+          "each-run": { "rejections": 9637, "power": 0.9637, "standardError": 0.00187036 }
+        },
+        "fixRate": { "a": 0.300598, "b": 0.4499416 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tasks": 20,
+      "runs": 1,
+      "exact": { "first": 0.17803017, "majority": 0.17803017 },
+      "monteCarlo": {
+        "seed": "2190734916973708438",
+        "power": {
+          "first": { "rejections": 1817, "power": 0.1817, "standardError": 0.00385597 },
+          "majority": { "rejections": 1817, "power": 0.1817, "standardError": 0.00385597 },
+          "each-run": { "rejections": 1817, "power": 0.1817, "standardError": 0.00385597 }
+        },
+        "fixRate": { "a": 0.29975, "b": 0.501195 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "first": 0.17803017, "majority": 0.28279464 },
+      "monteCarlo": {
+        "seed": "2192700843764571256",
+        "power": {
+          "first": { "rejections": 1880, "power": 0.188, "standardError": 0.00390712 },
+          "majority": { "rejections": 2818, "power": 0.2818, "standardError": 0.00449876 },
+          "each-run": { "rejections": 6522, "power": 0.6522, "standardError": 0.00476272 }
+        },
+        "fixRate": { "a": 0.29985, "b": 0.50016 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "first": 0.17803017, "majority": 0.3396531 },
+      "monteCarlo": {
+        "seed": "2187075742275779130",
+        "power": {
+          "first": { "rejections": 1768, "power": 0.1768, "standardError": 0.00381499 },
+          "majority": { "rejections": 3375, "power": 0.3375, "standardError": 0.00472857 },
+          "each-run": { "rejections": 8719, "power": 0.8719, "standardError": 0.00334201 }
+        },
+        "fixRate": { "a": 0.300096, "b": 0.500031 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tasks": 24,
+      "runs": 1,
+      "exact": { "first": 0.23753189, "majority": 0.23753189 },
+      "monteCarlo": {
+        "seed": "9114780100250199282",
+        "power": {
+          "first": { "rejections": 2330, "power": 0.233, "standardError": 0.00422742 },
+          "majority": { "rejections": 2330, "power": 0.233, "standardError": 0.00422742 },
+          "each-run": { "rejections": 2330, "power": 0.233, "standardError": 0.00422742 }
+        },
+        "fixRate": { "a": 0.29959583, "b": 0.49912083 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tasks": 24,
+      "runs": 3,
+      "exact": { "first": 0.23753189, "majority": 0.38767663 },
+      "monteCarlo": {
+        "seed": "9116746027041062100",
+        "power": {
+          "first": { "rejections": 2388, "power": 0.2388, "standardError": 0.0042635 },
+          "majority": { "rejections": 3816, "power": 0.3816, "standardError": 0.00485779 },
+          "each-run": { "rejections": 7424, "power": 0.7424, "standardError": 0.00437313 }
+        },
+        "fixRate": { "a": 0.30040139, "b": 0.5001 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tasks": 24,
+      "runs": 5,
+      "exact": { "first": 0.23753189, "majority": 0.4693378 },
+      "monteCarlo": {
+        "seed": "9118720749924950606",
+        "power": {
+          "first": { "rejections": 2410, "power": 0.241, "standardError": 0.0042769 },
+          "majority": { "rejections": 4716, "power": 0.4716, "standardError": 0.00499193 },
+          "each-run": { "rejections": 9291, "power": 0.9291, "standardError": 0.00256658 }
+        },
+        "fixRate": { "a": 0.30000167, "b": 0.50014083 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tasks": 30,
+      "runs": 1,
+      "exact": { "first": 0.32039869, "majority": 0.32039869 },
+      "monteCarlo": {
+        "seed": "17944227360744712343",
+        "power": {
+          "first": { "rejections": 3204, "power": 0.3204, "standardError": 0.0046663 },
+          "majority": { "rejections": 3204, "power": 0.3204, "standardError": 0.0046663 },
+          "each-run": { "rejections": 3204, "power": 0.3204, "standardError": 0.0046663 }
+        },
+        "fixRate": { "a": 0.29933333, "b": 0.49967333 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "first": 0.32039869, "majority": 0.5213812 },
+      "monteCarlo": {
+        "seed": "17946202083628600849",
+        "power": {
+          "first": { "rejections": 3213, "power": 0.3213, "standardError": 0.00466976 },
+          "majority": { "rejections": 5308, "power": 0.5308, "standardError": 0.0049905 },
+          "each-run": { "rejections": 8459, "power": 0.8459, "standardError": 0.00361045 }
+        },
+        "fixRate": { "a": 0.30013333, "b": 0.50067778 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "first": 0.32039869, "majority": 0.62536841 },
+      "monteCarlo": {
+        "seed": "17948168010419463667",
+        "power": {
+          "first": { "rejections": 3194, "power": 0.3194, "standardError": 0.00466244 },
+          "majority": { "rejections": 6192, "power": 0.6192, "standardError": 0.00485584 },
+          "each-run": { "rejections": 9687, "power": 0.9687, "standardError": 0.00174127 }
+        },
+        "fixRate": { "a": 0.300056, "b": 0.499882 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tasks": 40,
+      "runs": 1,
+      "exact": { "first": 0.4572862, "majority": 0.4572862 },
+      "monteCarlo": {
+        "seed": "18375064400066022204",
+        "power": {
+          "first": { "rejections": 4552, "power": 0.4552, "standardError": 0.00497989 },
+          "majority": { "rejections": 4552, "power": 0.4552, "standardError": 0.00497989 },
+          "each-run": { "rejections": 4552, "power": 0.4552, "standardError": 0.00497989 }
+        },
+        "fixRate": { "a": 0.2992625, "b": 0.500925 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "first": 0.4572862, "majority": 0.69298955 },
+      "monteCarlo": {
+        "seed": "18373098473275159386",
+        "power": {
+          "first": { "rejections": 4661, "power": 0.4661, "standardError": 0.00498849 },
+          "majority": { "rejections": 7032, "power": 0.7032, "standardError": 0.00456848 },
+          "each-run": { "rejections": 9370, "power": 0.937, "standardError": 0.00242963 }
+        },
+        "fixRate": { "a": 0.29985583, "b": 0.5007575 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "first": 0.4572862, "majority": 0.79741318 },
+      "monteCarlo": {
+        "seed": "18378723574763951512",
+        "power": {
+          "first": { "rejections": 4568, "power": 0.4568, "standardError": 0.0049813 },
+          "majority": { "rejections": 7934, "power": 0.7934, "standardError": 0.00404866 },
+          "each-run": { "rejections": 9943, "power": 0.9943, "standardError": 0.00075283 }
+        },
+        "fixRate": { "a": 0.300804, "b": 0.5015875 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tasks": 50,
+      "runs": 1,
+      "exact": { "first": 0.57141456, "majority": 0.57141456 },
+      "monteCarlo": {
+        "seed": "2860870505053947797",
+        "power": {
+          "first": { "rejections": 5692, "power": 0.5692, "standardError": 0.00495188 },
+          "majority": { "rejections": 5692, "power": 0.5692, "standardError": 0.00495188 },
+          "each-run": { "rejections": 5692, "power": 0.5692, "standardError": 0.00495188 }
+        },
+        "fixRate": { "a": 0.300546, "b": 0.500116 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tasks": 50,
+      "runs": 3,
+      "exact": { "first": 0.57141456, "majority": 0.8152334 },
+      "monteCarlo": {
+        "seed": "2859177257146881307",
+        "power": {
+          "first": { "rejections": 5809, "power": 0.5809, "standardError": 0.00493412 },
+          "majority": { "rejections": 8185, "power": 0.8185, "standardError": 0.00385432 },
+          "each-run": { "rejections": 9758, "power": 0.9758, "standardError": 0.0015367 }
+        },
+        "fixRate": { "a": 0.30028933, "b": 0.50073733 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tasks": 50,
+      "runs": 5,
+      "exact": { "first": 0.57141456, "majority": 0.89765881 },
+      "monteCarlo": {
+        "seed": "2857211330356018489",
+        "power": {
+          "first": { "rejections": 5719, "power": 0.5719, "standardError": 0.00494803 },
+          "majority": { "rejections": 8988, "power": 0.8988, "standardError": 0.00301593 },
+          "each-run": { "rejections": 9986, "power": 0.9986, "standardError": 0.0003739 }
+        },
+        "fixRate": { "a": 0.3005948, "b": 0.5008348 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.3,
+      "tasks": 20,
+      "runs": 1,
+      "exact": { "first": 0.42488007, "majority": 0.42488007 },
+      "monteCarlo": {
+        "seed": "15316691677066158185",
+        "power": {
+          "first": { "rejections": 4266, "power": 0.4266, "standardError": 0.00494583 },
+          "majority": { "rejections": 4266, "power": 0.4266, "standardError": 0.00494583 },
+          "each-run": { "rejections": 4266, "power": 0.4266, "standardError": 0.00494583 }
+        },
+        "fixRate": { "a": 0.301215, "b": 0.599875 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.3,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "first": 0.42488007, "majority": 0.65684298 },
+      "monteCarlo": {
+        "seed": "15314716954182269679",
+        "power": {
+          "first": { "rejections": 4216, "power": 0.4216, "standardError": 0.00493815 },
+          "majority": { "rejections": 6557, "power": 0.6557, "standardError": 0.00475139 },
+          "each-run": { "rejections": 9467, "power": 0.9467, "standardError": 0.00224631 }
+        },
+        "fixRate": { "a": 0.298995, "b": 0.59855 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.3,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "first": 0.42488007, "majority": 0.75498563 },
+      "monteCarlo": {
+        "seed": "15320350851764087493",
+        "power": {
+          "first": { "rejections": 4192, "power": 0.4192, "standardError": 0.00493428 },
+          "majority": { "rejections": 7515, "power": 0.7515, "standardError": 0.00432143 },
+          "each-run": { "rejections": 9963, "power": 0.9963, "standardError": 0.00060715 }
+        },
+        "fixRate": { "a": 0.299821, "b": 0.598454 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.3,
+      "tasks": 24,
+      "runs": 1,
+      "exact": { "first": 0.53394708, "majority": 0.53394708 },
+      "monteCarlo": {
+        "seed": "5696600143841637605",
+        "power": {
+          "first": { "rejections": 5238, "power": 0.5238, "standardError": 0.00499433 },
+          "majority": { "rejections": 5238, "power": 0.5238, "standardError": 0.00499433 },
+          "each-run": { "rejections": 5238, "power": 0.5238, "standardError": 0.00499433 }
+        },
+        "fixRate": { "a": 0.30106667, "b": 0.598925 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.3,
+      "tasks": 24,
+      "runs": 3,
+      "exact": { "first": 0.53394708, "majority": 0.7822107 },
+      "monteCarlo": {
+        "seed": "5694906895934571115",
+        "power": {
+          "first": { "rejections": 5322, "power": 0.5322, "standardError": 0.00498962 },
+          "majority": { "rejections": 7849, "power": 0.7849, "standardError": 0.00410892 },
+          "each-run": { "rejections": 9760, "power": 0.976, "standardError": 0.00153049 }
+        },
+        "fixRate": { "a": 0.29966667, "b": 0.59893194 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.3,
+      "tasks": 24,
+      "runs": 5,
+      "exact": { "first": 0.53394708, "majority": 0.86986987 },
+      "monteCarlo": {
+        "seed": "5692940969143708297",
+        "power": {
+          "first": { "rejections": 5315, "power": 0.5315, "standardError": 0.00499007 },
+          "majority": { "rejections": 8743, "power": 0.8743, "standardError": 0.00331511 },
+          "each-run": { "rejections": 9987, "power": 0.9987, "standardError": 0.00036032 }
+        },
+        "fixRate": { "a": 0.29935917, "b": 0.599315 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.3,
+      "tasks": 30,
+      "runs": 1,
+      "exact": { "first": 0.66662217, "majority": 0.66662217 },
+      "monteCarlo": {
+        "seed": "14228007734197146096",
+        "power": {
+          "first": { "rejections": 6722, "power": 0.6722, "standardError": 0.00469412 },
+          "majority": { "rejections": 6722, "power": 0.6722, "standardError": 0.00469412 },
+          "each-run": { "rejections": 6722, "power": 0.6722, "standardError": 0.00469412 }
+        },
+        "fixRate": { "a": 0.29870333, "b": 0.60133 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.3,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "first": 0.66662217, "majority": 0.89261193 },
+      "monteCarlo": {
+        "seed": "14226041807406283278",
+        "power": {
+          "first": { "rejections": 6689, "power": 0.6689, "standardError": 0.00470609 },
+          "majority": { "rejections": 8970, "power": 0.897, "standardError": 0.00303959 },
+          "each-run": { "rejections": 9943, "power": 0.9943, "standardError": 0.00075283 }
+        },
+        "fixRate": { "a": 0.29850111, "b": 0.59912222 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.3,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "first": 0.66662217, "majority": 0.95148851 },
+      "monteCarlo": {
+        "seed": "14224067084522394772",
+        "power": {
+          "first": { "rejections": 6662, "power": 0.6662, "standardError": 0.00471569 },
+          "majority": { "rejections": 9481, "power": 0.9481, "standardError": 0.00221825 },
+          "each-run": { "rejections": 9999, "power": 0.9999, "standardError": 0.00009999 }
+        },
+        "fixRate": { "a": 0.30041467, "b": 0.59963133 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.3,
+      "tasks": 40,
+      "runs": 1,
+      "exact": { "first": 0.82625828, "majority": 0.82625828 },
+      "monteCarlo": {
+        "seed": "2585175196854561523",
+        "power": {
+          "first": { "rejections": 8273, "power": 0.8273, "standardError": 0.00377988 },
+          "majority": { "rejections": 8273, "power": 0.8273, "standardError": 0.00377988 },
+          "each-run": { "rejections": 8273, "power": 0.8273, "standardError": 0.00377988 }
+        },
+        "fixRate": { "a": 0.300925, "b": 0.60035 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.3,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "first": 0.82625828, "majority": 0.97029182 },
+      "monteCarlo": {
+        "seed": "2587149919738450029",
+        "power": {
+          "first": { "rejections": 8273, "power": 0.8273, "standardError": 0.00377988 },
+          "majority": { "rejections": 9733, "power": 0.9733, "standardError": 0.00161205 },
+          "each-run": { "rejections": 9993, "power": 0.9993, "standardError": 0.00026448 }
+        },
+        "fixRate": { "a": 0.29995333, "b": 0.5995425 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.3,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "first": 0.82625828, "majority": 0.99141703 },
+      "monteCarlo": {
+        "seed": "2581234547179810199",
+        "power": {
+          "first": { "rejections": 8255, "power": 0.8255, "standardError": 0.00379539 },
+          "majority": { "rejections": 9916, "power": 0.9916, "standardError": 0.00091266 },
+          "each-run": { "rejections": 10000, "power": 1, "standardError": 0 }
+        },
+        "fixRate": { "a": 0.300285, "b": 0.599904 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.3,
+      "tasks": 50,
+      "runs": 1,
+      "exact": { "first": 0.91042457, "majority": 0.91042457 },
+      "monteCarlo": {
+        "seed": "4469925781125097234",
+        "power": {
+          "first": { "rejections": 9082, "power": 0.9082, "standardError": 0.00288743 },
+          "majority": { "rejections": 9082, "power": 0.9082, "standardError": 0.00288743 },
+          "each-run": { "rejections": 9082, "power": 0.9082, "standardError": 0.00288743 }
+        },
+        "fixRate": { "a": 0.29994, "b": 0.600316 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.3,
+      "tasks": 50,
+      "runs": 3,
+      "exact": { "first": 0.91042457, "majority": 0.99279228 },
+      "monteCarlo": {
+        "seed": "4471891707915960052",
+        "power": {
+          "first": { "rejections": 9159, "power": 0.9159, "standardError": 0.00277538 },
+          "majority": { "rejections": 9947, "power": 0.9947, "standardError": 0.00072608 },
+          "each-run": { "rejections": 9998, "power": 0.9998, "standardError": 0.00014141 }
+        },
+        "fixRate": { "a": 0.29922067, "b": 0.59933333 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.3,
+      "tasks": 50,
+      "runs": 5,
+      "exact": { "first": 0.91042457, "majority": 0.99870235 },
+      "monteCarlo": {
+        "seed": "4473866430799848558",
+        "power": {
+          "first": { "rejections": 9095, "power": 0.9095, "standardError": 0.00286897 },
+          "majority": { "rejections": 9985, "power": 0.9985, "standardError": 0.00038701 },
+          "each-run": { "rejections": 10000, "power": 1, "standardError": 0 }
+        },
+        "fixRate": { "a": 0.2998292, "b": 0.6002788 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tasks": 20,
+      "runs": 1,
+      "exact": { "first": 0.01723799, "majority": 0.01723799 },
+      "monteCarlo": {
+        "seed": "10667507570584531404",
+        "power": {
+          "first": { "rejections": 159, "power": 0.0159, "standardError": 0.00125089 },
+          "majority": { "rejections": 159, "power": 0.0159, "standardError": 0.00125089 },
+          "each-run": { "rejections": 159, "power": 0.0159, "standardError": 0.00125089 }
+        },
+        "fixRate": { "a": 0.50082, "b": 0.49994 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "first": 0.01723799, "majority": 0.01246002 },
+      "monteCarlo": {
+        "seed": "10665823118770490602",
+        "power": {
+          "first": { "rejections": 165, "power": 0.0165, "standardError": 0.00127388 },
+          "majority": { "rejections": 123, "power": 0.0123, "standardError": 0.00110221 },
+          "each-run": { "rejections": 366, "power": 0.0366, "standardError": 0.00187778 }
+        },
+        "fixRate": { "a": 0.49826667, "b": 0.498265 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "first": 0.01723799, "majority": 0.00954546 },
+      "monteCarlo": {
+        "seed": "10671448220259282728",
+        "power": {
+          "first": { "rejections": 173, "power": 0.0173, "standardError": 0.00130387 },
+          "majority": { "rejections": 99, "power": 0.0099, "standardError": 0.00099005 },
+          "each-run": { "rejections": 508, "power": 0.0508, "standardError": 0.00219589 }
+        },
+        "fixRate": { "a": 0.499194, "b": 0.499813 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tasks": 24,
+      "runs": 1,
+      "exact": { "first": 0.02049723, "majority": 0.02049723 },
+      "monteCarlo": {
+        "seed": "15740119385925649608",
+        "power": {
+          "first": { "rejections": 219, "power": 0.0219, "standardError": 0.00146357 },
+          "majority": { "rejections": 219, "power": 0.0219, "standardError": 0.00146357 },
+          "each-run": { "rejections": 219, "power": 0.0219, "standardError": 0.00146357 }
+        },
+        "fixRate": { "a": 0.49952083, "b": 0.50155833 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tasks": 24,
+      "runs": 3,
+      "exact": { "first": 0.02049723, "majority": 0.0164937 },
+      "monteCarlo": {
+        "seed": "15738153459134786790",
+        "power": {
+          "first": { "rejections": 199, "power": 0.0199, "standardError": 0.00139657 },
+          "majority": { "rejections": 175, "power": 0.0175, "standardError": 0.00131125 },
+          "each-run": { "rejections": 394, "power": 0.0394, "standardError": 0.00194545 }
+        },
+        "fixRate": { "a": 0.49981944, "b": 0.49998194 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tasks": 24,
+      "runs": 5,
+      "exact": { "first": 0.02049723, "majority": 0.01362698 },
+      "monteCarlo": {
+        "seed": "15736460211227720300",
+        "power": {
+          "first": { "rejections": 200, "power": 0.02, "standardError": 0.0014 },
+          "majority": { "rejections": 144, "power": 0.0144, "standardError": 0.00119133 },
+          "each-run": { "rejections": 520, "power": 0.052, "standardError": 0.00222027 }
+        },
+        "fixRate": { "a": 0.49984083, "b": 0.50003667 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tasks": 30,
+      "runs": 1,
+      "exact": { "first": 0.02326351, "majority": 0.02326351 },
+      "monteCarlo": {
+        "seed": "11816756521479038565",
+        "power": {
+          "first": { "rejections": 241, "power": 0.0241, "standardError": 0.0015336 },
+          "majority": { "rejections": 241, "power": 0.0241, "standardError": 0.0015336 },
+          "each-run": { "rejections": 241, "power": 0.0241, "standardError": 0.0015336 }
+        },
+        "fixRate": { "a": 0.5018, "b": 0.49920667 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "first": 0.02326351, "majority": 0.02053958 },
+      "monteCarlo": {
+        "seed": "11815063273571972075",
+        "power": {
+          "first": { "rejections": 234, "power": 0.0234, "standardError": 0.0015117 },
+          "majority": { "rejections": 191, "power": 0.0191, "standardError": 0.00136877 },
+          "each-run": { "rejections": 387, "power": 0.0387, "standardError": 0.00192879 }
+        },
+        "fixRate": { "a": 0.50035778, "b": 0.49999444 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "first": 0.02326351, "majority": 0.01828503 },
+      "monteCarlo": {
+        "seed": "11813097346781109257",
+        "power": {
+          "first": { "rejections": 216, "power": 0.0216, "standardError": 0.00145373 },
+          "majority": { "rejections": 188, "power": 0.0188, "standardError": 0.00135818 },
+          "each-run": { "rejections": 532, "power": 0.0532, "standardError": 0.00224432 }
+        },
+        "fixRate": { "a": 0.50059733, "b": 0.499544 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tasks": 40,
+      "runs": 1,
+      "exact": { "first": 0.02702469, "majority": 0.02702469 },
+      "monteCarlo": {
+        "seed": "11096985827947520358",
+        "power": {
+          "first": { "rejections": 244, "power": 0.0244, "standardError": 0.00154288 },
+          "majority": { "rejections": 244, "power": 0.0244, "standardError": 0.00154288 },
+          "each-run": { "rejections": 244, "power": 0.0244, "standardError": 0.00154288 }
+        },
+        "fixRate": { "a": 0.50016, "b": 0.4999475 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "first": 0.02702469, "majority": 0.0241414 },
+      "monteCarlo": {
+        "seed": "11098951754738383176",
+        "power": {
+          "first": { "rejections": 283, "power": 0.0283, "standardError": 0.00165829 },
+          "majority": { "rejections": 235, "power": 0.0235, "standardError": 0.00151485 },
+          "each-run": { "rejections": 454, "power": 0.0454, "standardError": 0.0020818 }
+        },
+        "fixRate": { "a": 0.49965667, "b": 0.49893167 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "first": 0.02702469, "majority": 0.02261689 },
+      "monteCarlo": {
+        "seed": "11093326653249591050",
+        "power": {
+          "first": { "rejections": 278, "power": 0.0278, "standardError": 0.00164399 },
+          "majority": { "rejections": 237, "power": 0.0237, "standardError": 0.00152113 },
+          "each-run": { "rejections": 577, "power": 0.0577, "standardError": 0.00233175 }
+        },
+        "fixRate": { "a": 0.5006205, "b": 0.500775 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tasks": 50,
+      "runs": 1,
+      "exact": { "first": 0.02942598, "majority": 0.02942598 },
+      "monteCarlo": {
+        "seed": "16245977016579416871",
+        "power": {
+          "first": { "rejections": 290, "power": 0.029, "standardError": 0.00167806 },
+          "majority": { "rejections": 290, "power": 0.029, "standardError": 0.00167806 },
+          "each-run": { "rejections": 290, "power": 0.029, "standardError": 0.00167806 }
+        },
+        "fixRate": { "a": 0.500444, "b": 0.49914 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tasks": 50,
+      "runs": 3,
+      "exact": { "first": 0.02942598, "majority": 0.02718576 },
+      "monteCarlo": {
+        "seed": "16247951739463305377",
+        "power": {
+          "first": { "rejections": 284, "power": 0.0284, "standardError": 0.00166113 },
+          "majority": { "rejections": 275, "power": 0.0275, "standardError": 0.00163535 },
+          "each-run": { "rejections": 451, "power": 0.0451, "standardError": 0.00207523 }
+        },
+        "fixRate": { "a": 0.49986067, "b": 0.50090067 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tasks": 50,
+      "runs": 5,
+      "exact": { "first": 0.02942598, "majority": 0.02536794 },
+      "monteCarlo": {
+        "seed": "16249917666254168195",
+        "power": {
+          "first": { "rejections": 282, "power": 0.0282, "standardError": 0.00165544 },
+          "majority": { "rejections": 269, "power": 0.0269, "standardError": 0.00161791 },
+          "each-run": { "rejections": 585, "power": 0.0585, "standardError": 0.00234686 }
+        },
+        "fixRate": { "a": 0.5000656, "b": 0.4996044 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tasks": 20,
+      "runs": 1,
+      "exact": { "first": 0.04935146, "majority": 0.04935146 },
+      "monteCarlo": {
+        "seed": "2009370319063601909",
+        "power": {
+          "first": { "rejections": 531, "power": 0.0531, "standardError": 0.00224233 },
+          "majority": { "rejections": 531, "power": 0.0531, "standardError": 0.00224233 },
+          "each-run": { "rejections": 531, "power": 0.0531, "standardError": 0.00224233 }
+        },
+        "fixRate": { "a": 0.49983, "b": 0.59947 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "first": 0.04935146, "majority": 0.06258888 },
+      "monteCarlo": {
+        "seed": "2007395596179713403",
+        "power": {
+          "first": { "rejections": 501, "power": 0.0501, "standardError": 0.00218151 },
+          "majority": { "rejections": 641, "power": 0.0641, "standardError": 0.00244931 },
+          "each-run": { "rejections": 1954, "power": 0.1954, "standardError": 0.00396508 }
+        },
+        "fixRate": { "a": 0.499865, "b": 0.60027167 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "first": 0.04935146, "majority": 0.06811662 },
+      "monteCarlo": {
+        "seed": "2005429669388850585",
+        "power": {
+          "first": { "rejections": 466, "power": 0.0466, "standardError": 0.00210781 },
+          "majority": { "rejections": 706, "power": 0.0706, "standardError": 0.00256155 },
+          "each-run": { "rejections": 3284, "power": 0.3284, "standardError": 0.00469631 }
+        },
+        "fixRate": { "a": 0.501254, "b": 0.600678 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tasks": 24,
+      "runs": 1,
+      "exact": { "first": 0.06431884, "majority": 0.06431884 },
+      "monteCarlo": {
+        "seed": "6886626111419798009",
+        "power": {
+          "first": { "rejections": 618, "power": 0.0618, "standardError": 0.00240792 },
+          "majority": { "rejections": 618, "power": 0.0618, "standardError": 0.00240792 },
+          "each-run": { "rejections": 618, "power": 0.0618, "standardError": 0.00240792 }
+        },
+        "fixRate": { "a": 0.50142917, "b": 0.6004 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tasks": 24,
+      "runs": 3,
+      "exact": { "first": 0.06431884, "majority": 0.0895447 },
+      "monteCarlo": {
+        "seed": "6884651388535909503",
+        "power": {
+          "first": { "rejections": 666, "power": 0.0666, "standardError": 0.00249328 },
+          "majority": { "rejections": 898, "power": 0.0898, "standardError": 0.00285895 },
+          "each-run": { "rejections": 2309, "power": 0.2309, "standardError": 0.00421409 }
+        },
+        "fixRate": { "a": 0.50022083, "b": 0.59971944 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tasks": 24,
+      "runs": 5,
+      "exact": { "first": 0.06431884, "majority": 0.10288193 },
+      "monteCarlo": {
+        "seed": "6890566761094549333",
+        "power": {
+          "first": { "rejections": 665, "power": 0.0665, "standardError": 0.00249154 },
+          "majority": { "rejections": 1048, "power": 0.1048, "standardError": 0.00306296 },
+          "each-run": { "rejections": 4000, "power": 0.4, "standardError": 0.00489898 }
+        },
+        "fixRate": { "a": 0.50009583, "b": 0.5996725 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tasks": 30,
+      "runs": 1,
+      "exact": { "first": 0.08424528, "majority": 0.08424528 },
+      "monteCarlo": {
+        "seed": "10220660426642845852",
+        "power": {
+          "first": { "rejections": 813, "power": 0.0813, "standardError": 0.00273295 },
+          "majority": { "rejections": 813, "power": 0.0813, "standardError": 0.00273295 },
+          "each-run": { "rejections": 813, "power": 0.0813, "standardError": 0.00273295 }
+        },
+        "fixRate": { "a": 0.50072333, "b": 0.60005667 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "first": 0.08424528, "majority": 0.12728746 },
+      "monteCarlo": {
+        "seed": "10218694499851983034",
+        "power": {
+          "first": { "rejections": 858, "power": 0.0858, "standardError": 0.00280068 },
+          "majority": { "rejections": 1278, "power": 0.1278, "standardError": 0.00333867 },
+          "each-run": { "rejections": 2924, "power": 0.2924, "standardError": 0.00454865 }
+        },
+        "fixRate": { "a": 0.50023444, "b": 0.60089778 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "first": 0.08424528, "majority": 0.15374357 },
+      "monteCarlo": {
+        "seed": "10224319601340775160",
+        "power": {
+          "first": { "rejections": 840, "power": 0.084, "standardError": 0.00277388 },
+          "majority": { "rejections": 1433, "power": 0.1433, "standardError": 0.00350379 },
+          "each-run": { "rejections": 4772, "power": 0.4772, "standardError": 0.0049948 }
+        },
+        "fixRate": { "a": 0.50065733, "b": 0.59979067 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tasks": 40,
+      "runs": 1,
+      "exact": { "first": 0.12037235, "majority": 0.12037235 },
+      "monteCarlo": {
+        "seed": "171518059703857399",
+        "power": {
+          "first": { "rejections": 1129, "power": 0.1129, "standardError": 0.00316471 },
+          "majority": { "rejections": 1129, "power": 0.1129, "standardError": 0.00316471 },
+          "each-run": { "rejections": 1129, "power": 0.1129, "standardError": 0.00316471 }
+        },
+        "fixRate": { "a": 0.50096, "b": 0.5991625 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "first": 0.12037235, "majority": 0.18731122 },
+      "monteCarlo": {
+        "seed": "173492782587745905",
+        "power": {
+          "first": { "rejections": 1207, "power": 0.1207, "standardError": 0.00325778 },
+          "majority": { "rejections": 1982, "power": 0.1982, "standardError": 0.00398644 },
+          "each-run": { "rejections": 3984, "power": 0.3984, "standardError": 0.00489569 }
+        },
+        "fixRate": { "a": 0.49954167, "b": 0.60031667 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "first": 0.12037235, "majority": 0.23252022 },
+      "monteCarlo": {
+        "seed": "175458709378608723",
+        "power": {
+          "first": { "rejections": 1146, "power": 0.1146, "standardError": 0.00318539 },
+          "majority": { "rejections": 2311, "power": 0.2311, "standardError": 0.00421536 },
+          "each-run": { "rejections": 5936, "power": 0.5936, "standardError": 0.00491161 }
+        },
+        "fixRate": { "a": 0.500672, "b": 0.599504 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tasks": 50,
+      "runs": 1,
+      "exact": { "first": 0.1542782, "majority": 0.1542782 },
+      "monteCarlo": {
+        "seed": "2149866854738853494",
+        "power": {
+          "first": { "rejections": 1530, "power": 0.153, "standardError": 0.00359987 },
+          "majority": { "rejections": 1530, "power": 0.153, "standardError": 0.00359987 },
+          "each-run": { "rejections": 1530, "power": 0.153, "standardError": 0.00359987 }
+        },
+        "fixRate": { "a": 0.500644, "b": 0.600802 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tasks": 50,
+      "runs": 3,
+      "exact": { "first": 0.1542782, "majority": 0.25130743 },
+      "monteCarlo": {
+        "seed": "2151832781529716312",
+        "power": {
+          "first": { "rejections": 1568, "power": 0.1568, "standardError": 0.00363612 },
+          "majority": { "rejections": 2520, "power": 0.252, "standardError": 0.00434161 },
+          "each-run": { "rejections": 4834, "power": 0.4834, "standardError": 0.00499724 }
+        },
+        "fixRate": { "a": 0.50001133, "b": 0.60016933 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tasks": 50,
+      "runs": 5,
+      "exact": { "first": 0.1542782, "majority": 0.31160261 },
+      "monteCarlo": {
+        "seed": "2146207680040924186",
+        "power": {
+          "first": { "rejections": 1563, "power": 0.1563, "standardError": 0.0036314 },
+          "majority": { "rejections": 3101, "power": 0.3101, "standardError": 0.00462534 },
+          "each-run": { "rejections": 7025, "power": 0.7025, "standardError": 0.00457158 }
+        },
+        "fixRate": { "a": 0.499846, "b": 0.6001004 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tasks": 20,
+      "runs": 1,
+      "exact": { "first": 0.09780375, "majority": 0.09780375 },
+      "monteCarlo": {
+        "seed": "7259546058650534610",
+        "power": {
+          "first": { "rejections": 943, "power": 0.0943, "standardError": 0.00292246 },
+          "majority": { "rejections": 943, "power": 0.0943, "standardError": 0.00292246 },
+          "each-run": { "rejections": 943, "power": 0.0943, "standardError": 0.00292246 }
+        },
+        "fixRate": { "a": 0.49995, "b": 0.64977 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "first": 0.09780375, "majority": 0.14553208 },
+      "monteCarlo": {
+        "seed": "7261511985441397428",
+        "power": {
+          "first": { "rejections": 990, "power": 0.099, "standardError": 0.00298662 },
+          "majority": { "rejections": 1421, "power": 0.1421, "standardError": 0.00349153 },
+          "each-run": { "rejections": 3964, "power": 0.3964, "standardError": 0.00489149 }
+        },
+        "fixRate": { "a": 0.50191167, "b": 0.651635 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "first": 0.09780375, "majority": 0.17118948 },
+      "monteCarlo": {
+        "seed": "7263205233348463918",
+        "power": {
+          "first": { "rejections": 985, "power": 0.0985, "standardError": 0.0029799 },
+          "majority": { "rejections": 1632, "power": 0.1632, "standardError": 0.00369548 },
+          "each-run": { "rejections": 6275, "power": 0.6275, "standardError": 0.00483471 }
+        },
+        "fixRate": { "a": 0.500868, "b": 0.649752 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tasks": 24,
+      "runs": 1,
+      "exact": { "first": 0.13039701, "majority": 0.13039701 },
+      "monteCarlo": {
+        "seed": "898426068602550134",
+        "power": {
+          "first": { "rejections": 1308, "power": 0.1308, "standardError": 0.00337181 },
+          "majority": { "rejections": 1308, "power": 0.1308, "standardError": 0.00337181 },
+          "each-run": { "rejections": 1308, "power": 0.1308, "standardError": 0.00337181 }
+        },
+        "fixRate": { "a": 0.4991625, "b": 0.65153333 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tasks": 24,
+      "runs": 3,
+      "exact": { "first": 0.13039701, "majority": 0.20679631 },
+      "monteCarlo": {
+        "seed": "900391995393412952",
+        "power": {
+          "first": { "rejections": 1356, "power": 0.1356, "standardError": 0.00342363 },
+          "majority": { "rejections": 2024, "power": 0.2024, "standardError": 0.00401789 },
+          "each-run": { "rejections": 4807, "power": 0.4807, "standardError": 0.00499627 }
+        },
+        "fixRate": { "a": 0.49922083, "b": 0.64975278 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tasks": 24,
+      "runs": 5,
+      "exact": { "first": 0.13039701, "majority": 0.25127351 },
+      "monteCarlo": {
+        "seed": "894766893904620826",
+        "power": {
+          "first": { "rejections": 1274, "power": 0.1274, "standardError": 0.00333421 },
+          "majority": { "rejections": 2513, "power": 0.2513, "standardError": 0.00433761 },
+          "each-run": { "rejections": 7210, "power": 0.721, "standardError": 0.00448508 }
+        },
+        "fixRate": { "a": 0.49964833, "b": 0.64928583 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tasks": 30,
+      "runs": 1,
+      "exact": { "first": 0.17623921, "majority": 0.17623921 },
+      "monteCarlo": {
+        "seed": "5374513999403176883",
+        "power": {
+          "first": { "rejections": 1713, "power": 0.1713, "standardError": 0.00376771 },
+          "majority": { "rejections": 1713, "power": 0.1713, "standardError": 0.00376771 },
+          "each-run": { "rejections": 1713, "power": 0.1713, "standardError": 0.00376771 }
+        },
+        "fixRate": { "a": 0.49974667, "b": 0.64795667 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "first": 0.17623921, "majority": 0.29206582 },
+      "monteCarlo": {
+        "seed": "5376488722287065389",
+        "power": {
+          "first": { "rejections": 1710, "power": 0.171, "standardError": 0.00376509 },
+          "majority": { "rejections": 2824, "power": 0.2824, "standardError": 0.00450167 },
+          "each-run": { "rejections": 5728, "power": 0.5728, "standardError": 0.00494672 }
+        },
+        "fixRate": { "a": 0.50090111, "b": 0.64938778 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "first": 0.17623921, "majority": 0.36255631 },
+      "monteCarlo": {
+        "seed": "5370854824705247575",
+        "power": {
+          "first": { "rejections": 1771, "power": 0.1771, "standardError": 0.00381753 },
+          "majority": { "rejections": 3587, "power": 0.3587, "standardError": 0.00479619 },
+          "each-run": { "rejections": 8202, "power": 0.8202, "standardError": 0.00384021 }
+        },
+        "fixRate": { "a": 0.4994, "b": 0.649642 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tasks": 40,
+      "runs": 1,
+      "exact": { "first": 0.2583683, "majority": 0.2583683 },
+      "monteCarlo": {
+        "seed": "11172565363040640432",
+        "power": {
+          "first": { "rejections": 2634, "power": 0.2634, "standardError": 0.00440478 },
+          "majority": { "rejections": 2634, "power": 0.2634, "standardError": 0.00440478 },
+          "each-run": { "rejections": 2634, "power": 0.2634, "standardError": 0.00440478 }
+        },
+        "fixRate": { "a": 0.5000325, "b": 0.65113 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "first": 0.2583683, "majority": 0.42185209 },
+      "monteCarlo": {
+        "seed": "11170880911226599630",
+        "power": {
+          "first": { "rejections": 2650, "power": 0.265, "standardError": 0.00441333 },
+          "majority": { "rejections": 4303, "power": 0.4303, "standardError": 0.00495118 },
+          "each-run": { "rejections": 7393, "power": 0.7393, "standardError": 0.00439017 }
+        },
+        "fixRate": { "a": 0.49884583, "b": 0.65032917 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "first": 0.2583683, "majority": 0.51925753 },
+      "monteCarlo": {
+        "seed": "11168906188342711124",
+        "power": {
+          "first": { "rejections": 2576, "power": 0.2576, "standardError": 0.00437313 },
+          "majority": { "rejections": 5140, "power": 0.514, "standardError": 0.00499804 },
+          "each-run": { "rejections": 9106, "power": 0.9106, "standardError": 0.0028532 }
+        },
+        "fixRate": { "a": 0.499433, "b": 0.6490505 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tasks": 50,
+      "runs": 1,
+      "exact": { "first": 0.33415276, "majority": 0.33415276 },
+      "monteCarlo": {
+        "seed": "12261249305909652521",
+        "power": {
+          "first": { "rejections": 3361, "power": 0.3361, "standardError": 0.00472374 },
+          "majority": { "rejections": 3361, "power": 0.3361, "standardError": 0.00472374 },
+          "each-run": { "rejections": 3361, "power": 0.3361, "standardError": 0.00472374 }
+        },
+        "fixRate": { "a": 0.499458, "b": 0.650396 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tasks": 50,
+      "runs": 3,
+      "exact": { "first": 0.33415276, "majority": 0.54275502 },
+      "monteCarlo": {
+        "seed": "12259274583025764015",
+        "power": {
+          "first": { "rejections": 3336, "power": 0.3336, "standardError": 0.00471499 },
+          "majority": { "rejections": 5425, "power": 0.5425, "standardError": 0.0049819 },
+          "each-run": { "rejections": 8294, "power": 0.8294, "standardError": 0.00376159 }
+        },
+        "fixRate": { "a": 0.50086333, "b": 0.65028067 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tasks": 50,
+      "runs": 5,
+      "exact": { "first": 0.33415276, "majority": 0.65018272 },
+      "monteCarlo": {
+        "seed": "12265189955584403845",
+        "power": {
+          "first": { "rejections": 3433, "power": 0.3433, "standardError": 0.00474811 },
+          "majority": { "rejections": 6462, "power": 0.6462, "standardError": 0.00478148 },
+          "each-run": { "rejections": 9604, "power": 0.9604, "standardError": 0.00195018 }
+        },
+        "fixRate": { "a": 0.5005464, "b": 0.650988 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tasks": 20,
+      "runs": 1,
+      "exact": { "first": 0.17803017, "majority": 0.17803017 },
+      "monteCarlo": {
+        "seed": "3974802460566330200",
+        "power": {
+          "first": { "rejections": 1803, "power": 0.1803, "standardError": 0.00384437 },
+          "majority": { "rejections": 1803, "power": 0.1803, "standardError": 0.00384437 },
+          "each-run": { "rejections": 1803, "power": 0.1803, "standardError": 0.00384437 }
+        },
+        "fixRate": { "a": 0.49726, "b": 0.698535 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "first": 0.17803017, "majority": 0.28279464 },
+      "monteCarlo": {
+        "seed": "3972836533775467382",
+        "power": {
+          "first": { "rejections": 1765, "power": 0.1765, "standardError": 0.00381245 },
+          "majority": { "rejections": 2740, "power": 0.274, "standardError": 0.00446009 },
+          "each-run": { "rejections": 6504, "power": 0.6504, "standardError": 0.00476844 }
+        },
+        "fixRate": { "a": 0.49999, "b": 0.69955667 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "first": 0.17803017, "majority": 0.3396531 },
+      "monteCarlo": {
+        "seed": "3970861810891578876",
+        "power": {
+          "first": { "rejections": 1854, "power": 0.1854, "standardError": 0.00388622 },
+          "majority": { "rejections": 3418, "power": 0.3418, "standardError": 0.00474313 },
+          "each-run": { "rejections": 8703, "power": 0.8703, "standardError": 0.00335973 }
+        },
+        "fixRate": { "a": 0.499679, "b": 0.700395 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tasks": 24,
+      "runs": 1,
+      "exact": { "first": 0.23753189, "majority": 0.23753189 },
+      "monteCarlo": {
+        "seed": "12350908044825498140",
+        "power": {
+          "first": { "rejections": 2276, "power": 0.2276, "standardError": 0.00419283 },
+          "majority": { "rejections": 2276, "power": 0.2276, "standardError": 0.00419283 },
+          "each-run": { "rejections": 2276, "power": 0.2276, "standardError": 0.00419283 }
+        },
+        "fixRate": { "a": 0.50251667, "b": 0.69817083 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tasks": 24,
+      "runs": 3,
+      "exact": { "first": 0.23753189, "majority": 0.38767663 },
+      "monteCarlo": {
+        "seed": "12348942118034635322",
+        "power": {
+          "first": { "rejections": 2394, "power": 0.2394, "standardError": 0.00426717 },
+          "majority": { "rejections": 3913, "power": 0.3913, "standardError": 0.00488041 },
+          "each-run": { "rejections": 7420, "power": 0.742, "standardError": 0.00437534 }
+        },
+        "fixRate": { "a": 0.50031944, "b": 0.70110278 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tasks": 24,
+      "runs": 5,
+      "exact": { "first": 0.23753189, "majority": 0.4693378 },
+      "monteCarlo": {
+        "seed": "12354567219523427448",
+        "power": {
+          "first": { "rejections": 2387, "power": 0.2387, "standardError": 0.00426289 },
+          "majority": { "rejections": 4655, "power": 0.4655, "standardError": 0.00498808 },
+          "each-run": { "rejections": 9270, "power": 0.927, "standardError": 0.00260137 }
+        },
+        "fixRate": { "a": 0.5005375, "b": 0.69957833 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tasks": 30,
+      "runs": 1,
+      "exact": { "first": 0.32039869, "majority": 0.32039869 },
+      "monteCarlo": {
+        "seed": "16482313267975667985",
+        "power": {
+          "first": { "rejections": 3209, "power": 0.3209, "standardError": 0.00466822 },
+          "majority": { "rejections": 3209, "power": 0.3209, "standardError": 0.00466822 },
+          "each-run": { "rejections": 3209, "power": 0.3209, "standardError": 0.00466822 }
+        },
+        "fixRate": { "a": 0.50118333, "b": 0.69913 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "first": 0.32039869, "majority": 0.5213812 },
+      "monteCarlo": {
+        "seed": "16480338545091779479",
+        "power": {
+          "first": { "rejections": 3170, "power": 0.317, "standardError": 0.00465307 },
+          "majority": { "rejections": 5238, "power": 0.5238, "standardError": 0.00499433 },
+          "each-run": { "rejections": 8482, "power": 0.8482, "standardError": 0.00358827 }
+        },
+        "fixRate": { "a": 0.49934778, "b": 0.69984333 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "first": 0.32039869, "majority": 0.62536841 },
+      "monteCarlo": {
+        "seed": "16486253917650419309",
+        "power": {
+          "first": { "rejections": 3214, "power": 0.3214, "standardError": 0.00467014 },
+          "majority": { "rejections": 6308, "power": 0.6308, "standardError": 0.00482588 },
+          "each-run": { "rejections": 9725, "power": 0.9725, "standardError": 0.00163535 }
+        },
+        "fixRate": { "a": 0.50034333, "b": 0.69968333 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tasks": 40,
+      "runs": 1,
+      "exact": { "first": 0.4572862, "majority": 0.4572862 },
+      "monteCarlo": {
+        "seed": "6920797239546088794",
+        "power": {
+          "first": { "rejections": 4473, "power": 0.4473, "standardError": 0.00497215 },
+          "majority": { "rejections": 4473, "power": 0.4473, "standardError": 0.00497215 },
+          "each-run": { "rejections": 4473, "power": 0.4473, "standardError": 0.00497215 }
+        },
+        "fixRate": { "a": 0.50109, "b": 0.6999275 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "first": 0.4572862, "majority": 0.69298955 },
+      "monteCarlo": {
+        "seed": "6922763166336951612",
+        "power": {
+          "first": { "rejections": 4497, "power": 0.4497, "standardError": 0.00497463 },
+          "majority": { "rejections": 6908, "power": 0.6908, "standardError": 0.00462164 },
+          "each-run": { "rejections": 9353, "power": 0.9353, "standardError": 0.00245996 }
+        },
+        "fixRate": { "a": 0.49953917, "b": 0.69990167 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "first": 0.4572862, "majority": 0.79741318 },
+      "monteCarlo": {
+        "seed": "6924737889220840118",
+        "power": {
+          "first": { "rejections": 4509, "power": 0.4509, "standardError": 0.00497583 },
+          "majority": { "rejections": 7952, "power": 0.7952, "standardError": 0.00403555 },
+          "each-run": { "rejections": 9934, "power": 0.9934, "standardError": 0.00080972 }
+        },
+        "fixRate": { "a": 0.500396, "b": 0.7005725 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tasks": 50,
+      "runs": 1,
+      "exact": { "first": 0.57141456, "majority": 0.57141456 },
+      "monteCarlo": {
+        "seed": "14389048746977775131",
+        "power": {
+          "first": { "rejections": 5652, "power": 0.5652, "standardError": 0.00495731 },
+          "majority": { "rejections": 5652, "power": 0.5652, "standardError": 0.00495731 },
+          "each-run": { "rejections": 5652, "power": 0.5652, "standardError": 0.00495731 }
+        },
+        "fixRate": { "a": 0.501584, "b": 0.700148 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tasks": 50,
+      "runs": 3,
+      "exact": { "first": 0.57141456, "majority": 0.8152334 },
+      "monteCarlo": {
+        "seed": "14390741994884841621",
+        "power": {
+          "first": { "rejections": 5806, "power": 0.5806, "standardError": 0.00493461 },
+          "majority": { "rejections": 8202, "power": 0.8202, "standardError": 0.00384021 },
+          "each-run": { "rejections": 9771, "power": 0.9771, "standardError": 0.00149585 }
+        },
+        "fixRate": { "a": 0.498988, "b": 0.69976467 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tasks": 50,
+      "runs": 5,
+      "exact": { "first": 0.57141456, "majority": 0.89765881 },
+      "monteCarlo": {
+        "seed": "14385108097303023807",
+        "power": {
+          "first": { "rejections": 5672, "power": 0.5672, "standardError": 0.00495464 },
+          "majority": { "rejections": 9013, "power": 0.9013, "standardError": 0.00298259 },
+          "each-run": { "rejections": 9992, "power": 0.9992, "standardError": 0.00028273 }
+        },
+        "fixRate": { "a": 0.5003844, "b": 0.7006232 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.3,
+      "tasks": 20,
+      "runs": 1,
+      "exact": { "first": 0.44650558, "majority": 0.44650558 },
+      "monteCarlo": {
+        "seed": "11440460836465771555",
+        "power": {
+          "first": { "rejections": 4532, "power": 0.4532, "standardError": 0.00497805 },
+          "majority": { "rejections": 4532, "power": 0.4532, "standardError": 0.00497805 },
+          "each-run": { "rejections": 4532, "power": 0.4532, "standardError": 0.00497805 }
+        },
+        "fixRate": { "a": 0.498845, "b": 0.80099 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.3,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "first": 0.44650558, "majority": 0.65536771 },
+      "monteCarlo": {
+        "seed": "11442435559349660061",
+        "power": {
+          "first": { "rejections": 4488, "power": 0.4488, "standardError": 0.00497372 },
+          "majority": { "rejections": 6587, "power": 0.6587, "standardError": 0.00474146 },
+          "each-run": { "rejections": 9606, "power": 0.9606, "standardError": 0.00194545 }
+        },
+        "fixRate": { "a": 0.49949667, "b": 0.79963167 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.3,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "first": 0.44650558, "majority": 0.73669608 },
+      "monteCarlo": {
+        "seed": "11436520186791020231",
+        "power": {
+          "first": { "rejections": 4481, "power": 0.4481, "standardError": 0.00497299 },
+          "majority": { "rejections": 7405, "power": 0.7405, "standardError": 0.0043836 },
+          "each-run": { "rejections": 9978, "power": 0.9978, "standardError": 0.00046853 }
+        },
+        "fixRate": { "a": 0.498339, "b": 0.799038 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.3,
+      "tasks": 24,
+      "runs": 1,
+      "exact": { "first": 0.56401295, "majority": 0.56401295 },
+      "monteCarlo": {
+        "seed": "1371343835883056295",
+        "power": {
+          "first": { "rejections": 5658, "power": 0.5658, "standardError": 0.00495651 },
+          "majority": { "rejections": 5658, "power": 0.5658, "standardError": 0.00495651 },
+          "each-run": { "rejections": 5658, "power": 0.5658, "standardError": 0.00495651 }
+        },
+        "fixRate": { "a": 0.501475, "b": 0.8022375 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.3,
+      "tasks": 24,
+      "runs": 3,
+      "exact": { "first": 0.56401295, "majority": 0.78904249 },
+      "monteCarlo": {
+        "seed": "1373318558766944801",
+        "power": {
+          "first": { "rejections": 5643, "power": 0.5643, "standardError": 0.00495848 },
+          "majority": { "rejections": 7784, "power": 0.7784, "standardError": 0.00415323 },
+          "each-run": { "rejections": 9825, "power": 0.9825, "standardError": 0.00131125 }
+        },
+        "fixRate": { "a": 0.50084167, "b": 0.79944722 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.3,
+      "tasks": 24,
+      "runs": 5,
+      "exact": { "first": 0.56401295, "majority": 0.86356838 },
+      "monteCarlo": {
+        "seed": "1375284485557807619",
+        "power": {
+          "first": { "rejections": 5633, "power": 0.5633, "standardError": 0.00495977 },
+          "majority": { "rejections": 8632, "power": 0.8632, "standardError": 0.00343636 },
+          "each-run": { "rejections": 9992, "power": 0.9992, "standardError": 0.00028273 }
+        },
+        "fixRate": { "a": 0.50068583, "b": 0.80014583 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.3,
+      "tasks": 30,
+      "runs": 1,
+      "exact": { "first": 0.69992685, "majority": 0.69992685 },
+      "monteCarlo": {
+        "seed": "9642183312723417282",
+        "power": {
+          "first": { "rejections": 7048, "power": 0.7048, "standardError": 0.00456133 },
+          "majority": { "rejections": 7048, "power": 0.7048, "standardError": 0.00456133 },
+          "each-run": { "rejections": 7048, "power": 0.7048, "standardError": 0.00456133 }
+        },
+        "fixRate": { "a": 0.50021667, "b": 0.80122667 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.3,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "first": 0.69992685, "majority": 0.9020843 },
+      "monteCarlo": {
+        "seed": "9644149239514280100",
+        "power": {
+          "first": { "rejections": 7030, "power": 0.703, "standardError": 0.00456937 },
+          "majority": { "rejections": 9023, "power": 0.9023, "standardError": 0.00296909 },
+          "each-run": { "rejections": 9962, "power": 0.9962, "standardError": 0.00061527 }
+        },
+        "fixRate": { "a": 0.49902333, "b": 0.79918222 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.3,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "first": 0.69992685, "majority": 0.95186259 },
+      "monteCarlo": {
+        "seed": "9646123962398168606",
+        "power": {
+          "first": { "rejections": 6869, "power": 0.6869, "standardError": 0.00463755 },
+          "majority": { "rejections": 9525, "power": 0.9525, "standardError": 0.00212706 },
+          "each-run": { "rejections": 10000, "power": 1, "standardError": 0 }
+        },
+        "fixRate": { "a": 0.499456, "b": 0.79906333 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.3,
+      "tasks": 40,
+      "runs": 1,
+      "exact": { "first": 0.85300709, "majority": 0.85300709 },
+      "monteCarlo": {
+        "seed": "2177112755776786713",
+        "power": {
+          "first": { "rejections": 8570, "power": 0.857, "standardError": 0.00350073 },
+          "majority": { "rejections": 8570, "power": 0.857, "standardError": 0.00350073 },
+          "each-run": { "rejections": 8570, "power": 0.857, "standardError": 0.00350073 }
+        },
+        "fixRate": { "a": 0.499005, "b": 0.80121 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.3,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "first": 0.85300709, "majority": 0.97474748 },
+      "monteCarlo": {
+        "seed": "2175419507869720223",
+        "power": {
+          "first": { "rejections": 8560, "power": 0.856, "standardError": 0.0035109 },
+          "majority": { "rejections": 9761, "power": 0.9761, "standardError": 0.00152738 },
+          "each-run": { "rejections": 9998, "power": 0.9998, "standardError": 0.00014141 }
+        },
+        "fixRate": { "a": 0.50080167, "b": 0.80145667 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.3,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "first": 0.85300709, "majority": 0.99213732 },
+      "monteCarlo": {
+        "seed": "2181053405451538037",
+        "power": {
+          "first": { "rejections": 8517, "power": 0.8517, "standardError": 0.00355397 },
+          "majority": { "rejections": 9920, "power": 0.992, "standardError": 0.00089084 },
+          "each-run": { "rejections": 10000, "power": 1, "standardError": 0 }
+        },
+        "fixRate": { "a": 0.5001575, "b": 0.800389 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.3,
+      "tasks": 50,
+      "runs": 1,
+      "exact": { "first": 0.93142916, "majority": 0.93142916 },
+      "monteCarlo": {
+        "seed": "18109650916616703584",
+        "power": {
+          "first": { "rejections": 9291, "power": 0.9291, "standardError": 0.00256658 },
+          "majority": { "rejections": 9291, "power": 0.9291, "standardError": 0.00256658 },
+          "each-run": { "rejections": 9291, "power": 0.9291, "standardError": 0.00256658 }
+        },
+        "fixRate": { "a": 0.500142, "b": 0.800798 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.3,
+      "tasks": 50,
+      "runs": 3,
+      "exact": { "first": 0.93142916, "majority": 0.99432123 },
+      "monteCarlo": {
+        "seed": "18107684989825840766",
+        "power": {
+          "first": { "rejections": 9320, "power": 0.932, "standardError": 0.00251746 },
+          "majority": { "rejections": 9946, "power": 0.9946, "standardError": 0.00073286 },
+          "each-run": { "rejections": 10000, "power": 1, "standardError": 0 }
+        },
+        "fixRate": { "a": 0.50010333, "b": 0.79980933 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.3,
+      "tasks": 50,
+      "runs": 5,
+      "exact": { "first": 0.93142916, "majority": 0.99884908 },
+      "monteCarlo": {
+        "seed": "18105991741918774276",
+        "power": {
+          "first": { "rejections": 9329, "power": 0.9329, "standardError": 0.00250195 },
+          "majority": { "rejections": 9988, "power": 0.9988, "standardError": 0.0003462 },
+          "each-run": { "rejections": 10000, "power": 1, "standardError": 0 }
+        },
+        "fixRate": { "a": 0.4993388, "b": 0.8000196 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tasks": 20,
+      "runs": 1,
+      "exact": { "first": 0.01385437, "majority": 0.01385437 },
+      "monteCarlo": {
+        "seed": "1858355980149324934",
+        "power": {
+          "first": { "rejections": 151, "power": 0.0151, "standardError": 0.00121951 },
+          "majority": { "rejections": 151, "power": 0.0151, "standardError": 0.00121951 },
+          "each-run": { "rejections": 151, "power": 0.0151, "standardError": 0.00121951 }
+        },
+        "fixRate": { "a": 0.699555, "b": 0.70115 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "first": 0.01385437, "majority": 0.00779332 },
+      "monteCarlo": {
+        "seed": "1860321906940187752",
+        "power": {
+          "first": { "rejections": 160, "power": 0.016, "standardError": 0.00125475 },
+          "majority": { "rejections": 89, "power": 0.0089, "standardError": 0.00093919 },
+          "each-run": { "rejections": 384, "power": 0.0384, "standardError": 0.0019216 }
+        },
+        "fixRate": { "a": 0.69861667, "b": 0.69902333 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "first": 0.01385437, "majority": 0.00504272 },
+      "monteCarlo": {
+        "seed": "1854415330474573610",
+        "power": {
+          "first": { "rejections": 130, "power": 0.013, "standardError": 0.00113274 },
+          "majority": { "rejections": 55, "power": 0.0055, "standardError": 0.00073958 },
+          "each-run": { "rejections": 446, "power": 0.0446, "standardError": 0.00206424 }
+        },
+        "fixRate": { "a": 0.69936, "b": 0.699364 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tasks": 24,
+      "runs": 1,
+      "exact": { "first": 0.01774624, "majority": 0.01774624 },
+      "monteCarlo": {
+        "seed": "15354058823140458210",
+        "power": {
+          "first": { "rejections": 178, "power": 0.0178, "standardError": 0.00132224 },
+          "majority": { "rejections": 178, "power": 0.0178, "standardError": 0.00132224 },
+          "each-run": { "rejections": 178, "power": 0.0178, "standardError": 0.00132224 }
+        },
+        "fixRate": { "a": 0.69948333, "b": 0.70037083 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tasks": 24,
+      "runs": 3,
+      "exact": { "first": 0.01774624, "majority": 0.01171605 },
+      "monteCarlo": {
+        "seed": "15356024749931321028",
+        "power": {
+          "first": { "rejections": 176, "power": 0.0176, "standardError": 0.00131492 },
+          "majority": { "rejections": 99, "power": 0.0099, "standardError": 0.00099005 },
+          "each-run": { "rejections": 336, "power": 0.0336, "standardError": 0.00180197 }
+        },
+        "fixRate": { "a": 0.69986667, "b": 0.70006944 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tasks": 24,
+      "runs": 5,
+      "exact": { "first": 0.01774624, "majority": 0.00835344 },
+      "monteCarlo": {
+        "seed": "15357999472815209534",
+        "power": {
+          "first": { "rejections": 185, "power": 0.0185, "standardError": 0.00134751 },
+          "majority": { "rejections": 91, "power": 0.0091, "standardError": 0.00094959 },
+          "each-run": { "rejections": 502, "power": 0.0502, "standardError": 0.00218357 }
+        },
+        "fixRate": { "a": 0.7001675, "b": 0.70032083 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tasks": 30,
+      "runs": 1,
+      "exact": { "first": 0.02142858, "majority": 0.02142858 },
+      "monteCarlo": {
+        "seed": "4836343142988531015",
+        "power": {
+          "first": { "rejections": 228, "power": 0.0228, "standardError": 0.00149265 },
+          "majority": { "rejections": 228, "power": 0.0228, "standardError": 0.00149265 },
+          "each-run": { "rejections": 228, "power": 0.0228, "standardError": 0.00149265 }
+        },
+        "fixRate": { "a": 0.6998, "b": 0.69908333 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "first": 0.02142858, "majority": 0.01659178 },
+      "monteCarlo": {
+        "seed": "4838317865872419521",
+        "power": {
+          "first": { "rejections": 223, "power": 0.0223, "standardError": 0.00147657 },
+          "majority": { "rejections": 165, "power": 0.0165, "standardError": 0.00127388 },
+          "each-run": { "rejections": 388, "power": 0.0388, "standardError": 0.00193118 }
+        },
+        "fixRate": { "a": 0.69915333, "b": 0.69929111 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "first": 0.02142858, "majority": 0.01317564 },
+      "monteCarlo": {
+        "seed": "4840283792663282339",
+        "power": {
+          "first": { "rejections": 220, "power": 0.022, "standardError": 0.00146683 },
+          "majority": { "rejections": 135, "power": 0.0135, "standardError": 0.00115403 },
+          "each-run": { "rejections": 498, "power": 0.0498, "standardError": 0.00217532 }
+        },
+        "fixRate": { "a": 0.69949667, "b": 0.69965667 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tasks": 40,
+      "runs": 1,
+      "exact": { "first": 0.02487642, "majority": 0.02487642 },
+      "monteCarlo": {
+        "seed": "1207721064301804140",
+        "power": {
+          "first": { "rejections": 242, "power": 0.0242, "standardError": 0.0015367 },
+          "majority": { "rejections": 242, "power": 0.0242, "standardError": 0.0015367 },
+          "each-run": { "rejections": 242, "power": 0.0242, "standardError": 0.0015367 }
+        },
+        "fixRate": { "a": 0.6988725, "b": 0.7001725 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "first": 0.02487642, "majority": 0.02151826 },
+      "monteCarlo": {
+        "seed": "1205755137510941322",
+        "power": {
+          "first": { "rejections": 283, "power": 0.0283, "standardError": 0.00165829 },
+          "majority": { "rejections": 221, "power": 0.0221, "standardError": 0.00147009 },
+          "each-run": { "rejections": 441, "power": 0.0441, "standardError": 0.00205317 }
+        },
+        "fixRate": { "a": 0.70013667, "b": 0.7001075 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "first": 0.02487642, "majority": 0.01903146 },
+      "monteCarlo": {
+        "seed": "1211380238999733448",
+        "power": {
+          "first": { "rejections": 260, "power": 0.026, "standardError": 0.00159135 },
+          "majority": { "rejections": 190, "power": 0.019, "standardError": 0.00136525 },
+          "each-run": { "rejections": 578, "power": 0.0578, "standardError": 0.00233365 }
+        },
+        "fixRate": { "a": 0.6995215, "b": 0.6993365 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tasks": 50,
+      "runs": 1,
+      "exact": { "first": 0.02802011, "majority": 0.02802011 },
+      "monteCarlo": {
+        "seed": "14392628853920581253",
+        "power": {
+          "first": { "rejections": 278, "power": 0.0278, "standardError": 0.00164399 },
+          "majority": { "rejections": 278, "power": 0.0278, "standardError": 0.00164399 },
+          "each-run": { "rejections": 278, "power": 0.0278, "standardError": 0.00164399 }
+        },
+        "fixRate": { "a": 0.69897, "b": 0.700558 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tasks": 50,
+      "runs": 3,
+      "exact": { "first": 0.02802011, "majority": 0.02428973 },
+      "monteCarlo": {
+        "seed": "14390654131036692747",
+        "power": {
+          "first": { "rejections": 264, "power": 0.0264, "standardError": 0.00160322 },
+          "majority": { "rejections": 231, "power": 0.0231, "standardError": 0.00150221 },
+          "each-run": { "rejections": 453, "power": 0.0453, "standardError": 0.00207961 }
+        },
+        "fixRate": { "a": 0.70067467, "b": 0.699842 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tasks": 50,
+      "runs": 5,
+      "exact": { "first": 0.02802011, "majority": 0.02236305 },
+      "monteCarlo": {
+        "seed": "14388688204245829929",
+        "power": {
+          "first": { "rejections": 255, "power": 0.0255, "standardError": 0.00157638 },
+          "majority": { "rejections": 222, "power": 0.0222, "standardError": 0.00147333 },
+          "each-run": { "rejections": 602, "power": 0.0602, "standardError": 0.00237857 }
+        },
+        "fixRate": { "a": 0.7004, "b": 0.7002508 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tasks": 20,
+      "runs": 1,
+      "exact": { "first": 0.04492672, "majority": 0.04492672 },
+      "monteCarlo": {
+        "seed": "10983569700327456451",
+        "power": {
+          "first": { "rejections": 471, "power": 0.0471, "standardError": 0.00211853 },
+          "majority": { "rejections": 471, "power": 0.0471, "standardError": 0.00211853 },
+          "each-run": { "rejections": 471, "power": 0.0471, "standardError": 0.00211853 }
+        },
+        "fixRate": { "a": 0.6993, "b": 0.80189 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "first": 0.04492672, "majority": 0.04302662 },
+      "monteCarlo": {
+        "seed": "10985544423211344957",
+        "power": {
+          "first": { "rejections": 440, "power": 0.044, "standardError": 0.00205095 },
+          "majority": { "rejections": 405, "power": 0.0405, "standardError": 0.00197129 },
+          "each-run": { "rejections": 2316, "power": 0.2316, "standardError": 0.00421855 }
+        },
+        "fixRate": { "a": 0.70039333, "b": 0.79976833 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "first": 0.04492672, "majority": 0.03916518 },
+      "monteCarlo": {
+        "seed": "10979910525629527143",
+        "power": {
+          "first": { "rejections": 415, "power": 0.0415, "standardError": 0.00199444 },
+          "majority": { "rejections": 355, "power": 0.0355, "standardError": 0.0018504 },
+          "each-run": { "rejections": 3841, "power": 0.3841, "standardError": 0.00486382 }
+        },
+        "fixRate": { "a": 0.700506, "b": 0.799363 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tasks": 24,
+      "runs": 1,
+      "exact": { "first": 0.06497461, "majority": 0.06497461 },
+      "monteCarlo": {
+        "seed": "11497414814250079687",
+        "power": {
+          "first": { "rejections": 643, "power": 0.0643, "standardError": 0.00245287 },
+          "majority": { "rejections": 643, "power": 0.0643, "standardError": 0.00245287 },
+          "each-run": { "rejections": 643, "power": 0.0643, "standardError": 0.00245287 }
+        },
+        "fixRate": { "a": 0.6990125, "b": 0.79947917 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tasks": 24,
+      "runs": 3,
+      "exact": { "first": 0.06497461, "majority": 0.07209308 },
+      "monteCarlo": {
+        "seed": "11499389537133968193",
+        "power": {
+          "first": { "rejections": 664, "power": 0.0664, "standardError": 0.0024898 },
+          "majority": { "rejections": 731, "power": 0.0731, "standardError": 0.00260301 },
+          "each-run": { "rejections": 2861, "power": 0.2861, "standardError": 0.00451937 }
+        },
+        "fixRate": { "a": 0.70002222, "b": 0.79970139 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tasks": 24,
+      "runs": 5,
+      "exact": { "first": 0.06497461, "majority": 0.07081358 },
+      "monteCarlo": {
+        "seed": "11501355463924831011",
+        "power": {
+          "first": { "rejections": 648, "power": 0.0648, "standardError": 0.00246173 },
+          "majority": { "rejections": 692, "power": 0.0692, "standardError": 0.00253794 },
+          "each-run": { "rejections": 4598, "power": 0.4598, "standardError": 0.00498381 }
+        },
+        "fixRate": { "a": 0.70088417, "b": 0.80008083 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tasks": 30,
+      "runs": 1,
+      "exact": { "first": 0.09287283, "majority": 0.09287283 },
+      "monteCarlo": {
+        "seed": "3568386420692455266",
+        "power": {
+          "first": { "rejections": 910, "power": 0.091, "standardError": 0.00287609 },
+          "majority": { "rejections": 910, "power": 0.091, "standardError": 0.00287609 },
+          "each-run": { "rejections": 910, "power": 0.091, "standardError": 0.00287609 }
+        },
+        "fixRate": { "a": 0.69952, "b": 0.80056 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "first": 0.09287283, "majority": 0.11918809 },
+      "monteCarlo": {
+        "seed": "3570352347483318084",
+        "power": {
+          "first": { "rejections": 925, "power": 0.0925, "standardError": 0.0028973 },
+          "majority": { "rejections": 1192, "power": 0.1192, "standardError": 0.00324024 },
+          "each-run": { "rejections": 3485, "power": 0.3485, "standardError": 0.00476495 }
+        },
+        "fixRate": { "a": 0.70043778, "b": 0.79950222 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "first": 0.09287283, "majority": 0.12701248 },
+      "monteCarlo": {
+        "seed": "3572327070367206590",
+        "power": {
+          "first": { "rejections": 936, "power": 0.0936, "standardError": 0.00291271 },
+          "majority": { "rejections": 1299, "power": 0.1299, "standardError": 0.00336193 },
+          "each-run": { "rejections": 5727, "power": 0.5727, "standardError": 0.00494686 }
+        },
+        "fixRate": { "a": 0.69957867, "b": 0.799584 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tasks": 40,
+      "runs": 1,
+      "exact": { "first": 0.13592541, "majority": 0.13592541 },
+      "monteCarlo": {
+        "seed": "7765792213970989241",
+        "power": {
+          "first": { "rejections": 1372, "power": 0.1372, "standardError": 0.00344058 },
+          "majority": { "rejections": 1372, "power": 0.1372, "standardError": 0.00344058 },
+          "each-run": { "rejections": 1372, "power": 0.1372, "standardError": 0.00344058 }
+        },
+        "fixRate": { "a": 0.70056, "b": 0.8005525 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "first": 0.13592541, "majority": 0.19538022 },
+      "monteCarlo": {
+        "seed": "7763817491087100735",
+        "power": {
+          "first": { "rejections": 1329, "power": 0.1329, "standardError": 0.00339467 },
+          "majority": { "rejections": 1889, "power": 0.1889, "standardError": 0.00391429 },
+          "each-run": { "rejections": 4585, "power": 0.4585, "standardError": 0.00498275 }
+        },
+        "fixRate": { "a": 0.70087917, "b": 0.79967917 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "first": 0.13592541, "majority": 0.22444684 },
+      "monteCarlo": {
+        "seed": "7769451388668918549",
+        "power": {
+          "first": { "rejections": 1342, "power": 0.1342, "standardError": 0.00340867 },
+          "majority": { "rejections": 2270, "power": 0.227, "standardError": 0.00418893 },
+          "each-run": { "rejections": 7024, "power": 0.7024, "standardError": 0.00457203 }
+        },
+        "fixRate": { "a": 0.699681, "b": 0.7997395 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tasks": 50,
+      "runs": 1,
+      "exact": { "first": 0.18207898, "majority": 0.18207898 },
+      "monteCarlo": {
+        "seed": "15896270918968614528",
+        "power": {
+          "first": { "rejections": 1906, "power": 0.1906, "standardError": 0.00392774 },
+          "majority": { "rejections": 1906, "power": 0.1906, "standardError": 0.00392774 },
+          "each-run": { "rejections": 1906, "power": 0.1906, "standardError": 0.00392774 }
+        },
+        "fixRate": { "a": 0.698836, "b": 0.800098 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tasks": 50,
+      "runs": 3,
+      "exact": { "first": 0.18207898, "majority": 0.26677478 },
+      "monteCarlo": {
+        "seed": "15894586467154573726",
+        "power": {
+          "first": { "rejections": 1881, "power": 0.1881, "standardError": 0.00390792 },
+          "majority": { "rejections": 2632, "power": 0.2632, "standardError": 0.0044037 },
+          "each-run": { "rejections": 5704, "power": 0.5704, "standardError": 0.00495019 }
+        },
+        "fixRate": { "a": 0.70042533, "b": 0.800202 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tasks": 50,
+      "runs": 5,
+      "exact": { "first": 0.18207898, "majority": 0.31502414 },
+      "monteCarlo": {
+        "seed": "15892611744270685220",
+        "power": {
+          "first": { "rejections": 1812, "power": 0.1812, "standardError": 0.00385184 },
+          "majority": { "rejections": 3134, "power": 0.3134, "standardError": 0.00463875 },
+          "each-run": { "rejections": 8013, "power": 0.8013, "standardError": 0.00399022 }
+        },
+        "fixRate": { "a": 0.6997616, "b": 0.800142 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tasks": 20,
+      "runs": 1,
+      "exact": { "first": 0.09843454, "majority": 0.09843454 },
+      "monteCarlo": {
+        "seed": "15437799853038038252",
+        "power": {
+          "first": { "rejections": 960, "power": 0.096, "standardError": 0.00294591 },
+          "majority": { "rejections": 960, "power": 0.096, "standardError": 0.00294591 },
+          "each-run": { "rejections": 960, "power": 0.096, "standardError": 0.00294591 }
+        },
+        "fixRate": { "a": 0.701335, "b": 0.848635 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "first": 0.09843454, "majority": 0.10614442 },
+      "monteCarlo": {
+        "seed": "15435833926247175434",
+        "power": {
+          "first": { "rejections": 1004, "power": 0.1004, "standardError": 0.00300533 },
+          "majority": { "rejections": 1052, "power": 0.1052, "standardError": 0.00306811 },
+          "each-run": { "rejections": 5181, "power": 0.5181, "standardError": 0.00499672 }
+        },
+        "fixRate": { "a": 0.70010833, "b": 0.85000333 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "first": 0.09843454, "majority": 0.10292999 },
+      "monteCarlo": {
+        "seed": "15441459027735967560",
+        "power": {
+          "first": { "rejections": 1001, "power": 0.1001, "standardError": 0.00300133 },
+          "majority": { "rejections": 1012, "power": 0.1012, "standardError": 0.00301593 },
+          "each-run": { "rejections": 7482, "power": 0.7482, "standardError": 0.00434047 }
+        },
+        "fixRate": { "a": 0.700976, "b": 0.850215 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tasks": 24,
+      "runs": 1,
+      "exact": { "first": 0.14613969, "majority": 0.14613969 },
+      "monteCarlo": {
+        "seed": "333644162327607912",
+        "power": {
+          "first": { "rejections": 1412, "power": 0.1412, "standardError": 0.00348228 },
+          "majority": { "rejections": 1412, "power": 0.1412, "standardError": 0.00348228 },
+          "each-run": { "rejections": 1412, "power": 0.1412, "standardError": 0.00348228 }
+        },
+        "fixRate": { "a": 0.70063333, "b": 0.85032083 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tasks": 24,
+      "runs": 3,
+      "exact": { "first": 0.14613969, "majority": 0.17749006 },
+      "monteCarlo": {
+        "seed": "331678235536745094",
+        "power": {
+          "first": { "rejections": 1487, "power": 0.1487, "standardError": 0.00355793 },
+          "majority": { "rejections": 1777, "power": 0.1777, "standardError": 0.0038226 },
+          "each-run": { "rejections": 5924, "power": 0.5924, "standardError": 0.00491388 }
+        },
+        "fixRate": { "a": 0.699925, "b": 0.84997639 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tasks": 24,
+      "runs": 5,
+      "exact": { "first": 0.14613969, "majority": 0.18210997 },
+      "monteCarlo": {
+        "seed": "329703512652856588",
+        "power": {
+          "first": { "rejections": 1496, "power": 0.1496, "standardError": 0.00356679 },
+          "majority": { "rejections": 1855, "power": 0.1855, "standardError": 0.00388703 },
+          "each-run": { "rejections": 8338, "power": 0.8338, "standardError": 0.0037226 }
+        },
+        "fixRate": { "a": 0.69926583, "b": 0.84940583 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tasks": 30,
+      "runs": 1,
+      "exact": { "first": 0.21490408, "majority": 0.21490408 },
+      "monteCarlo": {
+        "seed": "10175963568947263749",
+        "power": {
+          "first": { "rejections": 2105, "power": 0.2105, "standardError": 0.00407664 },
+          "majority": { "rejections": 2105, "power": 0.2105, "standardError": 0.00407664 },
+          "each-run": { "rejections": 2105, "power": 0.2105, "standardError": 0.00407664 }
+        },
+        "fixRate": { "a": 0.69949, "b": 0.84902333 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "first": 0.21490408, "majority": 0.29012299 },
+      "monteCarlo": {
+        "seed": "10173988846063375243",
+        "power": {
+          "first": { "rejections": 2145, "power": 0.2145, "standardError": 0.00410475 },
+          "majority": { "rejections": 2986, "power": 0.2986, "standardError": 0.00457644 },
+          "each-run": { "rejections": 7121, "power": 0.7121, "standardError": 0.00452784 }
+        },
+        "fixRate": { "a": 0.69897778, "b": 0.84975667 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "first": 0.21490408, "majority": 0.31459429 },
+      "monteCarlo": {
+        "seed": "10172022919272512425",
+        "power": {
+          "first": { "rejections": 2156, "power": 0.2156, "standardError": 0.00411238 },
+          "majority": { "rejections": 3092, "power": 0.3092, "standardError": 0.00462164 },
+          "each-run": { "rejections": 9092, "power": 0.9092, "standardError": 0.00287324 }
+        },
+        "fixRate": { "a": 0.69986067, "b": 0.84946667 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tasks": 40,
+      "runs": 1,
+      "exact": { "first": 0.32025965, "majority": 0.32025965 },
+      "monteCarlo": {
+        "seed": "16088434768885559046",
+        "power": {
+          "first": { "rejections": 3242, "power": 0.3242, "standardError": 0.00468075 },
+          "majority": { "rejections": 3242, "power": 0.3242, "standardError": 0.00468075 },
+          "each-run": { "rejections": 3242, "power": 0.3242, "standardError": 0.00468075 }
+        },
+        "fixRate": { "a": 0.699035, "b": 0.850675 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "first": 0.32025965, "majority": 0.4590422 },
+      "monteCarlo": {
+        "seed": "16090400695676421864",
+        "power": {
+          "first": { "rejections": 3261, "power": 0.3261, "standardError": 0.00468784 },
+          "majority": { "rejections": 4548, "power": 0.4548, "standardError": 0.00497953 },
+          "each-run": { "rejections": 8419, "power": 0.8419, "standardError": 0.00364835 }
+        },
+        "fixRate": { "a": 0.69983917, "b": 0.84974083 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "first": 0.32025965, "majority": 0.51681998 },
+      "monteCarlo": {
+        "seed": "16084494119210807722",
+        "power": {
+          "first": { "rejections": 3242, "power": 0.3242, "standardError": 0.00468075 },
+          "majority": { "rejections": 5168, "power": 0.5168, "standardError": 0.00499718 },
+          "each-run": { "rejections": 9687, "power": 0.9687, "standardError": 0.00174127 }
+        },
+        "fixRate": { "a": 0.7007, "b": 0.850668 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tasks": 50,
+      "runs": 1,
+      "exact": { "first": 0.42286141, "majority": 0.42286141 },
+      "monteCarlo": {
+        "seed": "619677858015213511",
+        "power": {
+          "first": { "rejections": 4175, "power": 0.4175, "standardError": 0.00493147 },
+          "majority": { "rejections": 4175, "power": 0.4175, "standardError": 0.00493147 },
+          "each-run": { "rejections": 4175, "power": 0.4175, "standardError": 0.00493147 }
+        },
+        "fixRate": { "a": 0.698964, "b": 0.848644 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tasks": 50,
+      "runs": 3,
+      "exact": { "first": 0.42286141, "majority": 0.59442905 },
+      "monteCarlo": {
+        "seed": "621652580899102017",
+        "power": {
+          "first": { "rejections": 4265, "power": 0.4265, "standardError": 0.00494568 },
+          "majority": { "rejections": 5925, "power": 0.5925, "standardError": 0.00491369 },
+          "each-run": { "rejections": 9240, "power": 0.924, "standardError": 0.00264998 }
+        },
+        "fixRate": { "a": 0.70010733, "b": 0.85002933 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tasks": 50,
+      "runs": 5,
+      "exact": { "first": 0.42286141, "majority": 0.66949985 },
+      "monteCarlo": {
+        "seed": "623618507689964835",
+        "power": {
+          "first": { "rejections": 4251, "power": 0.4251, "standardError": 0.00494358 },
+          "majority": { "rejections": 6628, "power": 0.6628, "standardError": 0.00472754 },
+          "each-run": { "rejections": 9882, "power": 0.9882, "standardError": 0.00107985 }
+        },
+        "fixRate": { "a": 0.6996316, "b": 0.8495484 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tasks": 20,
+      "runs": 1,
+      "exact": { "first": 0.19783559, "majority": 0.19783559 },
+      "monteCarlo": {
+        "seed": "18072289051319603490",
+        "power": {
+          "first": { "rejections": 1950, "power": 0.195, "standardError": 0.00396201 },
+          "majority": { "rejections": 1950, "power": 0.195, "standardError": 0.00396201 },
+          "each-run": { "rejections": 1950, "power": 0.195, "standardError": 0.00396201 }
+        },
+        "fixRate": { "a": 0.699835, "b": 0.900415 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "first": 0.19783559, "majority": 0.21403164 },
+      "monteCarlo": {
+        "seed": "18074254978110466308",
+        "power": {
+          "first": { "rejections": 2022, "power": 0.2022, "standardError": 0.00401641 },
+          "majority": { "rejections": 2155, "power": 0.2155, "standardError": 0.00411169 },
+          "each-run": { "rejections": 8051, "power": 0.8051, "standardError": 0.00396124 }
+        },
+        "fixRate": { "a": 0.70065, "b": 0.900465 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "first": 0.19783559, "majority": 0.20753769 },
+      "monteCarlo": {
+        "seed": "18075948226017532798",
+        "power": {
+          "first": { "rejections": 2002, "power": 0.2002, "standardError": 0.0040015 },
+          "majority": { "rejections": 2056, "power": 0.2056, "standardError": 0.00404139 },
+          "each-run": { "rejections": 9591, "power": 0.9591, "standardError": 0.00198059 }
+        },
+        "fixRate": { "a": 0.699967, "b": 0.899445 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tasks": 24,
+      "runs": 1,
+      "exact": { "first": 0.29257318, "majority": 0.29257318 },
+      "monteCarlo": {
+        "seed": "10044763805763557830",
+        "power": {
+          "first": { "rejections": 2909, "power": 0.2909, "standardError": 0.00454177 },
+          "majority": { "rejections": 2909, "power": 0.2909, "standardError": 0.00454177 },
+          "each-run": { "rejections": 2909, "power": 0.2909, "standardError": 0.00454177 }
+        },
+        "fixRate": { "a": 0.699825, "b": 0.89959167 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tasks": 24,
+      "runs": 3,
+      "exact": { "first": 0.29257318, "majority": 0.34514175 },
+      "monteCarlo": {
+        "seed": "10046729732554420648",
+        "power": {
+          "first": { "rejections": 2893, "power": 0.2893, "standardError": 0.00453437 },
+          "majority": { "rejections": 3455, "power": 0.3455, "standardError": 0.00475531 },
+          "each-run": { "rejections": 8834, "power": 0.8834, "standardError": 0.00320943 }
+        },
+        "fixRate": { "a": 0.69970833, "b": 0.89965139 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tasks": 24,
+      "runs": 5,
+      "exact": { "first": 0.29257318, "majority": 0.34767259 },
+      "monteCarlo": {
+        "seed": "10041104631065628522",
+        "power": {
+          "first": { "rejections": 2960, "power": 0.296, "standardError": 0.00456491 },
+          "majority": { "rejections": 3394, "power": 0.3394, "standardError": 0.00473506 },
+          "each-run": { "rejections": 9817, "power": 0.9817, "standardError": 0.00134034 }
+        },
+        "fixRate": { "a": 0.70067, "b": 0.90009167 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tasks": 30,
+      "runs": 1,
+      "exact": { "first": 0.42228897, "majority": 0.42228897 },
+      "monteCarlo": {
+        "seed": "12607902373248138371",
+        "power": {
+          "first": { "rejections": 4295, "power": 0.4295, "standardError": 0.00495005 },
+          "majority": { "rejections": 4295, "power": 0.4295, "standardError": 0.00495005 },
+          "each-run": { "rejections": 4295, "power": 0.4295, "standardError": 0.00495005 }
+        },
+        "fixRate": { "a": 0.70034, "b": 0.90084667 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "first": 0.42228897, "majority": 0.5300785 },
+      "monteCarlo": {
+        "seed": "12609595621155204861",
+        "power": {
+          "first": { "rejections": 4293, "power": 0.4293, "standardError": 0.00494976 },
+          "majority": { "rejections": 5288, "power": 0.5288, "standardError": 0.0049917 },
+          "each-run": { "rejections": 9424, "power": 0.9424, "standardError": 0.00232985 }
+        },
+        "fixRate": { "a": 0.70040111, "b": 0.89998333 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "first": 0.42228897, "majority": 0.55216992 },
+      "monteCarlo": {
+        "seed": "12603961723573387047",
+        "power": {
+          "first": { "rejections": 4227, "power": 0.4227, "standardError": 0.00493989 },
+          "majority": { "rejections": 5446, "power": 0.5446, "standardError": 0.00498007 },
+          "each-run": { "rejections": 9953, "power": 0.9953, "standardError": 0.00068395 }
+        },
+        "fixRate": { "a": 0.70111, "b": 0.90018067 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tasks": 40,
+      "runs": 1,
+      "exact": { "first": 0.59547762, "majority": 0.59547762 },
+      "monteCarlo": {
+        "seed": "12528542164689223744",
+        "power": {
+          "first": { "rejections": 5996, "power": 0.5996, "standardError": 0.00489979 },
+          "majority": { "rejections": 5996, "power": 0.5996, "standardError": 0.00489979 },
+          "each-run": { "rejections": 5996, "power": 0.5996, "standardError": 0.00489979 }
+        },
+        "fixRate": { "a": 0.69945, "b": 0.9003375 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "first": 0.59547762, "majority": 0.75008782 },
+      "monteCarlo": {
+        "seed": "12526576237898360926",
+        "power": {
+          "first": { "rejections": 5964, "power": 0.5964, "standardError": 0.00490619 },
+          "majority": { "rejections": 7555, "power": 0.7555, "standardError": 0.0042979 },
+          "each-run": { "rejections": 9853, "power": 0.9853, "standardError": 0.00120349 }
+        },
+        "fixRate": { "a": 0.69987167, "b": 0.90004333 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "first": 0.59547762, "majority": 0.79114755 },
+      "monteCarlo": {
+        "seed": "12524601515014472420",
+        "power": {
+          "first": { "rejections": 5990, "power": 0.599, "standardError": 0.00490101 },
+          "majority": { "rejections": 7832, "power": 0.7832, "standardError": 0.00412065 },
+          "each-run": { "rejections": 10000, "power": 1, "standardError": 0 }
+        },
+        "fixRate": { "a": 0.700618, "b": 0.900134 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tasks": 50,
+      "runs": 1,
+      "exact": { "first": 0.72715358, "majority": 0.72715358 },
+      "monteCarlo": {
+        "seed": "15610946686913181561",
+        "power": {
+          "first": { "rejections": 7226, "power": 0.7226, "standardError": 0.00447716 },
+          "majority": { "rejections": 7226, "power": 0.7226, "standardError": 0.00447716 },
+          "each-run": { "rejections": 7226, "power": 0.7226, "standardError": 0.00447716 }
+        },
+        "fixRate": { "a": 0.699816, "b": 0.8987 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tasks": 50,
+      "runs": 3,
+      "exact": { "first": 0.72715358, "majority": 0.87271974 },
+      "monteCarlo": {
+        "seed": "15608971964029293055",
+        "power": {
+          "first": { "rejections": 7263, "power": 0.7263, "standardError": 0.00445857 },
+          "majority": { "rejections": 8742, "power": 0.8742, "standardError": 0.00331624 },
+          "each-run": { "rejections": 9972, "power": 0.9972, "standardError": 0.00052841 }
+        },
+        "fixRate": { "a": 0.69950467, "b": 0.89983667 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tasks": 50,
+      "runs": 5,
+      "exact": { "first": 0.72715358, "majority": 0.91027882 },
+      "monteCarlo": {
+        "seed": "15614887336587932885",
+        "power": {
+          "first": { "rejections": 7265, "power": 0.7265, "standardError": 0.00445755 },
+          "majority": { "rejections": 9068, "power": 0.9068, "standardError": 0.00290713 },
+          "each-run": { "rejections": 10000, "power": 1, "standardError": 0 }
+        },
+        "fixRate": { "a": 0.7001812, "b": 0.899962 }
+      }
+    }
+  ],
+  "smallest": [
+    { "baseRate": 0.3, "effect": 0.1, "rule": "first", "runs": 1, "reaches": 282, "stays": 282 },
+    { "baseRate": 0.3, "effect": 0.1, "rule": "majority", "runs": 3, "reaches": 169, "stays": 169 },
+    { "baseRate": 0.3, "effect": 0.1, "rule": "majority", "runs": 5, "reaches": 139, "stays": 139 },
+    { "baseRate": 0.3, "effect": 0.15, "rule": "first", "runs": 1, "reaches": 132, "stays": 132 },
+    { "baseRate": 0.3, "effect": 0.15, "rule": "majority", "runs": 3, "reaches": 82, "stays": 82 },
+    { "baseRate": 0.3, "effect": 0.15, "rule": "majority", "runs": 5, "reaches": 66, "stays": 66 },
+    { "baseRate": 0.3, "effect": 0.2, "rule": "first", "runs": 1, "reaches": 80, "stays": 80 },
+    { "baseRate": 0.3, "effect": 0.2, "rule": "majority", "runs": 3, "reaches": 49, "stays": 49 },
+    { "baseRate": 0.3, "effect": 0.2, "rule": "majority", "runs": 5, "reaches": 41, "stays": 41 },
+    { "baseRate": 0.3, "effect": 0.3, "rule": "first", "runs": 1, "reaches": 38, "stays": 38 },
+    { "baseRate": 0.3, "effect": 0.3, "rule": "majority", "runs": 3, "reaches": 25, "stays": 25 },
+    { "baseRate": 0.3, "effect": 0.3, "rule": "majority", "runs": 5, "reaches": 22, "stays": 22 },
+    { "baseRate": 0.5, "effect": 0.1, "rule": "first", "runs": 1, "reaches": 302, "stays": 302 },
+    { "baseRate": 0.5, "effect": 0.1, "rule": "majority", "runs": 3, "reaches": 177, "stays": 177 },
+    { "baseRate": 0.5, "effect": 0.1, "rule": "majority", "runs": 5, "reaches": 141, "stays": 141 },
+    { "baseRate": 0.5, "effect": 0.15, "rule": "first", "runs": 1, "reaches": 137, "stays": 137 },
+    { "baseRate": 0.5, "effect": 0.15, "rule": "majority", "runs": 3, "reaches": 84, "stays": 84 },
+    { "baseRate": 0.5, "effect": 0.15, "rule": "majority", "runs": 5, "reaches": 67, "stays": 67 },
+    { "baseRate": 0.5, "effect": 0.2, "rule": "first", "runs": 1, "reaches": 80, "stays": 80 },
+    { "baseRate": 0.5, "effect": 0.2, "rule": "majority", "runs": 3, "reaches": 49, "stays": 49 },
+    { "baseRate": 0.5, "effect": 0.2, "rule": "majority", "runs": 5, "reaches": 41, "stays": 41 },
+    { "baseRate": 0.5, "effect": 0.3, "rule": "first", "runs": 1, "reaches": 36, "stays": 36 },
+    { "baseRate": 0.5, "effect": 0.3, "rule": "majority", "runs": 3, "reaches": 25, "stays": 25 },
+    { "baseRate": 0.5, "effect": 0.3, "rule": "majority", "runs": 5, "reaches": 22, "stays": 22 },
+    { "baseRate": 0.7, "effect": 0.1, "rule": "first", "runs": 1, "reaches": 241, "stays": 241 },
+    { "baseRate": 0.7, "effect": 0.1, "rule": "majority", "runs": 3, "reaches": 157, "stays": 157 },
+    { "baseRate": 0.7, "effect": 0.1, "rule": "majority", "runs": 5, "reaches": 131, "stays": 131 },
+    { "baseRate": 0.7, "effect": 0.15, "rule": "first", "runs": 1, "reaches": 107, "stays": 107 },
+    { "baseRate": 0.7, "effect": 0.15, "rule": "majority", "runs": 3, "reaches": 72, "stays": 72 },
+    { "baseRate": 0.7, "effect": 0.15, "rule": "majority", "runs": 5, "reaches": 63, "stays": 63 },
+    { "baseRate": 0.7, "effect": 0.2, "rule": "first", "runs": 1, "reaches": 58, "stays": 58 },
+    { "baseRate": 0.7, "effect": 0.2, "rule": "majority", "runs": 3, "reaches": 44, "stays": 44 },
+    { "baseRate": 0.7, "effect": 0.2, "rule": "majority", "runs": 5, "reaches": 41, "stays": 41 }
+  ],
+  "scenarios": [
+    {
+      "name": "Mixed effect",
+      "assumption": "The effect differs by kind of task: largest on keyboard and focus defects, smallest where the fix needs Angular context, none on the controls.",
+      "strata": [
+        { "name": "axe", "share": 0.4, "baseRate": 0.6, "effect": 0.15 },
+        { "name": "keyboard", "share": 0.3, "baseRate": 0.4, "effect": 0.25 },
+        { "name": "angular", "share": 0.15, "baseRate": 0.3, "effect": 0.1 },
+        { "name": "control", "share": 0.15, "baseRate": 0.5, "effect": 0 }
+      ],
+      "pooledBaseRate": 0.48,
+      "pooledEffect": 0.15,
+      "rows": [
+        {
+          "allocation": [8, 6, 3, 3],
+          "tasks": 20,
+          "runs": 1,
+          "exact": { "first": 0.09586377, "majority": 0.09586377 },
+          "monteCarlo": {
+            "seed": "3821413918657939891",
+            "power": {
+              "first": { "rejections": 1017, "power": 0.1017, "standardError": 0.00302253 },
+              "majority": { "rejections": 1017, "power": 0.1017, "standardError": 0.00302253 },
+              "each-run": { "rejections": 1017, "power": 0.1017, "standardError": 0.00302253 }
+            },
+            "fixRate": { "a": 0.479235, "b": 0.62987 }
+          }
+        },
+        {
+          "allocation": [8, 6, 3, 3],
+          "tasks": 20,
+          "runs": 3,
+          "exact": { "first": 0.09586377, "majority": 0.13660981 },
+          "monteCarlo": {
+            "seed": "3823388641541828397",
+            "power": {
+              "first": { "rejections": 944, "power": 0.0944, "standardError": 0.00292384 },
+              "majority": { "rejections": 1439, "power": 0.1439, "standardError": 0.00350988 },
+              "each-run": { "rejections": 4047, "power": 0.4047, "standardError": 0.00490834 }
+            },
+            "fixRate": { "a": 0.47917667, "b": 0.62878167 }
+          }
+        },
+        {
+          "allocation": [8, 6, 3, 3],
+          "tasks": 20,
+          "runs": 5,
+          "exact": { "first": 0.09586377, "majority": 0.15673533 },
+          "monteCarlo": {
+            "seed": "3817754743960010583",
+            "power": {
+              "first": { "rejections": 979, "power": 0.0979, "standardError": 0.00297179 },
+              "majority": { "rejections": 1569, "power": 0.1569, "standardError": 0.00363706 },
+              "each-run": { "rejections": 6382, "power": 0.6382, "standardError": 0.00480521 }
+            },
+            "fixRate": { "a": 0.479266, "b": 0.629641 }
+          }
+        },
+        {
+          "allocation": [9, 7, 4, 4],
+          "tasks": 24,
+          "runs": 1,
+          "exact": { "first": 0.12203676, "majority": 0.12203676 },
+          "monteCarlo": {
+            "seed": "15813721266531868663",
+            "power": {
+              "first": { "rejections": 1252, "power": 0.1252, "standardError": 0.00330946 },
+              "majority": { "rejections": 1252, "power": 0.1252, "standardError": 0.00330946 },
+              "each-run": { "rejections": 1252, "power": 0.1252, "standardError": 0.00330946 }
+            },
+            "fixRate": { "a": 0.476275, "b": 0.62194583 }
+          }
+        },
+        {
+          "allocation": [9, 7, 4, 4],
+          "tasks": 24,
+          "runs": 3,
+          "exact": { "first": 0.12203676, "majority": 0.18455363 },
+          "monteCarlo": {
+            "seed": "15815695989415757169",
+            "power": {
+              "first": { "rejections": 1217, "power": 0.1217, "standardError": 0.00326939 },
+              "majority": { "rejections": 1851, "power": 0.1851, "standardError": 0.00388379 },
+              "each-run": { "rejections": 4649, "power": 0.4649, "standardError": 0.00498766 }
+            },
+            "fixRate": { "a": 0.4748125, "b": 0.62061667 }
+          }
+        },
+        {
+          "allocation": [9, 7, 4, 4],
+          "tasks": 24,
+          "runs": 5,
+          "exact": { "first": 0.12203676, "majority": 0.21837505 },
+          "monteCarlo": {
+            "seed": "15817661916206619987",
+            "power": {
+              "first": { "rejections": 1242, "power": 0.1242, "standardError": 0.0032981 },
+              "majority": { "rejections": 2161, "power": 0.2161, "standardError": 0.00411583 },
+              "each-run": { "rejections": 7076, "power": 0.7076, "standardError": 0.00454865 }
+            },
+            "fixRate": { "a": 0.47528917, "b": 0.6211875 }
+          }
+        },
+        {
+          "allocation": [12, 9, 5, 4],
+          "tasks": 30,
+          "runs": 1,
+          "exact": { "first": 0.18072574, "majority": 0.18072574 },
+          "monteCarlo": {
+            "seed": "5706445977905297618",
+            "power": {
+              "first": { "rejections": 1757, "power": 0.1757, "standardError": 0.00380565 },
+              "majority": { "rejections": 1757, "power": 0.1757, "standardError": 0.00380565 },
+              "each-run": { "rejections": 1757, "power": 0.1757, "standardError": 0.00380565 }
+            },
+            "fixRate": { "a": 0.47808, "b": 0.62857333 }
+          }
+        },
+        {
+          "allocation": [12, 9, 5, 4],
+          "tasks": 30,
+          "runs": 3,
+          "exact": { "first": 0.18072574, "majority": 0.29022649 },
+          "monteCarlo": {
+            "seed": "5708411904696160436",
+            "power": {
+              "first": { "rejections": 1861, "power": 0.1861, "standardError": 0.00389187 },
+              "majority": { "rejections": 2890, "power": 0.289, "standardError": 0.00453298 },
+              "each-run": { "rejections": 6012, "power": 0.6012, "standardError": 0.00489651 }
+            },
+            "fixRate": { "a": 0.47754444, "b": 0.62835222 }
+          }
+        },
+        {
+          "allocation": [12, 9, 5, 4],
+          "tasks": 30,
+          "runs": 5,
+          "exact": { "first": 0.18072574, "majority": 0.35292639 },
+          "monteCarlo": {
+            "seed": "5710105152603226926",
+            "power": {
+              "first": { "rejections": 1753, "power": 0.1753, "standardError": 0.00380224 },
+              "majority": { "rejections": 3543, "power": 0.3543, "standardError": 0.00478301 },
+              "each-run": { "rejections": 8349, "power": 0.8349, "standardError": 0.00371271 }
+            },
+            "fixRate": { "a": 0.476022, "b": 0.62763267 }
+          }
+        },
+        {
+          "allocation": [16, 12, 6, 6],
+          "tasks": 40,
+          "runs": 1,
+          "exact": { "first": 0.25989113, "majority": 0.25989113 },
+          "monteCarlo": {
+            "seed": "10708149225164415529",
+            "power": {
+              "first": { "rejections": 2591, "power": 0.2591, "standardError": 0.00438141 },
+              "majority": { "rejections": 2591, "power": 0.2591, "standardError": 0.00438141 },
+              "each-run": { "rejections": 2591, "power": 0.2591, "standardError": 0.00438141 }
+            },
+            "fixRate": { "a": 0.4797825, "b": 0.630475 }
+          }
+        },
+        {
+          "allocation": [16, 12, 6, 6],
+          "tasks": 40,
+          "runs": 3,
+          "exact": { "first": 0.25989113, "majority": 0.41268997 },
+          "monteCarlo": {
+            "seed": "10706174502280527023",
+            "power": {
+              "first": { "rejections": 2624, "power": 0.2624, "standardError": 0.00439939 },
+              "majority": { "rejections": 4129, "power": 0.4129, "standardError": 0.00492355 },
+              "each-run": { "rejections": 7405, "power": 0.7405, "standardError": 0.0043836 }
+            },
+            "fixRate": { "a": 0.48010833, "b": 0.630135 }
+          }
+        },
+        {
+          "allocation": [16, 12, 6, 6],
+          "tasks": 40,
+          "runs": 5,
+          "exact": { "first": 0.25989113, "majority": 0.49971451 },
+          "monteCarlo": {
+            "seed": "10712089874839166853",
+            "power": {
+              "first": { "rejections": 2552, "power": 0.2552, "standardError": 0.00435974 },
+              "majority": { "rejections": 4899, "power": 0.4899, "standardError": 0.00499898 },
+              "each-run": { "rejections": 9180, "power": 0.918, "standardError": 0.00274365 }
+            },
+            "fixRate": { "a": 0.481629, "b": 0.630824 }
+          }
+        },
+        {
+          "allocation": [20, 15, 8, 7],
+          "tasks": 50,
+          "runs": 1,
+          "exact": { "first": 0.34380781, "majority": 0.34380781 },
+          "monteCarlo": {
+            "seed": "9619465282295403440",
+            "power": {
+              "first": { "rejections": 3444, "power": 0.3444, "standardError": 0.00475172 },
+              "majority": { "rejections": 3444, "power": 0.3444, "standardError": 0.00475172 },
+              "each-run": { "rejections": 3444, "power": 0.3444, "standardError": 0.00475172 }
+            },
+            "fixRate": { "a": 0.478088, "b": 0.628606 }
+          }
+        },
+        {
+          "allocation": [20, 15, 8, 7],
+          "tasks": 50,
+          "runs": 3,
+          "exact": { "first": 0.34380781, "majority": 0.54210224 },
+          "monteCarlo": {
+            "seed": "9617780830481362638",
+            "power": {
+              "first": { "rejections": 3432, "power": 0.3432, "standardError": 0.00474778 },
+              "majority": { "rejections": 5306, "power": 0.5306, "standardError": 0.00499063 },
+              "each-run": { "rejections": 8352, "power": 0.8352, "standardError": 0.00371 }
+            },
+            "fixRate": { "a": 0.47873667, "b": 0.62856467 }
+          }
+        },
+        {
+          "allocation": [20, 15, 8, 7],
+          "tasks": 50,
+          "runs": 5,
+          "exact": { "first": 0.34380781, "majority": 0.64034879 },
+          "monteCarlo": {
+            "seed": "9615806107597474132",
+            "power": {
+              "first": { "rejections": 3375, "power": 0.3375, "standardError": 0.00472857 },
+              "majority": { "rejections": 6490, "power": 0.649, "standardError": 0.00477283 },
+              "each-run": { "rejections": 9692, "power": 0.9692, "standardError": 0.00172775 }
+            },
+            "fixRate": { "a": 0.4768964, "b": 0.6280644 }
+          }
+        }
+      ],
+      "smallest": [
+        { "rule": "first", "runs": 1, "reaches": 134, "stays": 134 },
+        { "rule": "majority", "runs": 3, "reaches": 86, "stays": 86 },
+        { "rule": "majority", "runs": 5, "reaches": 68, "stays": 68 }
+      ]
+    },
+    {
+      "name": "Mixed effect, controls apart",
+      "assumption": "The strata of the mixed effect, with the controls left out of the pooled test and checked apart. The number of tasks still counts them.",
+      "strata": [
+        { "name": "axe", "share": 0.4, "baseRate": 0.6, "effect": 0.15 },
+        { "name": "keyboard", "share": 0.3, "baseRate": 0.4, "effect": 0.25 },
+        { "name": "angular", "share": 0.15, "baseRate": 0.3, "effect": 0.1 },
+        { "name": "control", "share": 0.15, "baseRate": 0.5, "effect": 0, "tested": false }
+      ],
+      "pooledBaseRate": 0.47647059,
+      "pooledEffect": 0.17647059,
+      "rows": [
+        {
+          "allocation": [8, 6, 3, 3],
+          "tasks": 20,
+          "runs": 1,
+          "exact": { "first": 0.09823422, "majority": 0.09823422 },
+          "monteCarlo": {
+            "seed": "15587676788088737905",
+            "power": {
+              "first": { "rejections": 957, "power": 0.0957, "standardError": 0.00294179 },
+              "majority": { "rejections": 957, "power": 0.0957, "standardError": 0.00294179 },
+              "each-run": { "rejections": 957, "power": 0.0957, "standardError": 0.00294179 }
+            },
+            "fixRate": { "a": 0.479985, "b": 0.629845 }
+          }
+        },
+        {
+          "allocation": [8, 6, 3, 3],
+          "tasks": 20,
+          "runs": 3,
+          "exact": { "first": 0.09823422, "majority": 0.13940166 },
+          "monteCarlo": {
+            "seed": "15585702065204849399",
+            "power": {
+              "first": { "rejections": 1004, "power": 0.1004, "standardError": 0.00300533 },
+              "majority": { "rejections": 1345, "power": 0.1345, "standardError": 0.00341189 },
+              "each-run": { "rejections": 4691, "power": 0.4691, "standardError": 0.00499044 }
+            },
+            "fixRate": { "a": 0.47936, "b": 0.628525 }
+          }
+        },
+        {
+          "allocation": [8, 6, 3, 3],
+          "tasks": 20,
+          "runs": 5,
+          "exact": { "first": 0.09823422, "majority": 0.15899406 },
+          "monteCarlo": {
+            "seed": "15591617437763489229",
+            "power": {
+              "first": { "rejections": 976, "power": 0.0976, "standardError": 0.00296773 },
+              "majority": { "rejections": 1498, "power": 0.1498, "standardError": 0.00356875 },
+              "each-run": { "rejections": 7078, "power": 0.7078, "standardError": 0.00454774 }
+            },
+            "fixRate": { "a": 0.480299, "b": 0.629152 }
+          }
+        },
+        {
+          "allocation": [9, 7, 4, 4],
+          "tasks": 24,
+          "runs": 1,
+          "exact": { "first": 0.13376004, "majority": 0.13376004 },
+          "monteCarlo": {
+            "seed": "1698715006752499693",
+            "power": {
+              "first": { "rejections": 1351, "power": 0.1351, "standardError": 0.0034183 },
+              "majority": { "rejections": 1351, "power": 0.1351, "standardError": 0.0034183 },
+              "each-run": { "rejections": 1351, "power": 0.1351, "standardError": 0.0034183 }
+            },
+            "fixRate": { "a": 0.47394583, "b": 0.61992083 }
+          }
+        },
+        {
+          "allocation": [9, 7, 4, 4],
+          "tasks": 24,
+          "runs": 3,
+          "exact": { "first": 0.13376004, "majority": 0.20234135 },
+          "monteCarlo": {
+            "seed": "1696740283868611187",
+            "power": {
+              "first": { "rejections": 1300, "power": 0.13, "standardError": 0.00336303 },
+              "majority": { "rejections": 2001, "power": 0.2001, "standardError": 0.00400075 },
+              "each-run": { "rejections": 5439, "power": 0.5439, "standardError": 0.00498069 }
+            },
+            "fixRate": { "a": 0.47544583, "b": 0.62066667 }
+          }
+        },
+        {
+          "allocation": [9, 7, 4, 4],
+          "tasks": 24,
+          "runs": 5,
+          "exact": { "first": 0.13376004, "majority": 0.23811786 },
+          "monteCarlo": {
+            "seed": "1694774357077748369",
+            "power": {
+              "first": { "rejections": 1339, "power": 0.1339, "standardError": 0.00340545 },
+              "majority": { "rejections": 2391, "power": 0.2391, "standardError": 0.00426534 },
+              "each-run": { "rejections": 7867, "power": 0.7867, "standardError": 0.00409638 }
+            },
+            "fixRate": { "a": 0.47437917, "b": 0.6200925 }
+          }
+        },
+        {
+          "allocation": [12, 9, 5, 4],
+          "tasks": 30,
+          "runs": 1,
+          "exact": { "first": 0.20354127, "majority": 0.20354127 },
+          "monteCarlo": {
+            "seed": "10090346352128143800",
+            "power": {
+              "first": { "rejections": 2086, "power": 0.2086, "standardError": 0.00406308 },
+              "majority": { "rejections": 2086, "power": 0.2086, "standardError": 0.00406308 },
+              "each-run": { "rejections": 2086, "power": 0.2086, "standardError": 0.00406308 }
+            },
+            "fixRate": { "a": 0.47733667, "b": 0.62954 }
+          }
+        },
+        {
+          "allocation": [12, 9, 5, 4],
+          "tasks": 30,
+          "runs": 3,
+          "exact": { "first": 0.20354127, "majority": 0.328735 },
+          "monteCarlo": {
+            "seed": "10088380425337280982",
+            "power": {
+              "first": { "rejections": 1976, "power": 0.1976, "standardError": 0.00398189 },
+              "majority": { "rejections": 3263, "power": 0.3263, "standardError": 0.00468859 },
+              "each-run": { "rejections": 6701, "power": 0.6701, "standardError": 0.00470177 }
+            },
+            "fixRate": { "a": 0.47773, "b": 0.62875778 }
+          }
+        },
+        {
+          "allocation": [12, 9, 5, 4],
+          "tasks": 30,
+          "runs": 5,
+          "exact": { "first": 0.20354127, "majority": 0.39789895 },
+          "monteCarlo": {
+            "seed": "10086405702453392476",
+            "power": {
+              "first": { "rejections": 2094, "power": 0.2094, "standardError": 0.0040688 },
+              "majority": { "rejections": 4020, "power": 0.402, "standardError": 0.00490302 },
+              "each-run": { "rejections": 8862, "power": 0.8862, "standardError": 0.00317568 }
+            },
+            "fixRate": { "a": 0.476706, "b": 0.62857067 }
+          }
+        },
+        {
+          "allocation": [16, 12, 6, 6],
+          "tasks": 40,
+          "runs": 1,
+          "exact": { "first": 0.29651727, "majority": 0.29651727 },
+          "monteCarlo": {
+            "seed": "2332545766935725819",
+            "power": {
+              "first": { "rejections": 2883, "power": 0.2883, "standardError": 0.00452971 },
+              "majority": { "rejections": 2883, "power": 0.2883, "standardError": 0.00452971 },
+              "each-run": { "rejections": 2883, "power": 0.2883, "standardError": 0.00452971 }
+            },
+            "fixRate": { "a": 0.48056, "b": 0.62947 }
+          }
+        },
+        {
+          "allocation": [16, 12, 6, 6],
+          "tasks": 40,
+          "runs": 3,
+          "exact": { "first": 0.29651727, "majority": 0.48052382 },
+          "monteCarlo": {
+            "seed": "2334520489819614325",
+            "power": {
+              "first": { "rejections": 2980, "power": 0.298, "standardError": 0.00457379 },
+              "majority": { "rejections": 4894, "power": 0.4894, "standardError": 0.00499888 },
+              "each-run": { "rejections": 8070, "power": 0.807, "standardError": 0.00394653 }
+            },
+            "fixRate": { "a": 0.47965333, "b": 0.62988083 }
+          }
+        },
+        {
+          "allocation": [16, 12, 6, 6],
+          "tasks": 40,
+          "runs": 5,
+          "exact": { "first": 0.29651727, "majority": 0.57971036 },
+          "monteCarlo": {
+            "seed": "2328886592237796511",
+            "power": {
+              "first": { "rejections": 3075, "power": 0.3075, "standardError": 0.00461458 },
+              "majority": { "rejections": 5775, "power": 0.5775, "standardError": 0.00493957 },
+              "each-run": { "rejections": 9555, "power": 0.9555, "standardError": 0.00206203 }
+            },
+            "fixRate": { "a": 0.4794775, "b": 0.6300635 }
+          }
+        },
+        {
+          "allocation": [20, 15, 8, 7],
+          "tasks": 50,
+          "runs": 1,
+          "exact": { "first": 0.39577743, "majority": 0.39577743 },
+          "monteCarlo": {
+            "seed": "13747584748380829498",
+            "power": {
+              "first": { "rejections": 3885, "power": 0.3885, "standardError": 0.00487409 },
+              "majority": { "rejections": 3885, "power": 0.3885, "standardError": 0.00487409 },
+              "each-run": { "rejections": 3885, "power": 0.3885, "standardError": 0.00487409 }
+            },
+            "fixRate": { "a": 0.477884, "b": 0.629378 }
+          }
+        },
+        {
+          "allocation": [20, 15, 8, 7],
+          "tasks": 50,
+          "runs": 3,
+          "exact": { "first": 0.39577743, "majority": 0.61248802 },
+          "monteCarlo": {
+            "seed": "13749550675171692316",
+            "power": {
+              "first": { "rejections": 3999, "power": 0.3999, "standardError": 0.00489878 },
+              "majority": { "rejections": 6080, "power": 0.608, "standardError": 0.00488197 },
+              "each-run": { "rejections": 8936, "power": 0.8936, "standardError": 0.00308349 }
+            },
+            "fixRate": { "a": 0.47744667, "b": 0.62840333 }
+          }
+        },
+        {
+          "allocation": [20, 15, 8, 7],
+          "tasks": 50,
+          "runs": 5,
+          "exact": { "first": 0.39577743, "majority": 0.71798456 },
+          "monteCarlo": {
+            "seed": "13751243923078758806",
+            "power": {
+              "first": { "rejections": 3945, "power": 0.3945, "standardError": 0.00488743 },
+              "majority": { "rejections": 7169, "power": 0.7169, "standardError": 0.00450505 },
+              "each-run": { "rejections": 9841, "power": 0.9841, "standardError": 0.00125089 }
+            },
+            "fixRate": { "a": 0.47738, "b": 0.6287128 }
+          }
+        }
+      ],
+      "smallest": [
+        { "rule": "first", "runs": 1, "reaches": 115, "stays": 115 },
+        { "rule": "majority", "runs": 3, "reaches": 72, "stays": 72 },
+        { "rule": "majority", "runs": 5, "reaches": 59, "stays": 59 }
+      ]
+    },
+    {
+      "name": "Half the mixed effect",
+      "assumption": "The strata of the mixed effect, with every effect halved.",
+      "strata": [
+        { "name": "axe", "share": 0.4, "baseRate": 0.6, "effect": 0.075 },
+        { "name": "keyboard", "share": 0.3, "baseRate": 0.4, "effect": 0.125 },
+        { "name": "angular", "share": 0.15, "baseRate": 0.3, "effect": 0.05 },
+        { "name": "control", "share": 0.15, "baseRate": 0.5, "effect": 0 }
+      ],
+      "pooledBaseRate": 0.48,
+      "pooledEffect": 0.075,
+      "rows": [
+        {
+          "allocation": [8, 6, 3, 3],
+          "tasks": 20,
+          "runs": 1,
+          "exact": { "first": 0.03353029, "majority": 0.03353029 },
+          "monteCarlo": {
+            "seed": "9100698245369619510",
+            "power": {
+              "first": { "rejections": 336, "power": 0.0336, "standardError": 0.00180197 },
+              "majority": { "rejections": 336, "power": 0.0336, "standardError": 0.00180197 },
+              "each-run": { "rejections": 336, "power": 0.0336, "standardError": 0.00180197 }
+            },
+            "fixRate": { "a": 0.47876, "b": 0.554465 }
+          }
+        },
+        {
+          "allocation": [8, 6, 3, 3],
+          "tasks": 20,
+          "runs": 3,
+          "exact": { "first": 0.03353029, "majority": 0.03593887 },
+          "monteCarlo": {
+            "seed": "9102382697183660312",
+            "power": {
+              "first": { "rejections": 372, "power": 0.0372, "standardError": 0.00189252 },
+              "majority": { "rejections": 364, "power": 0.0364, "standardError": 0.00187283 },
+              "each-run": { "rejections": 1290, "power": 0.129, "standardError": 0.003352 }
+            },
+            "fixRate": { "a": 0.47915833, "b": 0.55618333 }
+          }
+        },
+        {
+          "allocation": [8, 6, 3, 3],
+          "tasks": 20,
+          "runs": 5,
+          "exact": { "first": 0.03353029, "majority": 0.03559543 },
+          "monteCarlo": {
+            "seed": "9096757595694868186",
+            "power": {
+              "first": { "rejections": 331, "power": 0.0331, "standardError": 0.00178898 },
+              "majority": { "rejections": 376, "power": 0.0376, "standardError": 0.00190227 },
+              "each-run": { "rejections": 2124, "power": 0.2124, "standardError": 0.00409006 }
+            },
+            "fixRate": { "a": 0.480577, "b": 0.55659 }
+          }
+        },
+        {
+          "allocation": [9, 7, 4, 4],
+          "tasks": 24,
+          "runs": 1,
+          "exact": { "first": 0.04207526, "majority": 0.04207526 },
+          "monteCarlo": {
+            "seed": "17127942015948843154",
+            "power": {
+              "first": { "rejections": 457, "power": 0.0457, "standardError": 0.00208834 },
+              "majority": { "rejections": 457, "power": 0.0457, "standardError": 0.00208834 },
+              "each-run": { "rejections": 457, "power": 0.0457, "standardError": 0.00208834 }
+            },
+            "fixRate": { "a": 0.4741375, "b": 0.5491125 }
+          }
+        },
+        {
+          "allocation": [9, 7, 4, 4],
+          "tasks": 24,
+          "runs": 3,
+          "exact": { "first": 0.04207526, "majority": 0.04988039 },
+          "monteCarlo": {
+            "seed": "17129907942739705972",
+            "power": {
+              "first": { "rejections": 399, "power": 0.0399, "standardError": 0.00195724 },
+              "majority": { "rejections": 459, "power": 0.0459, "standardError": 0.00209268 },
+              "each-run": { "rejections": 1342, "power": 0.1342, "standardError": 0.00340867 }
+            },
+            "fixRate": { "a": 0.47525694, "b": 0.5474 }
+          }
+        },
+        {
+          "allocation": [9, 7, 4, 4],
+          "tasks": 24,
+          "runs": 5,
+          "exact": { "first": 0.04207526, "majority": 0.05249473 },
+          "monteCarlo": {
+            "seed": "17131882665623594478",
+            "power": {
+              "first": { "rejections": 402, "power": 0.0402, "standardError": 0.00196428 },
+              "majority": { "rejections": 513, "power": 0.0513, "standardError": 0.00220609 },
+              "each-run": { "rejections": 2467, "power": 0.2467, "standardError": 0.00431091 }
+            },
+            "fixRate": { "a": 0.47518833, "b": 0.54863917 }
+          }
+        },
+        {
+          "allocation": [12, 9, 5, 4],
+          "tasks": 30,
+          "runs": 1,
+          "exact": { "first": 0.05673391, "majority": 0.05673391 },
+          "monteCarlo": {
+            "seed": "12590808522746533047",
+            "power": {
+              "first": { "rejections": 553, "power": 0.0553, "standardError": 0.00228565 },
+              "majority": { "rejections": 553, "power": 0.0553, "standardError": 0.00228565 },
+              "each-run": { "rejections": 553, "power": 0.0553, "standardError": 0.00228565 }
+            },
+            "fixRate": { "a": 0.47606667, "b": 0.55249333 }
+          }
+        },
+        {
+          "allocation": [12, 9, 5, 4],
+          "tasks": 30,
+          "runs": 3,
+          "exact": { "first": 0.05673391, "majority": 0.07610133 },
+          "monteCarlo": {
+            "seed": "12592501770653599537",
+            "power": {
+              "first": { "rejections": 549, "power": 0.0549, "standardError": 0.00227785 },
+              "majority": { "rejections": 764, "power": 0.0764, "standardError": 0.00265637 },
+              "each-run": { "rejections": 1841, "power": 0.1841, "standardError": 0.00387566 }
+            },
+            "fixRate": { "a": 0.47679111, "b": 0.55313889 }
+          }
+        },
+        {
+          "allocation": [12, 9, 5, 4],
+          "tasks": 30,
+          "runs": 5,
+          "exact": { "first": 0.05673391, "majority": 0.08632035 },
+          "monteCarlo": {
+            "seed": "12594467697444462355",
+            "power": {
+              "first": { "rejections": 546, "power": 0.0546, "standardError": 0.00227198 },
+              "majority": { "rejections": 921, "power": 0.0921, "standardError": 0.00289167 },
+              "each-run": { "rejections": 3238, "power": 0.3238, "standardError": 0.00467925 }
+            },
+            "fixRate": { "a": 0.47658267, "b": 0.55250667 }
+          }
+        },
+        {
+          "allocation": [16, 12, 6, 6],
+          "tasks": 40,
+          "runs": 1,
+          "exact": { "first": 0.07700798, "majority": 0.07700798 },
+          "monteCarlo": {
+            "seed": "4569247442292359260",
+            "power": {
+              "first": { "rejections": 777, "power": 0.0777, "standardError": 0.00267699 },
+              "majority": { "rejections": 777, "power": 0.0777, "standardError": 0.00267699 },
+              "each-run": { "rejections": 777, "power": 0.0777, "standardError": 0.00267699 }
+            },
+            "fixRate": { "a": 0.480925, "b": 0.5548725 }
+          }
+        },
+        {
+          "allocation": [16, 12, 6, 6],
+          "tasks": 40,
+          "runs": 3,
+          "exact": { "first": 0.07700798, "majority": 0.10855296 },
+          "monteCarlo": {
+            "seed": "4567281515501496442",
+            "power": {
+              "first": { "rejections": 769, "power": 0.0769, "standardError": 0.00266433 },
+              "majority": { "rejections": 1098, "power": 0.1098, "standardError": 0.0031264 },
+              "each-run": { "rejections": 2452, "power": 0.2452, "standardError": 0.00430206 }
+            },
+            "fixRate": { "a": 0.48058167, "b": 0.55549333 }
+          }
+        },
+        {
+          "allocation": [16, 12, 6, 6],
+          "tasks": 40,
+          "runs": 5,
+          "exact": { "first": 0.07700798, "majority": 0.12926034 },
+          "monteCarlo": {
+            "seed": "4573188091967110584",
+            "power": {
+              "first": { "rejections": 784, "power": 0.0784, "standardError": 0.002688 },
+              "majority": { "rejections": 1287, "power": 0.1287, "standardError": 0.00334868 },
+              "each-run": { "rejections": 3979, "power": 0.3979, "standardError": 0.00489465 }
+            },
+            "fixRate": { "a": 0.480433, "b": 0.555215 }
+          }
+        },
+        {
+          "allocation": [20, 15, 8, 7],
+          "tasks": 50,
+          "runs": 1,
+          "exact": { "first": 0.09870604, "majority": 0.09870604 },
+          "monteCarlo": {
+            "seed": "16570103182498725813",
+            "power": {
+              "first": { "rejections": 1037, "power": 0.1037, "standardError": 0.00304871 },
+              "majority": { "rejections": 1037, "power": 0.1037, "standardError": 0.00304871 },
+              "each-run": { "rejections": 1037, "power": 0.1037, "standardError": 0.00304871 }
+            },
+            "fixRate": { "a": 0.477664, "b": 0.553422 }
+          }
+        },
+        {
+          "allocation": [20, 15, 8, 7],
+          "tasks": 50,
+          "runs": 3,
+          "exact": { "first": 0.09870604, "majority": 0.14672228 },
+          "monteCarlo": {
+            "seed": "16568128459614837307",
+            "power": {
+              "first": { "rejections": 984, "power": 0.0984, "standardError": 0.00297855 },
+              "majority": { "rejections": 1536, "power": 0.1536, "standardError": 0.00360565 },
+              "each-run": { "rejections": 3156, "power": 0.3156, "standardError": 0.00464754 }
+            },
+            "fixRate": { "a": 0.477562, "b": 0.55349133 }
+          }
+        },
+        {
+          "allocation": [20, 15, 8, 7],
+          "tasks": 50,
+          "runs": 5,
+          "exact": { "first": 0.09870604, "majority": 0.17638035 },
+          "monteCarlo": {
+            "seed": "16566162532823974489",
+            "power": {
+              "first": { "rejections": 938, "power": 0.0938, "standardError": 0.0029155 },
+              "majority": { "rejections": 1786, "power": 0.1786, "standardError": 0.00383017 },
+              "each-run": { "rejections": 4898, "power": 0.4898, "standardError": 0.00499896 }
+            },
+            "fixRate": { "a": 0.4777976, "b": 0.5537208 }
+          }
+        }
+      ],
+      "smallest": [
+        { "rule": "first", "runs": 1, "reaches": null, "stays": null },
+        { "rule": "majority", "runs": 3, "reaches": 302, "stays": 302 },
+        { "rule": "majority", "runs": 5, "reaches": 239, "stays": 239 }
+      ]
+    },
+    {
+      "name": "Keyboard only",
+      "assumption": "The server helps only with keyboard and focus defects, which axe-core cannot see.",
+      "strata": [
+        { "name": "axe", "share": 0.4, "baseRate": 0.6, "effect": 0 },
+        { "name": "keyboard", "share": 0.3, "baseRate": 0.4, "effect": 0.3 },
+        { "name": "angular", "share": 0.15, "baseRate": 0.3, "effect": 0 },
+        { "name": "control", "share": 0.15, "baseRate": 0.5, "effect": 0 }
+      ],
+      "pooledBaseRate": 0.48,
+      "pooledEffect": 0.09,
+      "rows": [
+        {
+          "allocation": [8, 6, 3, 3],
+          "tasks": 20,
+          "runs": 1,
+          "exact": { "first": 0.0389024, "majority": 0.0389024 },
+          "monteCarlo": {
+            "seed": "9350885720422052702",
+            "power": {
+              "first": { "rejections": 386, "power": 0.0386, "standardError": 0.0019264 },
+              "majority": { "rejections": 386, "power": 0.0386, "standardError": 0.0019264 },
+              "each-run": { "rejections": 386, "power": 0.0386, "standardError": 0.0019264 }
+            },
+            "fixRate": { "a": 0.48084, "b": 0.572045 }
+          }
+        },
+        {
+          "allocation": [8, 6, 3, 3],
+          "tasks": 20,
+          "runs": 3,
+          "exact": { "first": 0.0389024, "majority": 0.04472286 },
+          "monteCarlo": {
+            "seed": "9352851647212915520",
+            "power": {
+              "first": { "rejections": 376, "power": 0.0376, "standardError": 0.00190227 },
+              "majority": { "rejections": 414, "power": 0.0414, "standardError": 0.00199214 },
+              "each-run": { "rejections": 1522, "power": 0.1522, "standardError": 0.00359215 }
+            },
+            "fixRate": { "a": 0.47981333, "b": 0.5693 }
+          }
+        },
+        {
+          "allocation": [8, 6, 3, 3],
+          "tasks": 20,
+          "runs": 5,
+          "exact": { "first": 0.0389024, "majority": 0.04635747 },
+          "monteCarlo": {
+            "seed": "9347226545724123394",
+            "power": {
+              "first": { "rejections": 425, "power": 0.0425, "standardError": 0.00201727 },
+              "majority": { "rejections": 462, "power": 0.0462, "standardError": 0.00209918 },
+              "each-run": { "rejections": 2818, "power": 0.2818, "standardError": 0.00449876 }
+            },
+            "fixRate": { "a": 0.47901, "b": 0.569539 }
+          }
+        },
+        {
+          "allocation": [9, 7, 4, 4],
+          "tasks": 24,
+          "runs": 1,
+          "exact": { "first": 0.04883753, "majority": 0.04883753 },
+          "monteCarlo": {
+            "seed": "9406885106641000506",
+            "power": {
+              "first": { "rejections": 457, "power": 0.0457, "standardError": 0.00208834 },
+              "majority": { "rejections": 457, "power": 0.0457, "standardError": 0.00208834 },
+              "each-run": { "rejections": 457, "power": 0.0457, "standardError": 0.00208834 }
+            },
+            "fixRate": { "a": 0.47503333, "b": 0.56095833 }
+          }
+        },
+        {
+          "allocation": [9, 7, 4, 4],
+          "tasks": 24,
+          "runs": 3,
+          "exact": { "first": 0.04883753, "majority": 0.06119813 },
+          "monteCarlo": {
+            "seed": "9408851033431863324",
+            "power": {
+              "first": { "rejections": 502, "power": 0.0502, "standardError": 0.00218357 },
+              "majority": { "rejections": 631, "power": 0.0631, "standardError": 0.00243143 },
+              "each-run": { "rejections": 1780, "power": 0.178, "standardError": 0.00382513 }
+            },
+            "fixRate": { "a": 0.47558472, "b": 0.56304306 }
+          }
+        },
+        {
+          "allocation": [9, 7, 4, 4],
+          "tasks": 24,
+          "runs": 5,
+          "exact": { "first": 0.04883753, "majority": 0.06669048 },
+          "monteCarlo": {
+            "seed": "9410544281338929814",
+            "power": {
+              "first": { "rejections": 478, "power": 0.0478, "standardError": 0.00213343 },
+              "majority": { "rejections": 666, "power": 0.0666, "standardError": 0.00249328 },
+              "each-run": { "rejections": 3159, "power": 0.3159, "standardError": 0.00464873 }
+            },
+            "fixRate": { "a": 0.47604583, "b": 0.56441333 }
+          }
+        },
+        {
+          "allocation": [12, 9, 5, 4],
+          "tasks": 30,
+          "runs": 1,
+          "exact": { "first": 0.06631992, "majority": 0.06631992 },
+          "monteCarlo": {
+            "seed": "13987006099255495903",
+            "power": {
+              "first": { "rejections": 694, "power": 0.0694, "standardError": 0.00254133 },
+              "majority": { "rejections": 694, "power": 0.0694, "standardError": 0.00254133 },
+              "each-run": { "rejections": 694, "power": 0.0694, "standardError": 0.00254133 }
+            },
+            "fixRate": { "a": 0.47500333, "b": 0.56770333 }
+          }
+        },
+        {
+          "allocation": [12, 9, 5, 4],
+          "tasks": 30,
+          "runs": 3,
+          "exact": { "first": 0.06631992, "majority": 0.0916697 },
+          "monteCarlo": {
+            "seed": "13988980822139384409",
+            "power": {
+              "first": { "rejections": 668, "power": 0.0668, "standardError": 0.00249675 },
+              "majority": { "rejections": 875, "power": 0.0875, "standardError": 0.00282566 },
+              "each-run": { "rejections": 2357, "power": 0.2357, "standardError": 0.00424436 }
+            },
+            "fixRate": { "a": 0.47640222, "b": 0.56631556 }
+          }
+        },
+        {
+          "allocation": [12, 9, 5, 4],
+          "tasks": 30,
+          "runs": 5,
+          "exact": { "first": 0.06631992, "majority": 0.10574469 },
+          "monteCarlo": {
+            "seed": "13990946748930247227",
+            "power": {
+              "first": { "rejections": 669, "power": 0.0669, "standardError": 0.00249849 },
+              "majority": { "rejections": 1035, "power": 0.1035, "standardError": 0.00304611 },
+              "each-run": { "rejections": 4020, "power": 0.402, "standardError": 0.00490302 }
+            },
+            "fixRate": { "a": 0.477002, "b": 0.56654667 }
+          }
+        },
+        {
+          "allocation": [16, 12, 6, 6],
+          "tasks": 40,
+          "runs": 1,
+          "exact": { "first": 0.09477502, "majority": 0.09477502 },
+          "monteCarlo": {
+            "seed": "3751112641702721316",
+            "power": {
+              "first": { "rejections": 1009, "power": 0.1009, "standardError": 0.00301196 },
+              "majority": { "rejections": 1009, "power": 0.1009, "standardError": 0.00301196 },
+              "each-run": { "rejections": 1009, "power": 0.1009, "standardError": 0.00301196 }
+            },
+            "fixRate": { "a": 0.479895, "b": 0.571 }
+          }
+        },
+        {
+          "allocation": [16, 12, 6, 6],
+          "tasks": 40,
+          "runs": 3,
+          "exact": { "first": 0.09477502, "majority": 0.13597436 },
+          "monteCarlo": {
+            "seed": "3749146714911858498",
+            "power": {
+              "first": { "rejections": 982, "power": 0.0982, "standardError": 0.00297585 },
+              "majority": { "rejections": 1386, "power": 0.1386, "standardError": 0.00345529 },
+              "each-run": { "rejections": 3146, "power": 0.3146, "standardError": 0.00464356 }
+            },
+            "fixRate": { "a": 0.47976333, "b": 0.5694825 }
+          }
+        },
+        {
+          "allocation": [16, 12, 6, 6],
+          "tasks": 40,
+          "runs": 5,
+          "exact": { "first": 0.09477502, "majority": 0.16134001 },
+          "monteCarlo": {
+            "seed": "3754771816400650624",
+            "power": {
+              "first": { "rejections": 950, "power": 0.095, "standardError": 0.00293215 },
+              "majority": { "rejections": 1603, "power": 0.1603, "standardError": 0.00366884 },
+              "each-run": { "rejections": 5153, "power": 0.5153, "standardError": 0.00499766 }
+            },
+            "fixRate": { "a": 0.4800165, "b": 0.5699855 }
+          }
+        },
+        {
+          "allocation": [20, 15, 8, 7],
+          "tasks": 50,
+          "runs": 1,
+          "exact": { "first": 0.12140535, "majority": 0.12140535 },
+          "monteCarlo": {
+            "seed": "11056805629365531261",
+            "power": {
+              "first": { "rejections": 1181, "power": 0.1181, "standardError": 0.00322726 },
+              "majority": { "rejections": 1181, "power": 0.1181, "standardError": 0.00322726 },
+              "each-run": { "rejections": 1181, "power": 0.1181, "standardError": 0.00322726 }
+            },
+            "fixRate": { "a": 0.477848, "b": 0.567634 }
+          }
+        },
+        {
+          "allocation": [20, 15, 8, 7],
+          "tasks": 50,
+          "runs": 3,
+          "exact": { "first": 0.12140535, "majority": 0.18535785 },
+          "monteCarlo": {
+            "seed": "11055112381458464771",
+            "power": {
+              "first": { "rejections": 1241, "power": 0.1241, "standardError": 0.00329696 },
+              "majority": { "rejections": 1842, "power": 0.1842, "standardError": 0.00387647 },
+              "each-run": { "rejections": 3959, "power": 0.3959, "standardError": 0.00489043 }
+            },
+            "fixRate": { "a": 0.47799133, "b": 0.56821933 }
+          }
+        },
+        {
+          "allocation": [20, 15, 8, 7],
+          "tasks": 50,
+          "runs": 5,
+          "exact": { "first": 0.12140535, "majority": 0.22204319 },
+          "monteCarlo": {
+            "seed": "11053146454667601953",
+            "power": {
+              "first": { "rejections": 1263, "power": 0.1263, "standardError": 0.00332187 },
+              "majority": { "rejections": 2206, "power": 0.2206, "standardError": 0.00414651 },
+              "each-run": { "rejections": 6014, "power": 0.6014, "standardError": 0.0048961 }
+            },
+            "fixRate": { "a": 0.4781308, "b": 0.5677152 }
+          }
+        }
+      ],
+      "smallest": [
+        { "rule": "first", "runs": 1, "reaches": 368, "stays": 373 },
+        { "rule": "majority", "runs": 3, "reaches": 222, "stays": 226 },
+        { "rule": "majority", "runs": 5, "reaches": 182, "stays": 182 }
+      ]
+    }
+  ],
+  "falsePositives": [
+    {
+      "tau": 0,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "first": 0.02301505, "majority": 0.01945571 },
+      "monteCarlo": {
+        "seed": "18022197389903305730",
+        "power": {
+          "first": { "rejections": 199, "power": 0.0199, "standardError": 0.00139657 },
+          "majority": { "rejections": 199, "power": 0.0199, "standardError": 0.00139657 },
+          "each-run": { "rejections": 310, "power": 0.031, "standardError": 0.00173318 }
+        },
+        "fixRate": { "a": 0.49960222, "b": 0.49923 }
+      }
+    },
+    {
+      "tau": 0,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "first": 0.02301505, "majority": 0.01605907 },
+      "monteCarlo": {
+        "seed": "18027822491392097856",
+        "power": {
+          "first": { "rejections": 228, "power": 0.0228, "standardError": 0.00149265 },
+          "majority": { "rejections": 151, "power": 0.0151, "standardError": 0.00121951 },
+          "each-run": { "rejections": 374, "power": 0.0374, "standardError": 0.0018974 }
+        },
+        "fixRate": { "a": 0.49949133, "b": 0.49968133 }
+      }
+    },
+    {
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "first": 0.02326351, "majority": 0.02053958 },
+      "monteCarlo": {
+        "seed": "11815063273571972075",
+        "power": {
+          "first": { "rejections": 234, "power": 0.0234, "standardError": 0.0015117 },
+          "majority": { "rejections": 191, "power": 0.0191, "standardError": 0.00136877 },
+          "each-run": { "rejections": 387, "power": 0.0387, "standardError": 0.00192879 }
+        },
+        "fixRate": { "a": 0.50035778, "b": 0.49999444 }
+      }
+    },
+    {
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "first": 0.02326351, "majority": 0.01828503 },
+      "monteCarlo": {
+        "seed": "11813097346781109257",
+        "power": {
+          "first": { "rejections": 216, "power": 0.0216, "standardError": 0.00145373 },
+          "majority": { "rejections": 188, "power": 0.0188, "standardError": 0.00135818 },
+          "each-run": { "rejections": 532, "power": 0.0532, "standardError": 0.00224432 }
+        },
+        "fixRate": { "a": 0.50059733, "b": 0.499544 }
+      }
+    },
+    {
+      "tau": 1,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "first": 0.02382321, "majority": 0.02230693 },
+      "monteCarlo": {
+        "seed": "2953266560044427793",
+        "power": {
+          "first": { "rejections": 239, "power": 0.0239, "standardError": 0.00152738 },
+          "majority": { "rejections": 242, "power": 0.0242, "standardError": 0.0015367 },
+          "each-run": { "rejections": 592, "power": 0.0592, "standardError": 0.00235999 }
+        },
+        "fixRate": { "a": 0.49972667, "b": 0.49922556 }
+      }
+    },
+    {
+      "tau": 1,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "first": 0.02382321, "majority": 0.02141824 },
+      "monteCarlo": {
+        "seed": "2955232486835290611",
+        "power": {
+          "first": { "rejections": 235, "power": 0.0235, "standardError": 0.00151485 },
+          "majority": { "rejections": 220, "power": 0.022, "standardError": 0.00146683 },
+          "each-run": { "rejections": 1005, "power": 0.1005, "standardError": 0.00300666 }
+        },
+        "fixRate": { "a": 0.49979733, "b": 0.49993933 }
+      }
+    }
+  ],
+  "difficulty": [
+    { "sigma": 0.5, "effect": 0.1, "reaches": 389, "stays": 389 },
+    { "sigma": 0.5, "effect": 0.15, "reaches": 176, "stays": 176 },
+    { "sigma": 0.5, "effect": 0.2, "reaches": 99, "stays": 99 },
+    { "sigma": 0.5, "effect": 0.3, "reaches": 44, "stays": 44 },
+    { "sigma": 1.5, "effect": 0.1, "reaches": 302, "stays": 302 },
+    { "sigma": 1.5, "effect": 0.15, "reaches": 137, "stays": 137 },
+    { "sigma": 1.5, "effect": 0.2, "reaches": 80, "stays": 80 },
+    { "sigma": 1.5, "effect": 0.3, "reaches": 36, "stays": 36 },
+    { "sigma": 2.5, "effect": 0.1, "reaches": 231, "stays": 231 },
+    { "sigma": 2.5, "effect": 0.15, "reaches": 109, "stays": 109 },
+    { "sigma": 2.5, "effect": 0.2, "reaches": 63, "stays": 63 },
+    { "sigma": 2.5, "effect": 0.3, "reaches": 31, "stays": 31 }
+  ],
+  "twoComparisons": [
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "rule": "first",
+      "runs": 1,
+      "reaches": 338,
+      "stays": 338,
+      "power": [
+        { "tasks": 20, "power": 0.0233771 },
+        { "tasks": 24, "power": 0.03571832 },
+        { "tasks": 30, "power": 0.05333969 },
+        { "tasks": 40, "power": 0.07839757 },
+        { "tasks": 50, "power": 0.09990675 }
+      ]
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "rule": "majority",
+      "runs": 3,
+      "reaches": 202,
+      "stays": 202,
+      "power": [
+        { "tasks": 20, "power": 0.02516985 },
+        { "tasks": 24, "power": 0.04437874 },
+        { "tasks": 30, "power": 0.07639397 },
+        { "tasks": 40, "power": 0.12943926 },
+        { "tasks": 50, "power": 0.17781711 }
+      ]
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "rule": "majority",
+      "runs": 5,
+      "reaches": 162,
+      "stays": 162,
+      "power": [
+        { "tasks": 20, "power": 0.02454686 },
+        { "tasks": 24, "power": 0.04687573 },
+        { "tasks": 30, "power": 0.08751194 },
+        { "tasks": 40, "power": 0.15992065 },
+        { "tasks": 50, "power": 0.22864121 }
+      ]
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "rule": "first",
+      "runs": 1,
+      "reaches": 158,
+      "stays": 158,
+      "power": [
+        { "tasks": 20, "power": 0.05367667 },
+        { "tasks": 24, "power": 0.08150461 },
+        { "tasks": 30, "power": 0.12226674 },
+        { "tasks": 40, "power": 0.18343682 },
+        { "tasks": 50, "power": 0.24025168 }
+      ]
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "rule": "majority",
+      "runs": 3,
+      "reaches": 96,
+      "stays": 96,
+      "power": [
+        { "tasks": 20, "power": 0.07494641 },
+        { "tasks": 24, "power": 0.12564464 },
+        { "tasks": 30, "power": 0.2055614 },
+        { "tasks": 40, "power": 0.33016608 },
+        { "tasks": 50, "power": 0.43691444 }
+      ]
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "rule": "majority",
+      "runs": 5,
+      "reaches": 79,
+      "stays": 79,
+      "power": [
+        { "tasks": 20, "power": 0.08432413 },
+        { "tasks": 24, "power": 0.14890721 },
+        { "tasks": 30, "power": 0.25421775 },
+        { "tasks": 40, "power": 0.41775482 },
+        { "tasks": 50, "power": 0.55099881 }
+      ]
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "rule": "first",
+      "runs": 1,
+      "reaches": 93,
+      "stays": 93,
+      "power": [
+        { "tasks": 20, "power": 0.10799316 },
+        { "tasks": 24, "power": 0.16060842 },
+        { "tasks": 30, "power": 0.23628846 },
+        { "tasks": 40, "power": 0.3473471 },
+        { "tasks": 50, "power": 0.44772071 }
+      ]
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "rule": "majority",
+      "runs": 3,
+      "reaches": 58,
+      "stays": 58,
+      "power": [
+        { "tasks": 20, "power": 0.17447736 },
+        { "tasks": 24, "power": 0.27278857 },
+        { "tasks": 30, "power": 0.41150328 },
+        { "tasks": 40, "power": 0.59599469 },
+        { "tasks": 50, "power": 0.72610638 }
+      ]
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "rule": "majority",
+      "runs": 5,
+      "reaches": 47,
+      "stays": 47,
+      "power": [
+        { "tasks": 20, "power": 0.21057614 },
+        { "tasks": 24, "power": 0.33605452 },
+        { "tasks": 30, "power": 0.50789759 },
+        { "tasks": 40, "power": 0.71538184 },
+        { "tasks": 50, "power": 0.839345 }
+      ]
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.3,
+      "rule": "first",
+      "runs": 1,
+      "reaches": 46,
+      "stays": 46,
+      "power": [
+        { "tasks": 20, "power": 0.30895141 },
+        { "tasks": 24, "power": 0.42486124 },
+        { "tasks": 30, "power": 0.56865679 },
+        { "tasks": 40, "power": 0.73663999 },
+        { "tasks": 50, "power": 0.84795485 }
+      ]
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.3,
+      "rule": "majority",
+      "runs": 3,
+      "reaches": 29,
+      "stays": 29,
+      "power": [
+        { "tasks": 20, "power": 0.51912908 },
+        { "tasks": 24, "power": 0.67922492 },
+        { "tasks": 30, "power": 0.83258729 },
+        { "tasks": 40, "power": 0.94607374 },
+        { "tasks": 50, "power": 0.98333762 }
+      ]
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.3,
+      "rule": "majority",
+      "runs": 5,
+      "reaches": 25,
+      "stays": 25,
+      "power": [
+        { "tasks": 20, "power": 0.6194817 },
+        { "tasks": 24, "power": 0.78337861 },
+        { "tasks": 30, "power": 0.91338284 },
+        { "tasks": 40, "power": 0.98269706 },
+        { "tasks": 50, "power": 0.99669952 }
+      ]
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "rule": "first",
+      "runs": 1,
+      "reaches": 361,
+      "stays": 361,
+      "power": [
+        { "tasks": 20, "power": 0.02476106 },
+        { "tasks": 24, "power": 0.03631841 },
+        { "tasks": 30, "power": 0.05214411 },
+        { "tasks": 40, "power": 0.07372593 },
+        { "tasks": 50, "power": 0.0930791 }
+      ]
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "rule": "majority",
+      "runs": 3,
+      "reaches": 210,
+      "stays": 210,
+      "power": [
+        { "tasks": 20, "power": 0.02943059 },
+        { "tasks": 24, "power": 0.04883252 },
+        { "tasks": 30, "power": 0.07927711 },
+        { "tasks": 40, "power": 0.12725252 },
+        { "tasks": 50, "power": 0.17000289 }
+      ]
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "rule": "majority",
+      "runs": 5,
+      "reaches": 167,
+      "stays": 167,
+      "power": [
+        { "tasks": 20, "power": 0.03052788 },
+        { "tasks": 24, "power": 0.05442237 },
+        { "tasks": 30, "power": 0.09477036 },
+        { "tasks": 40, "power": 0.1624247 },
+        { "tasks": 50, "power": 0.22454525 }
+      ]
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "rule": "first",
+      "runs": 1,
+      "reaches": 163,
+      "stays": 163,
+      "power": [
+        { "tasks": 20, "power": 0.05415068 },
+        { "tasks": 24, "power": 0.08081839 },
+        { "tasks": 30, "power": 0.11933067 },
+        { "tasks": 40, "power": 0.17651253 },
+        { "tasks": 50, "power": 0.23099201 }
+      ]
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "rule": "majority",
+      "runs": 3,
+      "reaches": 97,
+      "stays": 97,
+      "power": [
+        { "tasks": 20, "power": 0.07882929 },
+        { "tasks": 24, "power": 0.1288342 },
+        { "tasks": 30, "power": 0.20605539 },
+        { "tasks": 40, "power": 0.32497254 },
+        { "tasks": 50, "power": 0.427125 }
+      ]
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "rule": "majority",
+      "runs": 5,
+      "reaches": 79,
+      "stays": 79,
+      "power": [
+        { "tasks": 20, "power": 0.09098169 },
+        { "tasks": 24, "power": 0.15601986 },
+        { "tasks": 30, "power": 0.25921194 },
+        { "tasks": 40, "power": 0.41684469 },
+        { "tasks": 50, "power": 0.54509031 }
+      ]
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "rule": "first",
+      "runs": 1,
+      "reaches": 93,
+      "stays": 93,
+      "power": [
+        { "tasks": 20, "power": 0.10799316 },
+        { "tasks": 24, "power": 0.16060842 },
+        { "tasks": 30, "power": 0.23628846 },
+        { "tasks": 40, "power": 0.3473471 },
+        { "tasks": 50, "power": 0.44772071 }
+      ]
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "rule": "majority",
+      "runs": 3,
+      "reaches": 58,
+      "stays": 58,
+      "power": [
+        { "tasks": 20, "power": 0.17447736 },
+        { "tasks": 24, "power": 0.27278857 },
+        { "tasks": 30, "power": 0.41150328 },
+        { "tasks": 40, "power": 0.59599469 },
+        { "tasks": 50, "power": 0.72610638 }
+      ]
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "rule": "majority",
+      "runs": 5,
+      "reaches": 47,
+      "stays": 47,
+      "power": [
+        { "tasks": 20, "power": 0.21057614 },
+        { "tasks": 24, "power": 0.33605452 },
+        { "tasks": 30, "power": 0.50789759 },
+        { "tasks": 40, "power": 0.71538184 },
+        { "tasks": 50, "power": 0.839345 }
+      ]
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.3,
+      "rule": "first",
+      "runs": 1,
+      "reaches": 42,
+      "stays": 42,
+      "power": [
+        { "tasks": 20, "power": 0.32237369 },
+        { "tasks": 24, "power": 0.4493012 },
+        { "tasks": 30, "power": 0.60401209 },
+        { "tasks": 40, "power": 0.77594914 },
+        { "tasks": 50, "power": 0.87803868 }
+      ]
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.3,
+      "rule": "majority",
+      "runs": 3,
+      "reaches": 29,
+      "stays": 29,
+      "power": [
+        { "tasks": 20, "power": 0.50714955 },
+        { "tasks": 24, "power": 0.6790842 },
+        { "tasks": 30, "power": 0.84128081 },
+        { "tasks": 40, "power": 0.95424947 },
+        { "tasks": 50, "power": 0.98732319 }
+      ]
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.3,
+      "rule": "majority",
+      "runs": 5,
+      "reaches": 26,
+      "stays": 26,
+      "power": [
+        { "tasks": 20, "power": 0.58686178 },
+        { "tasks": 24, "power": 0.76623362 },
+        { "tasks": 30, "power": 0.91002563 },
+        { "tasks": 40, "power": 0.98374632 },
+        { "tasks": 50, "power": 0.99723845 }
+      ]
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "rule": "first",
+      "runs": 1,
+      "reaches": 288,
+      "stays": 288,
+      "power": [
+        { "tasks": 20, "power": 0.01967541 },
+        { "tasks": 24, "power": 0.03328466 },
+        { "tasks": 30, "power": 0.05485094 },
+        { "tasks": 40, "power": 0.08874949 },
+        { "tasks": 50, "power": 0.1184252 }
+      ]
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "rule": "majority",
+      "runs": 3,
+      "reaches": 184,
+      "stays": 184,
+      "power": [
+        { "tasks": 20, "power": 0.01603842 },
+        { "tasks": 24, "power": 0.03267676 },
+        { "tasks": 30, "power": 0.06541656 },
+        { "tasks": 40, "power": 0.12799103 },
+        { "tasks": 50, "power": 0.1900534 }
+      ]
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "rule": "majority",
+      "runs": 5,
+      "reaches": 152,
+      "stays": 152,
+      "power": [
+        { "tasks": 20, "power": 0.01334583 },
+        { "tasks": 24, "power": 0.02976857 },
+        { "tasks": 30, "power": 0.066115 },
+        { "tasks": 40, "power": 0.14384597 },
+        { "tasks": 50, "power": 0.22602047 }
+      ]
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "rule": "first",
+      "runs": 1,
+      "reaches": 124,
+      "stays": 124,
+      "power": [
+        { "tasks": 20, "power": 0.04768019 },
+        { "tasks": 24, "power": 0.08290752 },
+        { "tasks": 30, "power": 0.1408262 },
+        { "tasks": 40, "power": 0.23543946 },
+        { "tasks": 50, "power": 0.3202938 }
+      ]
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "rule": "majority",
+      "runs": 3,
+      "reaches": 85,
+      "stays": 85,
+      "power": [
+        { "tasks": 20, "power": 0.0455278 },
+        { "tasks": 24, "power": 0.09253636 },
+        { "tasks": 30, "power": 0.18312922 },
+        { "tasks": 40, "power": 0.3456863 },
+        { "tasks": 50, "power": 0.48978556 }
+      ]
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "rule": "majority",
+      "runs": 5,
+      "reaches": 72,
+      "stays": 72,
+      "power": [
+        { "tasks": 20, "power": 0.04148307 },
+        { "tasks": 24, "power": 0.09035855 },
+        { "tasks": 30, "power": 0.1927834 },
+        { "tasks": 40, "power": 0.38796058 },
+        { "tasks": 50, "power": 0.55987663 }
+      ]
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "rule": "first",
+      "runs": 1,
+      "reaches": 68,
+      "stays": 68,
+      "power": [
+        { "tasks": 20, "power": 0.10610222 },
+        { "tasks": 24, "power": 0.18431357 },
+        { "tasks": 30, "power": 0.30805277 },
+        { "tasks": 40, "power": 0.49141552 },
+        { "tasks": 50, "power": 0.63209978 }
+      ]
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "rule": "majority",
+      "runs": 3,
+      "reaches": 50,
+      "stays": 50,
+      "power": [
+        { "tasks": 20, "power": 0.10481472 },
+        { "tasks": 24, "power": 0.20532087 },
+        { "tasks": 30, "power": 0.38113612 },
+        { "tasks": 40, "power": 0.63825636 },
+        { "tasks": 50, "power": 0.80384043 }
+      ]
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "rule": "majority",
+      "runs": 5,
+      "reaches": 47,
+      "stays": 47,
+      "power": [
+        { "tasks": 20, "power": 0.09721417 },
+        { "tasks": 24, "power": 0.19986228 },
+        { "tasks": 30, "power": 0.38985428 },
+        { "tasks": 40, "power": 0.67442589 },
+        { "tasks": 50, "power": 0.84713189 }
+      ]
+    }
+  ]
+}

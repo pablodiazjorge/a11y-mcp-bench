@@ -6,7 +6,7 @@ Rules for coding agents that work in this repository. `CLAUDE.md` only imports t
 
 A benchmark that asks one question: does an accessibility MCP server help a coding agent fix WCAG defects in an Angular app, and at what cost? An MCP (Model Context Protocol) server gives an agent extra tools to call. WCAG (Web Content Accessibility Guidelines) is the standard that defines an accessibility defect.
 
-So far the repository holds the tooling, continuous integration (CI), these rules, the project documents, the MCP server with its first tools, the reference Angular app with its end-to-end flows, and the start of the benchmark: the statistics of its analysis. The rest of the benchmark comes in later pull requests, and each adds its row to the map below.
+So far the repository holds the tooling, continuous integration (CI), these rules, the project documents, the MCP server with its first tools, the reference Angular app with its end-to-end flows, and the start of the benchmark: the statistics of its analysis and the simulation of its power (the chance that the study detects an effect that is real). The rest of the benchmark comes in later pull requests, and each adds its row to the map below.
 
 ## Map
 
@@ -31,7 +31,7 @@ So far the repository holds the tooling, continuous integration (CI), these rule
 | `packages/wcag-evidence-mcp/tools.contract.json`, `docs/tools.md`         | What the server shows an MCP client, and a readable reference made from it; both written by `npm run gen`                                                                                                                                                        |
 | `fixtures/shop/`                                                          | The reference Angular app (ADR 0010), an npm workspace with its own Angular CLI build, ESLint configuration and unit tests                                                                                                                                       |
 | `fixtures/shop-e2e/`                                                      | The app's end-to-end flows, with the mouse and axe-core on a desktop and a phone, and with the keyboard only on a desktop, which the agent under test does not receive ([why](docs/architecture.md#the-parts)); a provisional place until the ADR of the harness |
-| `bench/`                                                                  | The benchmark, an npm workspace: for now the statistics of the study's analysis, in `src/stats.ts`, adapted from [rea-lab](https://github.com/pablodiazjorge/rea-lab), with their tests against published values in `test/`                                      |
+| `bench/`                                                                  | The benchmark, an npm workspace: the statistics of the study's analysis, in `src/stats.ts`, adapted from [rea-lab](https://github.com/pablodiazjorge/rea-lab); the power simulation, in `src/power.ts`, with its tables in `power/`; their tests in `test/`      |
 | `scripts/check-repo.ts`, `scripts/repo-checks*.ts`, `scripts/markdown.ts` | Repository checks: personal data, secrets, links, bilingual documents, symlinks, the tests that `THREAT_MODEL.md` cites, the pins of the actions, install scripts and the app's component styles                                                                 |
 | `scripts/check-lockfile-age.ts`                                           | Fails when the lockfile pins a version published less than seven days ago                                                                                                                                                                                        |
 | `scripts/static-server.ts`                                                | Serves a build folder of the app on `127.0.0.1`, with `index.html` for every path that is not a file, for the end-to-end flows and the Lighthouse script                                                                                                         |
@@ -52,7 +52,7 @@ npm run test:e2e             # the app's end-to-end flows, with the mouse and ax
 npm run ci:full              # the gate as CI runs it on each OS: npm run ci, then the end-to-end flows; CI also runs the lockfile age check and Lighthouse
 npm run lighthouse           # Lighthouse on the app's build (npm run ci builds it), with its desktop budgets; CI runs it on Ubuntu (needs Chromium)
 npm run build                # only the server build, into packages/wcag-evidence-mcp/dist
-npm run gen                  # rewrite the generated files: the map of axe-core rules, the tool contract and docs/tools.md
+npm run gen                  # rewrite the generated files: the map of axe-core rules, the tool contract, docs/tools.md and the power tables in bench/power/
 npm run release:check        # build the server, check the package that npm would publish and list its files (needs Chromium)
 npm run check:repo           # only the repository checks
 npm run check:deps           # only the module boundaries (the rules in .dependency-cruiser.js)
@@ -106,7 +106,7 @@ npm run --silent deps:graph  # print the import graph of the code as a Mermaid d
 ### Tests
 
 - New code comes with tests, and `npm run ci` enforces the coverage thresholds in `vitest.config.ts`: stricter ones for the server's core and adapters.
-- The generated files, `packages/wcag-evidence-mcp/src/core/axe-rules.json`, `packages/wcag-evidence-mcp/tools.contract.json` and `docs/tools.md`, are never edited by hand: change their source and run `npm run gen`. A test fails when one differs from what its source gives.
+- The generated files, `packages/wcag-evidence-mcp/src/core/axe-rules.json`, `packages/wcag-evidence-mcp/tools.contract.json`, `docs/tools.md`, `bench/power/tables.json` and `bench/power/tables.md`, are never edited by hand: change their source and run `npm run gen`. A test fails when one differs from what its source gives; for the power tables, which take about 45 s to compute (measured on Windows with Node 26), the test recomputes a sample of their rows.
 - The tool contract holds messages of the MCP SDK and of zod, such as the text of a validation error, so an upgrade of either, from Dependabot too, fails the contract test until `npm run gen` writes the contract again. Read the diff of the contract before accepting it.
 - A test must fail when the code is wrong. Tests do not depend on the clock, on the network or on the order in which they run.
 
