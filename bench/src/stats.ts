@@ -1,7 +1,9 @@
 // The statistics of the study's analysis, small and with no dependency, so that anyone can audit
 // them: the Wilson interval of a proportion, the exact McNemar test of paired successes, the
 // median, the exact Wilcoxon signed-rank test of paired differences, the Hodges-Lehmann estimate
-// of their shift with its exact interval, and Holm's adjustment of a family of p-values.
+// of their shift with its exact interval, and Holm's adjustment of a family of p-values. For
+// analyses on each task's runs, it adds the exact sign test, the paired test of mean differences
+// and the clustered McNemar test, with the normal and Student's t p-values they read.
 //
 // Adapted from `bench/stats.ts` of rea-lab, by the same author, under the MIT license:
 // https://github.com/pablodiazjorge/rea-lab/blob/98e4e2731956c3fc2d0237c2106d45509c09e512/bench/stats.ts
@@ -14,7 +16,8 @@
 //   and ranks with the same tolerance. Its default is 0, where rea-lab counted a difference under
 //   1e-9 as zero and rounded sizes to 9 decimals for its costs in dollars: an explicit tolerance is
 //   clearer, and the analysis passes one for costs and times;
-// - the Wilson interval ends exactly at 0 with no success and at 1 with all.
+// - the Wilson interval ends exactly at 0 with no success and at 1 with all;
+// - the tests for each task's runs, from `signTest` on, are new here, not from rea-lab.
 
 /** A proportion with the low and high ends of its interval. */
 export interface Interval {
@@ -319,4 +322,192 @@ export function holm(pValues: readonly number[]): number[] {
     adjusted[index] = running;
   });
   return adjusted;
+}
+
+/** A sign test: how many differences are positive, negative and zero, and the p-value. */
+export interface SignTest {
+  readonly positive: number;
+  readonly negative: number;
+  readonly zeros: number;
+  readonly pValue: number;
+}
+
+/**
+ * The exact two-sided sign test of paired differences: it counts the positive and the negative
+ * ones and asks whether they split more unevenly than a fair coin would. A difference whose size
+ * is at most `tolerance` counts as zero and is dropped. It is the McNemar test's binomial test on
+ * those two counts, so it reuses it.
+ */
+export function signTest(differences: readonly number[], tolerance = 0): SignTest {
+  requireFinite(differences, 'differences');
+  if (!Number.isFinite(tolerance) || tolerance < 0) {
+    throw new RangeError(`invalid tolerance ${String(tolerance)}`);
+  }
+  const positive = differences.filter((difference) => difference > tolerance).length;
+  const negative = differences.filter((difference) => difference < -tolerance).length;
+  return {
+    positive,
+    negative,
+    zeros: differences.length - positive - negative,
+    pValue: mcnemarFromCounts(negative, positive).pValue,
+  };
+}
+
+/**
+ * erfc(x), the complementary error function, for x >= 0. Below 3 it uses the series of
+ * Abramowitz and Stegun 7.1.6 for erf, whose terms are all positive, so no digits cancel; from 3
+ * up, where 1 - erf would lose digits, it uses their continued fraction 7.1.14. Both reach about
+ * 12 significant digits for the p-values that a study reads.
+ */
+function erfc(x: number): number {
+  if (x < 3) {
+    let term = x;
+    let sum = x;
+    for (let n = 1; term > sum * 1e-17; n++) {
+      term *= (2 * x * x) / (2 * n + 1);
+      sum += term;
+    }
+    return 1 - (2 / Math.sqrt(Math.PI)) * Math.exp(-x * x) * sum;
+  }
+  // Evaluated from the inside out; 60 levels are far more than x >= 3 needs.
+  let fraction = x;
+  for (let n = 60; n >= 1; n--) fraction = x + n / 2 / fraction;
+  return Math.exp(-x * x) / Math.sqrt(Math.PI) / fraction;
+}
+
+/** The two-sided p-value of a standard normal statistic z: the chance of a value as far from 0. */
+export function normalTwoSidedP(z: number): number {
+  if (Number.isNaN(z)) throw new RangeError('z must be a number');
+  return Math.min(1, erfc(Math.abs(z) / Math.SQRT2));
+}
+
+/**
+ * The two-sided p-value of Student's t, the curve for a mean over a standard error estimated from
+ * few values, wider than the normal, with `df` degrees of freedom (n - 1 for n paired values). It
+ * uses the finite sums of Abramowitz and Stegun 26.7.3 and 26.7.4 for P(|T| <= t), which hold for
+ * every whole number of degrees of freedom and need only trigonometry.
+ */
+export function studentTwoSidedP(t: number, df: number): number {
+  if (Number.isNaN(t)) throw new RangeError('t must be a number');
+  if (!Number.isInteger(df) || df < 1)
+    throw new RangeError(`invalid degrees of freedom ${String(df)}`);
+  const theta = Math.atan(Math.abs(t) / Math.sqrt(df));
+  const cos2 = Math.cos(theta) ** 2;
+  let term = 1;
+  let sum = 1;
+  let inside: number;
+  if (df % 2 === 1) {
+    // (2 / pi) (theta + sin cos (1 + (2/3) cos^2 + (2 4)/(3 5) cos^4 + ...)), up to cos^(df - 3).
+    for (let j = 1; 2 * j <= df - 3; j++) {
+      term *= ((2 * j) / (2 * j + 1)) * cos2;
+      sum += term;
+    }
+    inside = (2 / Math.PI) * (theta + (df > 1 ? Math.sin(theta) * Math.cos(theta) * sum : 0));
+  } else {
+    // sin (1 + (1/2) cos^2 + (1 3)/(2 4) cos^4 + ...), up to cos^(df - 2).
+    for (let j = 1; 2 * j <= df - 2; j++) {
+      term *= ((2 * j - 1) / (2 * j)) * cos2;
+      sum += term;
+    }
+    inside = Math.sin(theta) * sum;
+  }
+  return Math.min(1, Math.max(0, 1 - inside));
+}
+
+/** A paired test of the mean difference, with the task (or question) as the unit. */
+export interface PairedMean {
+  readonly n: number;
+  readonly mean: number;
+  /** The standard deviation of the differences, with n - 1, over the square root of n. */
+  readonly standardError: number;
+  /** The mean over its standard error. */
+  readonly statistic: number;
+  /** Against the standard normal distribution, as Miller (2024) does. */
+  readonly normalPValue: number;
+  /** Against Student's t with n - 1 degrees of freedom, the usual paired t-test. */
+  readonly tPValue: number;
+}
+
+/**
+ * The paired test of the mean of per-task differences, such as the difference of each task's
+ * share of fixed runs, B minus A: the mean over its standard error, with each task counted once.
+ * It follows "Adding Error Bars to Evals" (Evan Miller, 2024, arXiv:2411.00640), which compares
+ * two models through their per-question differences and reads the statistic against the normal
+ * distribution, a large-sample rule, accurate only with many tasks; the same statistic against
+ * Student's t is the paired t-test.
+ * When every difference is the same, the standard error is 0: the p-values are then 1 for a mean
+ * of 0 and 0 for any other mean.
+ */
+export function pairedMean(differences: readonly number[]): PairedMean {
+  requireFinite(differences, 'differences');
+  const n = differences.length;
+  if (n < 2) throw new RangeError(`a paired test needs at least 2 differences, not ${String(n)}`);
+  const mean = differences.reduce((sum, difference) => sum + difference, 0) / n;
+  const variance =
+    differences.reduce((sum, difference) => sum + (difference - mean) ** 2, 0) / (n - 1);
+  const standardError = Math.sqrt(variance / n);
+  if (standardError === 0) {
+    const pValue = mean === 0 ? 1 : 0;
+    const statistic = mean === 0 ? 0 : Math.sign(mean) * Number.POSITIVE_INFINITY;
+    return { n, mean, standardError, statistic, normalPValue: pValue, tPValue: pValue };
+  }
+  const statistic = mean / standardError;
+  return {
+    n,
+    mean,
+    standardError,
+    statistic,
+    normalPValue: normalTwoSidedP(statistic),
+    tPValue: studentTwoSidedP(statistic, n - 1),
+  };
+}
+
+/** One cluster of matched pairs: its pairs, and the discordant ones of each kind. */
+export interface Cluster {
+  readonly pairs: number;
+  readonly onlyFirst: number;
+  readonly onlySecond: number;
+}
+
+/** A clustered McNemar test: its chi-square statistic, with 1 degree of freedom, and p. */
+export interface ClusteredMcNemar {
+  readonly statistic: number;
+  readonly pValue: number;
+}
+
+/**
+ * The McNemar test adjusted for clustered pairs, such as the runs of one task, which are not
+ * independent: the statistic of Durkalski, Palesch, Lipsitz and Rust, "Analysis of clustered
+ * matched-pair data", Statistics in Medicine 22(15):2417-2428 (2003),
+ * (sum of d_i)^2 / sum of d_i^2, where d_i is cluster i's discordant pairs of the first kind minus
+ * those of the second, divided by its number of pairs. The formula follows the R package
+ * clust.bin.pair 0.1.2 on CRAN, by Dan Gopstein (`R/durkalski.R`); the paper itself was not read.
+ * Its p-value reads the statistic against the chi-square distribution with 1 degree of freedom,
+ * that of a squared standard normal value, which holds only with many clusters (a large-sample
+ * test). With no discordant pair, the p-value is 1.
+ */
+export function mcnemarClustered(clusters: readonly Cluster[]): ClusteredMcNemar {
+  let sum = 0;
+  let squares = 0;
+  for (const { pairs, onlyFirst, onlySecond } of clusters) {
+    if (
+      !Number.isInteger(pairs) ||
+      !Number.isInteger(onlyFirst) ||
+      !Number.isInteger(onlySecond) ||
+      pairs < 1 ||
+      onlyFirst < 0 ||
+      onlySecond < 0 ||
+      onlyFirst + onlySecond > pairs
+    ) {
+      throw new RangeError(
+        `invalid cluster: ${String(onlyFirst)} and ${String(onlySecond)} of ${String(pairs)} pairs`,
+      );
+    }
+    const difference = (onlyFirst - onlySecond) / pairs;
+    sum += difference;
+    squares += difference * difference;
+  }
+  if (squares === 0) return { statistic: 0, pValue: 1 };
+  const statistic = (sum * sum) / squares;
+  return { statistic, pValue: normalTwoSidedP(Math.sqrt(statistic)) };
 }

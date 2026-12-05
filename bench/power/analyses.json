@@ -1,0 +1,3885 @@
+{
+  "version": 1,
+  "config": {
+    "seed": "1",
+    "studies": 10000,
+    "alpha": 0.05,
+    "sigma": 1.5,
+    "tau": 0.5,
+    "tasks": [20, 30, 40, 48, 60],
+    "runs": [3, 5],
+    "baseRates": [0.5, 0.3, 0.7],
+    "effects": [0.1, 0.15, 0.2],
+    "taus": [0, 0.5, 1],
+    "planned": {
+      "strata": [
+        { "name": "axe", "share": 0.4, "baseRate": 0.6, "effect": 0.15 },
+        { "name": "keyboard", "share": 0.35, "baseRate": 0.4, "effect": 0.25 },
+        { "name": "angular", "share": 0.15, "baseRate": 0.3, "effect": 0.1 },
+        { "name": "control", "share": 0.1, "baseRate": 0.5, "effect": 0, "tested": false }
+      ],
+      "tasks": [48, 60],
+      "runs": [3, 5]
+    }
+  },
+  "rows": [
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "majority": 0.01096111, "sign": 0.02380476 },
+      "monteCarlo": {
+        "seed": "17341658007375520707",
+        "power": {
+          "majority": { "rejections": 89, "power": 0.0089, "standardError": 0.00093919 },
+          "each-run": { "rejections": 294, "power": 0.0294, "standardError": 0.00168925 },
+          "sign": { "rejections": 245, "power": 0.0245, "standardError": 0.00154595 },
+          "wilcoxon": { "rejections": 309, "power": 0.0309, "standardError": 0.00173047 },
+          "clustered-mcnemar": { "rejections": 493, "power": 0.0493, "standardError": 0.00216494 },
+          "paired-normal": { "rejections": 648, "power": 0.0648, "standardError": 0.00246173 },
+          "paired-t": { "rejections": 525, "power": 0.0525, "standardError": 0.00223033 }
+        },
+        "fixRate": { "a": 0.49967167, "b": 0.49873333 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "majority": 0.00730231, "sign": 0.02512597 },
+      "monteCarlo": {
+        "seed": "17339692080584657889",
+        "power": {
+          "majority": { "rejections": 61, "power": 0.0061, "standardError": 0.00077864 },
+          "each-run": { "rejections": 315, "power": 0.0315, "standardError": 0.00174665 },
+          "sign": { "rejections": 274, "power": 0.0274, "standardError": 0.00163246 },
+          "wilcoxon": { "rejections": 402, "power": 0.0402, "standardError": 0.00196428 },
+          "clustered-mcnemar": { "rejections": 501, "power": 0.0501, "standardError": 0.00218151 },
+          "paired-normal": { "rejections": 641, "power": 0.0641, "standardError": 0.00244931 },
+          "paired-t": { "rejections": 518, "power": 0.0518, "standardError": 0.00221623 }
+        },
+        "fixRate": { "a": 0.500795, "b": 0.501131 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "majority": 0.01945571, "sign": 0.0298085 },
+      "monteCarlo": {
+        "seed": "18022197389903305730",
+        "power": {
+          "majority": { "rejections": 199, "power": 0.0199, "standardError": 0.00139657 },
+          "each-run": { "rejections": 310, "power": 0.031, "standardError": 0.00173318 },
+          "sign": { "rejections": 307, "power": 0.0307, "standardError": 0.00172504 },
+          "wilcoxon": { "rejections": 379, "power": 0.0379, "standardError": 0.00190954 },
+          "clustered-mcnemar": { "rejections": 495, "power": 0.0495, "standardError": 0.0021691 },
+          "paired-normal": { "rejections": 626, "power": 0.0626, "standardError": 0.00242242 },
+          "paired-t": { "rejections": 511, "power": 0.0511, "standardError": 0.00220202 }
+        },
+        "fixRate": { "a": 0.49960222, "b": 0.49923 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "majority": 0.01605907, "sign": 0.0296199 },
+      "monteCarlo": {
+        "seed": "18027822491392097856",
+        "power": {
+          "majority": { "rejections": 151, "power": 0.0151, "standardError": 0.00121951 },
+          "each-run": { "rejections": 374, "power": 0.0374, "standardError": 0.0018974 },
+          "sign": { "rejections": 291, "power": 0.0291, "standardError": 0.00168087 },
+          "wilcoxon": { "rejections": 423, "power": 0.0423, "standardError": 0.00201273 },
+          "clustered-mcnemar": { "rejections": 461, "power": 0.0461, "standardError": 0.00209702 },
+          "paired-normal": { "rejections": 555, "power": 0.0555, "standardError": 0.00228954 },
+          "paired-t": { "rejections": 478, "power": 0.0478, "standardError": 0.00213343 }
+        },
+        "fixRate": { "a": 0.49949133, "b": 0.49968133 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "majority": 0.02337726, "sign": 0.02928228 },
+      "monteCarlo": {
+        "seed": "7673563548052009753",
+        "power": {
+          "majority": { "rejections": 250, "power": 0.025, "standardError": 0.00156125 },
+          "each-run": { "rejections": 376, "power": 0.0376, "standardError": 0.00190227 },
+          "sign": { "rejections": 301, "power": 0.0301, "standardError": 0.00170862 },
+          "wilcoxon": { "rejections": 442, "power": 0.0442, "standardError": 0.00205539 },
+          "clustered-mcnemar": { "rejections": 510, "power": 0.051, "standardError": 0.00219998 },
+          "paired-normal": { "rejections": 606, "power": 0.0606, "standardError": 0.00238595 },
+          "paired-t": { "rejections": 514, "power": 0.0514, "standardError": 0.00220812 }
+        },
+        "fixRate": { "a": 0.49986583, "b": 0.50014083 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "majority": 0.02115964, "sign": 0.02983115 },
+      "monteCarlo": {
+        "seed": "7675529474842872571",
+        "power": {
+          "majority": { "rejections": 220, "power": 0.022, "standardError": 0.00146683 },
+          "each-run": { "rejections": 382, "power": 0.0382, "standardError": 0.00191679 },
+          "sign": { "rejections": 300, "power": 0.03, "standardError": 0.00170587 },
+          "wilcoxon": { "rejections": 479, "power": 0.0479, "standardError": 0.00213555 },
+          "clustered-mcnemar": { "rejections": 498, "power": 0.0498, "standardError": 0.00217532 },
+          "paired-normal": { "rejections": 589, "power": 0.0589, "standardError": 0.00235437 },
+          "paired-t": { "rejections": 507, "power": 0.0507, "standardError": 0.00219384 }
+        },
+        "fixRate": { "a": 0.500996, "b": 0.5003885 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 48,
+      "runs": 3,
+      "exact": { "majority": 0.02567125, "sign": 0.02998387 },
+      "monteCarlo": {
+        "seed": "11098047230774152225",
+        "power": {
+          "majority": { "rejections": 237, "power": 0.0237, "standardError": 0.00152113 },
+          "each-run": { "rejections": 346, "power": 0.0346, "standardError": 0.00182764 },
+          "sign": { "rejections": 281, "power": 0.0281, "standardError": 0.00165259 },
+          "wilcoxon": { "rejections": 420, "power": 0.042, "standardError": 0.00200589 },
+          "clustered-mcnemar": { "rejections": 462, "power": 0.0462, "standardError": 0.00209918 },
+          "paired-normal": { "rejections": 537, "power": 0.0537, "standardError": 0.00225425 },
+          "paired-t": { "rejections": 473, "power": 0.0473, "standardError": 0.0021228 }
+        },
+        "fixRate": { "a": 0.4996, "b": 0.49956111 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 48,
+      "runs": 5,
+      "exact": { "majority": 0.02348583, "sign": 0.03098806 },
+      "monteCarlo": {
+        "seed": "11100013157565015043",
+        "power": {
+          "majority": { "rejections": 256, "power": 0.0256, "standardError": 0.00157939 },
+          "each-run": { "rejections": 363, "power": 0.0363, "standardError": 0.00187036 },
+          "sign": { "rejections": 293, "power": 0.0293, "standardError": 0.00168646 },
+          "wilcoxon": { "rejections": 445, "power": 0.0445, "standardError": 0.00206203 },
+          "clustered-mcnemar": { "rejections": 473, "power": 0.0473, "standardError": 0.0021228 },
+          "paired-normal": { "rejections": 530, "power": 0.053, "standardError": 0.00224033 },
+          "paired-t": { "rejections": 478, "power": 0.0478, "standardError": 0.00213343 }
+        },
+        "fixRate": { "a": 0.4996275, "b": 0.49977917 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 60,
+      "runs": 3,
+      "exact": { "majority": 0.02861751, "sign": 0.03234414 },
+      "monteCarlo": {
+        "seed": "2226702778383308847",
+        "power": {
+          "majority": { "rejections": 286, "power": 0.0286, "standardError": 0.00166679 },
+          "each-run": { "rejections": 385, "power": 0.0385, "standardError": 0.001924 },
+          "sign": { "rejections": 333, "power": 0.0333, "standardError": 0.00179419 },
+          "wilcoxon": { "rejections": 470, "power": 0.047, "standardError": 0.00211639 },
+          "clustered-mcnemar": { "rejections": 509, "power": 0.0509, "standardError": 0.00219794 },
+          "paired-normal": { "rejections": 564, "power": 0.0564, "standardError": 0.00230693 },
+          "paired-t": { "rejections": 519, "power": 0.0519, "standardError": 0.00221825 }
+        },
+        "fixRate": { "a": 0.50003444, "b": 0.499645 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 60,
+      "runs": 5,
+      "exact": { "majority": 0.02638929, "sign": 0.03471431 },
+      "monteCarlo": {
+        "seed": "2232618150941948677",
+        "power": {
+          "majority": { "rejections": 273, "power": 0.0273, "standardError": 0.00162956 },
+          "each-run": { "rejections": 420, "power": 0.042, "standardError": 0.00200589 },
+          "sign": { "rejections": 348, "power": 0.0348, "standardError": 0.00183273 },
+          "wilcoxon": { "rejections": 503, "power": 0.0503, "standardError": 0.00218563 },
+          "clustered-mcnemar": { "rejections": 514, "power": 0.0514, "standardError": 0.00220812 },
+          "paired-normal": { "rejections": 565, "power": 0.0565, "standardError": 0.00230885 },
+          "paired-t": { "rejections": 519, "power": 0.0519, "standardError": 0.00221825 }
+        },
+        "fixRate": { "a": 0.50038767, "b": 0.50002967 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "majority": 0.01246002, "sign": 0.02402301 },
+      "monteCarlo": {
+        "seed": "10665823118770490602",
+        "power": {
+          "majority": { "rejections": 123, "power": 0.0123, "standardError": 0.00110221 },
+          "each-run": { "rejections": 366, "power": 0.0366, "standardError": 0.00187778 },
+          "sign": { "rejections": 242, "power": 0.0242, "standardError": 0.0015367 },
+          "wilcoxon": { "rejections": 308, "power": 0.0308, "standardError": 0.00172775 },
+          "clustered-mcnemar": { "rejections": 485, "power": 0.0485, "standardError": 0.0021482 },
+          "paired-normal": { "rejections": 615, "power": 0.0615, "standardError": 0.00240245 },
+          "paired-t": { "rejections": 505, "power": 0.0505, "standardError": 0.00218974 }
+        },
+        "fixRate": { "a": 0.49826667, "b": 0.498265 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "majority": 0.00954546, "sign": 0.02565192 },
+      "monteCarlo": {
+        "seed": "10671448220259282728",
+        "power": {
+          "majority": { "rejections": 99, "power": 0.0099, "standardError": 0.00099005 },
+          "each-run": { "rejections": 508, "power": 0.0508, "standardError": 0.00219589 },
+          "sign": { "rejections": 259, "power": 0.0259, "standardError": 0.00158837 },
+          "wilcoxon": { "rejections": 392, "power": 0.0392, "standardError": 0.00194071 },
+          "clustered-mcnemar": { "rejections": 456, "power": 0.0456, "standardError": 0.00208616 },
+          "paired-normal": { "rejections": 625, "power": 0.0625, "standardError": 0.00242061 },
+          "paired-t": { "rejections": 486, "power": 0.0486, "standardError": 0.0021503 }
+        },
+        "fixRate": { "a": 0.499194, "b": 0.499813 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "majority": 0.02053958, "sign": 0.03001336 },
+      "monteCarlo": {
+        "seed": "11815063273571972075",
+        "power": {
+          "majority": { "rejections": 191, "power": 0.0191, "standardError": 0.00136877 },
+          "each-run": { "rejections": 387, "power": 0.0387, "standardError": 0.00192879 },
+          "sign": { "rejections": 288, "power": 0.0288, "standardError": 0.00167244 },
+          "wilcoxon": { "rejections": 369, "power": 0.0369, "standardError": 0.00188516 },
+          "clustered-mcnemar": { "rejections": 468, "power": 0.0468, "standardError": 0.0021121 },
+          "paired-normal": { "rejections": 580, "power": 0.058, "standardError": 0.00233743 },
+          "paired-t": { "rejections": 474, "power": 0.0474, "standardError": 0.00212493 }
+        },
+        "fixRate": { "a": 0.50035778, "b": 0.49999444 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "majority": 0.01828503, "sign": 0.0292982 },
+      "monteCarlo": {
+        "seed": "11813097346781109257",
+        "power": {
+          "majority": { "rejections": 188, "power": 0.0188, "standardError": 0.00135818 },
+          "each-run": { "rejections": 532, "power": 0.0532, "standardError": 0.00224432 },
+          "sign": { "rejections": 284, "power": 0.0284, "standardError": 0.00166113 },
+          "wilcoxon": { "rejections": 431, "power": 0.0431, "standardError": 0.00203082 },
+          "clustered-mcnemar": { "rejections": 458, "power": 0.0458, "standardError": 0.00209051 },
+          "paired-normal": { "rejections": 574, "power": 0.0574, "standardError": 0.00232605 },
+          "paired-t": { "rejections": 474, "power": 0.0474, "standardError": 0.00212493 }
+        },
+        "fixRate": { "a": 0.50059733, "b": 0.499544 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "majority": 0.0241414, "sign": 0.02933252 },
+      "monteCarlo": {
+        "seed": "11098951754738383176",
+        "power": {
+          "majority": { "rejections": 235, "power": 0.0235, "standardError": 0.00151485 },
+          "each-run": { "rejections": 454, "power": 0.0454, "standardError": 0.0020818 },
+          "sign": { "rejections": 290, "power": 0.029, "standardError": 0.00167806 },
+          "wilcoxon": { "rejections": 416, "power": 0.0416, "standardError": 0.00199673 },
+          "clustered-mcnemar": { "rejections": 476, "power": 0.0476, "standardError": 0.00212918 },
+          "paired-normal": { "rejections": 575, "power": 0.0575, "standardError": 0.00232796 },
+          "paired-t": { "rejections": 482, "power": 0.0482, "standardError": 0.00214189 }
+        },
+        "fixRate": { "a": 0.49965667, "b": 0.49893167 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "majority": 0.02261689, "sign": 0.02998613 },
+      "monteCarlo": {
+        "seed": "11093326653249591050",
+        "power": {
+          "majority": { "rejections": 237, "power": 0.0237, "standardError": 0.00152113 },
+          "each-run": { "rejections": 577, "power": 0.0577, "standardError": 0.00233175 },
+          "sign": { "rejections": 307, "power": 0.0307, "standardError": 0.00172504 },
+          "wilcoxon": { "rejections": 475, "power": 0.0475, "standardError": 0.00212706 },
+          "clustered-mcnemar": { "rejections": 499, "power": 0.0499, "standardError": 0.00217738 },
+          "paired-normal": { "rejections": 584, "power": 0.0584, "standardError": 0.00234498 },
+          "paired-t": { "rejections": 505, "power": 0.0505, "standardError": 0.00218974 }
+        },
+        "fixRate": { "a": 0.5006205, "b": 0.500775 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 3,
+      "exact": { "majority": 0.02659606, "sign": 0.03012284 },
+      "monteCarlo": {
+        "seed": "3293992498205796992",
+        "power": {
+          "majority": { "rejections": 262, "power": 0.0262, "standardError": 0.0015973 },
+          "each-run": { "rejections": 464, "power": 0.0464, "standardError": 0.0021035 },
+          "sign": { "rejections": 319, "power": 0.0319, "standardError": 0.00175734 },
+          "wilcoxon": { "rejections": 463, "power": 0.0463, "standardError": 0.00210134 },
+          "clustered-mcnemar": { "rejections": 492, "power": 0.0492, "standardError": 0.00216285 },
+          "paired-normal": { "rejections": 568, "power": 0.0568, "standardError": 0.0023146 },
+          "paired-t": { "rejections": 501, "power": 0.0501, "standardError": 0.00218151 }
+        },
+        "fixRate": { "a": 0.49982917, "b": 0.49966875 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 5,
+      "exact": { "majority": 0.02482771, "sign": 0.03149002 },
+      "monteCarlo": {
+        "seed": "3288367396717004866",
+        "power": {
+          "majority": { "rejections": 216, "power": 0.0216, "standardError": 0.00145373 },
+          "each-run": { "rejections": 564, "power": 0.0564, "standardError": 0.00230693 },
+          "sign": { "rejections": 303, "power": 0.0303, "standardError": 0.00171412 },
+          "wilcoxon": { "rejections": 494, "power": 0.0494, "standardError": 0.00216702 },
+          "clustered-mcnemar": { "rejections": 480, "power": 0.048, "standardError": 0.00213766 },
+          "paired-normal": { "rejections": 554, "power": 0.0554, "standardError": 0.00228759 },
+          "paired-t": { "rejections": 487, "power": 0.0487, "standardError": 0.0021524 }
+        },
+        "fixRate": { "a": 0.50025292, "b": 0.50044125 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 3,
+      "exact": { "majority": 0.02916317, "sign": 0.03285509 },
+      "monteCarlo": {
+        "seed": "292405032828063190",
+        "power": {
+          "majority": { "rejections": 284, "power": 0.0284, "standardError": 0.00166113 },
+          "each-run": { "rejections": 466, "power": 0.0466, "standardError": 0.00210781 },
+          "sign": { "rejections": 320, "power": 0.032, "standardError": 0.00176 },
+          "wilcoxon": { "rejections": 455, "power": 0.0455, "standardError": 0.00208398 },
+          "clustered-mcnemar": { "rejections": 492, "power": 0.0492, "standardError": 0.00216285 },
+          "paired-normal": { "rejections": 534, "power": 0.0534, "standardError": 0.0022483 },
+          "paired-t": { "rejections": 502, "power": 0.0502, "standardError": 0.00218357 }
+        },
+        "fixRate": { "a": 0.50030611, "b": 0.50010111 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 5,
+      "exact": { "majority": 0.02788071, "sign": 0.03520195 },
+      "monteCarlo": {
+        "seed": "290430309944174684",
+        "power": {
+          "majority": { "rejections": 291, "power": 0.0291, "standardError": 0.00168087 },
+          "each-run": { "rejections": 590, "power": 0.059, "standardError": 0.00235625 },
+          "sign": { "rejections": 347, "power": 0.0347, "standardError": 0.00183019 },
+          "wilcoxon": { "rejections": 478, "power": 0.0478, "standardError": 0.00213343 },
+          "clustered-mcnemar": { "rejections": 482, "power": 0.0482, "standardError": 0.00214189 },
+          "paired-normal": { "rejections": 530, "power": 0.053, "standardError": 0.00224033 },
+          "paired-t": { "rejections": 491, "power": 0.0491, "standardError": 0.00216077 }
+        },
+        "fixRate": { "a": 0.49969267, "b": 0.499942 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "majority": 0.01539894, "sign": 0.02444956 },
+      "monteCarlo": {
+        "seed": "5646509393889949816",
+        "power": {
+          "majority": { "rejections": 160, "power": 0.016, "standardError": 0.00125475 },
+          "each-run": { "rejections": 549, "power": 0.0549, "standardError": 0.00227785 },
+          "sign": { "rejections": 216, "power": 0.0216, "standardError": 0.00145373 },
+          "wilcoxon": { "rejections": 347, "power": 0.0347, "standardError": 0.00183019 },
+          "clustered-mcnemar": { "rejections": 483, "power": 0.0483, "standardError": 0.00214399 },
+          "paired-normal": { "rejections": 630, "power": 0.063, "standardError": 0.00242963 },
+          "paired-t": { "rejections": 504, "power": 0.0504, "standardError": 0.00218769 }
+        },
+        "fixRate": { "a": 0.502295, "b": 0.5016 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "majority": 0.0138372, "sign": 0.02679438 },
+      "monteCarlo": {
+        "seed": "5640884292401157690",
+        "power": {
+          "majority": { "rejections": 132, "power": 0.0132, "standardError": 0.0011413 },
+          "each-run": { "rejections": 963, "power": 0.0963, "standardError": 0.00295002 },
+          "sign": { "rejections": 247, "power": 0.0247, "standardError": 0.00155209 },
+          "wilcoxon": { "rejections": 420, "power": 0.042, "standardError": 0.00200589 },
+          "clustered-mcnemar": { "rejections": 444, "power": 0.0444, "standardError": 0.00205982 },
+          "paired-normal": { "rejections": 648, "power": 0.0648, "standardError": 0.00246173 },
+          "paired-t": { "rejections": 493, "power": 0.0493, "standardError": 0.00216494 }
+        },
+        "fixRate": { "a": 0.498897, "b": 0.499155 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "majority": 0.02230693, "sign": 0.03004788 },
+      "monteCarlo": {
+        "seed": "2953266560044427793",
+        "power": {
+          "majority": { "rejections": 242, "power": 0.0242, "standardError": 0.0015367 },
+          "each-run": { "rejections": 592, "power": 0.0592, "standardError": 0.00235999 },
+          "sign": { "rejections": 297, "power": 0.0297, "standardError": 0.00169758 },
+          "wilcoxon": { "rejections": 406, "power": 0.0406, "standardError": 0.00197362 },
+          "clustered-mcnemar": { "rejections": 462, "power": 0.0462, "standardError": 0.00209918 },
+          "paired-normal": { "rejections": 562, "power": 0.0562, "standardError": 0.00230308 },
+          "paired-t": { "rejections": 476, "power": 0.0476, "standardError": 0.00212918 }
+        },
+        "fixRate": { "a": 0.49972667, "b": 0.49922556 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "majority": 0.02141824, "sign": 0.02893419 },
+      "monteCarlo": {
+        "seed": "2955232486835290611",
+        "power": {
+          "majority": { "rejections": 220, "power": 0.022, "standardError": 0.00146683 },
+          "each-run": { "rejections": 1005, "power": 0.1005, "standardError": 0.00300666 },
+          "sign": { "rejections": 287, "power": 0.0287, "standardError": 0.00166962 },
+          "wilcoxon": { "rejections": 445, "power": 0.0445, "standardError": 0.00206203 },
+          "clustered-mcnemar": { "rejections": 472, "power": 0.0472, "standardError": 0.00212066 },
+          "paired-normal": { "rejections": 586, "power": 0.0586, "standardError": 0.00234875 },
+          "paired-t": { "rejections": 486, "power": 0.0486, "standardError": 0.0021503 }
+        },
+        "fixRate": { "a": 0.49979733, "b": 0.49993933 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "majority": 0.02577891, "sign": 0.02953037 },
+      "monteCarlo": {
+        "seed": "3380162949690986330",
+        "power": {
+          "majority": { "rejections": 240, "power": 0.024, "standardError": 0.00153049 },
+          "each-run": { "rejections": 657, "power": 0.0657, "standardError": 0.00247757 },
+          "sign": { "rejections": 293, "power": 0.0293, "standardError": 0.00168646 },
+          "wilcoxon": { "rejections": 454, "power": 0.0454, "standardError": 0.0020818 },
+          "clustered-mcnemar": { "rejections": 491, "power": 0.0491, "standardError": 0.00216077 },
+          "paired-normal": { "rejections": 569, "power": 0.0569, "standardError": 0.00231651 },
+          "paired-t": { "rejections": 497, "power": 0.0497, "standardError": 0.00217324 }
+        },
+        "fixRate": { "a": 0.50004667, "b": 0.50045167 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "majority": 0.02486701, "sign": 0.03018329 },
+      "monteCarlo": {
+        "seed": "3385788051179778456",
+        "power": {
+          "majority": { "rejections": 248, "power": 0.0248, "standardError": 0.00155515 },
+          "each-run": { "rejections": 1011, "power": 0.1011, "standardError": 0.00301461 },
+          "sign": { "rejections": 311, "power": 0.0311, "standardError": 0.00173588 },
+          "wilcoxon": { "rejections": 485, "power": 0.0485, "standardError": 0.0021482 },
+          "clustered-mcnemar": { "rejections": 491, "power": 0.0491, "standardError": 0.00216077 },
+          "paired-normal": { "rejections": 580, "power": 0.058, "standardError": 0.00233743 },
+          "paired-t": { "rejections": 499, "power": 0.0499, "standardError": 0.00217738 }
+        },
+        "fixRate": { "a": 0.4996145, "b": 0.499557 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 48,
+      "runs": 3,
+      "exact": { "majority": 0.02837688, "sign": 0.0304179 },
+      "monteCarlo": {
+        "seed": "8162938994336126322",
+        "power": {
+          "majority": { "rejections": 272, "power": 0.0272, "standardError": 0.00162666 },
+          "each-run": { "rejections": 644, "power": 0.0644, "standardError": 0.00245464 },
+          "sign": { "rejections": 293, "power": 0.0293, "standardError": 0.00168646 },
+          "wilcoxon": { "rejections": 456, "power": 0.0456, "standardError": 0.00208616 },
+          "clustered-mcnemar": { "rejections": 460, "power": 0.046, "standardError": 0.00209485 },
+          "paired-normal": { "rejections": 548, "power": 0.0548, "standardError": 0.00227589 },
+          "paired-t": { "rejections": 468, "power": 0.0468, "standardError": 0.0021121 }
+        },
+        "fixRate": { "a": 0.50052917, "b": 0.50059514 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 48,
+      "runs": 5,
+      "exact": { "majority": 0.02745681, "sign": 0.03253172 },
+      "monteCarlo": {
+        "seed": "8168564095824918448",
+        "power": {
+          "majority": { "rejections": 255, "power": 0.0255, "standardError": 0.00157638 },
+          "each-run": { "rejections": 1059, "power": 0.1059, "standardError": 0.0030771 },
+          "sign": { "rejections": 336, "power": 0.0336, "standardError": 0.00180197 },
+          "wilcoxon": { "rejections": 525, "power": 0.0525, "standardError": 0.00223033 },
+          "clustered-mcnemar": { "rejections": 511, "power": 0.0511, "standardError": 0.00220202 },
+          "paired-normal": { "rejections": 577, "power": 0.0577, "standardError": 0.00233175 },
+          "paired-t": { "rejections": 525, "power": 0.0525, "standardError": 0.00223033 }
+        },
+        "fixRate": { "a": 0.50034667, "b": 0.49973458 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 60,
+      "runs": 3,
+      "exact": { "majority": 0.02951977, "sign": 0.03376218 },
+      "monteCarlo": {
+        "seed": "672361456285411084",
+        "power": {
+          "majority": { "rejections": 309, "power": 0.0309, "standardError": 0.00173047 },
+          "each-run": { "rejections": 686, "power": 0.0686, "standardError": 0.00252773 },
+          "sign": { "rejections": 331, "power": 0.0331, "standardError": 0.00178898 },
+          "wilcoxon": { "rejections": 472, "power": 0.0472, "standardError": 0.00212066 },
+          "clustered-mcnemar": { "rejections": 491, "power": 0.0491, "standardError": 0.00216077 },
+          "paired-normal": { "rejections": 542, "power": 0.0542, "standardError": 0.00226412 },
+          "paired-t": { "rejections": 495, "power": 0.0495, "standardError": 0.0021691 }
+        },
+        "fixRate": { "a": 0.50087056, "b": 0.50035056 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 60,
+      "runs": 5,
+      "exact": { "majority": 0.0294364, "sign": 0.03585762 },
+      "monteCarlo": {
+        "seed": "674336179169299590",
+        "power": {
+          "majority": { "rejections": 287, "power": 0.0287, "standardError": 0.00166962 },
+          "each-run": { "rejections": 1068, "power": 0.1068, "standardError": 0.00308859 },
+          "sign": { "rejections": 350, "power": 0.035, "standardError": 0.0018378 },
+          "wilcoxon": { "rejections": 507, "power": 0.0507, "standardError": 0.00219384 },
+          "clustered-mcnemar": { "rejections": 506, "power": 0.0506, "standardError": 0.00219179 },
+          "paired-normal": { "rejections": 555, "power": 0.0555, "standardError": 0.00228954 },
+          "paired-t": { "rejections": 513, "power": 0.0513, "standardError": 0.00220609 }
+        },
+        "fixRate": { "a": 0.49973867, "b": 0.500103 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "majority": 0.06258888, "sign": 0.12535341 },
+      "monteCarlo": {
+        "seed": "2007395596179713403",
+        "power": {
+          "majority": { "rejections": 641, "power": 0.0641, "standardError": 0.00244931 },
+          "each-run": { "rejections": 1954, "power": 0.1954, "standardError": 0.00396508 },
+          "sign": { "rejections": 1261, "power": 0.1261, "standardError": 0.00331962 },
+          "wilcoxon": { "rejections": 1735, "power": 0.1735, "standardError": 0.00378679 },
+          "clustered-mcnemar": { "rejections": 2122, "power": 0.2122, "standardError": 0.00408866 },
+          "paired-normal": { "rejections": 2499, "power": 0.2499, "standardError": 0.00432955 },
+          "paired-t": { "rejections": 2172, "power": 0.2172, "standardError": 0.0041234 }
+        },
+        "fixRate": { "a": 0.499865, "b": 0.60027167 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "majority": 0.06811662, "sign": 0.18472177 },
+      "monteCarlo": {
+        "seed": "2005429669388850585",
+        "power": {
+          "majority": { "rejections": 706, "power": 0.0706, "standardError": 0.00256155 },
+          "each-run": { "rejections": 3284, "power": 0.3284, "standardError": 0.00469631 },
+          "sign": { "rejections": 1824, "power": 0.1824, "standardError": 0.00386174 },
+          "wilcoxon": { "rejections": 2702, "power": 0.2702, "standardError": 0.00444063 },
+          "clustered-mcnemar": { "rejections": 2922, "power": 0.2922, "standardError": 0.00454774 },
+          "paired-normal": { "rejections": 3479, "power": 0.3479, "standardError": 0.00476304 },
+          "paired-t": { "rejections": 3060, "power": 0.306, "standardError": 0.0046083 }
+        },
+        "fixRate": { "a": 0.501254, "b": 0.600678 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "majority": 0.12728746, "sign": 0.2125587 },
+      "monteCarlo": {
+        "seed": "10218694499851983034",
+        "power": {
+          "majority": { "rejections": 1278, "power": 0.1278, "standardError": 0.00333867 },
+          "each-run": { "rejections": 2924, "power": 0.2924, "standardError": 0.00454865 },
+          "sign": { "rejections": 2156, "power": 0.2156, "standardError": 0.00411238 },
+          "wilcoxon": { "rejections": 2820, "power": 0.282, "standardError": 0.00449973 },
+          "clustered-mcnemar": { "rejections": 3084, "power": 0.3084, "standardError": 0.00461833 },
+          "paired-normal": { "rejections": 3428, "power": 0.3428, "standardError": 0.00474645 },
+          "paired-t": { "rejections": 3149, "power": 0.3149, "standardError": 0.00464476 }
+        },
+        "fixRate": { "a": 0.50023444, "b": 0.60089778 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "majority": 0.15374357, "sign": 0.2954274 },
+      "monteCarlo": {
+        "seed": "10224319601340775160",
+        "power": {
+          "majority": { "rejections": 1433, "power": 0.1433, "standardError": 0.00350379 },
+          "each-run": { "rejections": 4772, "power": 0.4772, "standardError": 0.0049948 },
+          "sign": { "rejections": 2909, "power": 0.2909, "standardError": 0.00454177 },
+          "wilcoxon": { "rejections": 4171, "power": 0.4171, "standardError": 0.0049308 },
+          "clustered-mcnemar": { "rejections": 4284, "power": 0.4284, "standardError": 0.00494847 },
+          "paired-normal": { "rejections": 4656, "power": 0.4656, "standardError": 0.00498815 },
+          "paired-t": { "rejections": 4322, "power": 0.4322, "standardError": 0.00495382 }
+        },
+        "fixRate": { "a": 0.50065733, "b": 0.59979067 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "majority": 0.18731122, "sign": 0.27923664 },
+      "monteCarlo": {
+        "seed": "173492782587745905",
+        "power": {
+          "majority": { "rejections": 1982, "power": 0.1982, "standardError": 0.00398644 },
+          "each-run": { "rejections": 3984, "power": 0.3984, "standardError": 0.00489569 },
+          "sign": { "rejections": 2886, "power": 0.2886, "standardError": 0.00453112 },
+          "wilcoxon": { "rejections": 3831, "power": 0.3831, "standardError": 0.00486142 },
+          "clustered-mcnemar": { "rejections": 4013, "power": 0.4013, "standardError": 0.00490162 },
+          "paired-normal": { "rejections": 4303, "power": 0.4303, "standardError": 0.00495118 },
+          "paired-t": { "rejections": 4049, "power": 0.4049, "standardError": 0.00490873 }
+        },
+        "fixRate": { "a": 0.49954167, "b": 0.60031667 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "majority": 0.23252022, "sign": 0.39805021 },
+      "monteCarlo": {
+        "seed": "175458709378608723",
+        "power": {
+          "majority": { "rejections": 2311, "power": 0.2311, "standardError": 0.00421536 },
+          "each-run": { "rejections": 5936, "power": 0.5936, "standardError": 0.00491161 },
+          "sign": { "rejections": 3900, "power": 0.39, "standardError": 0.0048775 },
+          "wilcoxon": { "rejections": 5386, "power": 0.5386, "standardError": 0.00498508 },
+          "clustered-mcnemar": { "rejections": 5464, "power": 0.5464, "standardError": 0.00497842 },
+          "paired-normal": { "rejections": 5762, "power": 0.5762, "standardError": 0.00494159 },
+          "paired-t": { "rejections": 5513, "power": 0.5513, "standardError": 0.00497361 }
+        },
+        "fixRate": { "a": 0.500672, "b": 0.599504 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 3,
+      "exact": { "majority": 0.23852544, "sign": 0.33858133 },
+      "monteCarlo": {
+        "seed": "178239436617564073",
+        "power": {
+          "majority": { "rejections": 2476, "power": 0.2476, "standardError": 0.00431618 },
+          "each-run": { "rejections": 4696, "power": 0.4696, "standardError": 0.00499075 },
+          "sign": { "rejections": 3479, "power": 0.3479, "standardError": 0.00476304 },
+          "wilcoxon": { "rejections": 4558, "power": 0.4558, "standardError": 0.00498043 },
+          "clustered-mcnemar": { "rejections": 4687, "power": 0.4687, "standardError": 0.00499019 },
+          "paired-normal": { "rejections": 4949, "power": 0.4949, "standardError": 0.00499974 },
+          "paired-t": { "rejections": 4725, "power": 0.4725, "standardError": 0.00499243 }
+        },
+        "fixRate": { "a": 0.49988542, "b": 0.60038333 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 5,
+      "exact": { "majority": 0.29557771, "sign": 0.48102312 },
+      "monteCarlo": {
+        "seed": "180205363408426891",
+        "power": {
+          "majority": { "rejections": 3041, "power": 0.3041, "standardError": 0.00460025 },
+          "each-run": { "rejections": 6859, "power": 0.6859, "standardError": 0.00464156 },
+          "sign": { "rejections": 4899, "power": 0.4899, "standardError": 0.00499898 },
+          "wilcoxon": { "rejections": 6395, "power": 0.6395, "standardError": 0.00480146 },
+          "clustered-mcnemar": { "rejections": 6464, "power": 0.6464, "standardError": 0.00478087 },
+          "paired-normal": { "rejections": 6721, "power": 0.6721, "standardError": 0.00469448 },
+          "paired-t": { "rejections": 6500, "power": 0.65, "standardError": 0.0047697 }
+        },
+        "fixRate": { "a": 0.49943542, "b": 0.59960958 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 3,
+      "exact": { "majority": 0.31007405, "sign": 0.43404726 },
+      "monteCarlo": {
+        "seed": "12061393049607406535",
+        "power": {
+          "majority": { "rejections": 3147, "power": 0.3147, "standardError": 0.00464396 },
+          "each-run": { "rejections": 5648, "power": 0.5648, "standardError": 0.00495783 },
+          "sign": { "rejections": 4364, "power": 0.4364, "standardError": 0.00495939 },
+          "wilcoxon": { "rejections": 5520, "power": 0.552, "standardError": 0.00497289 },
+          "clustered-mcnemar": { "rejections": 5628, "power": 0.5628, "standardError": 0.0049604 },
+          "paired-normal": { "rejections": 5774, "power": 0.5774, "standardError": 0.00493973 },
+          "paired-t": { "rejections": 5645, "power": 0.5645, "standardError": 0.00495822 }
+        },
+        "fixRate": { "a": 0.49931944, "b": 0.59982167 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 5,
+      "exact": { "majority": 0.38905614, "sign": 0.59932202 },
+      "monteCarlo": {
+        "seed": "12067308422166046365",
+        "power": {
+          "majority": { "rejections": 4028, "power": 0.4028, "standardError": 0.00490461 },
+          "each-run": { "rejections": 7769, "power": 0.7769, "standardError": 0.00416325 },
+          "sign": { "rejections": 6061, "power": 0.6061, "standardError": 0.00488613 },
+          "wilcoxon": { "rejections": 7316, "power": 0.7316, "standardError": 0.00443127 },
+          "clustered-mcnemar": { "rejections": 7376, "power": 0.7376, "standardError": 0.00439939 },
+          "paired-normal": { "rejections": 7549, "power": 0.7549, "standardError": 0.00430146 },
+          "paired-t": { "rejections": 7408, "power": 0.7408, "standardError": 0.00438196 }
+        },
+        "fixRate": { "a": 0.50066167, "b": 0.60080633 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "majority": 0.14553208, "sign": 0.27685085 },
+      "monteCarlo": {
+        "seed": "7261511985441397428",
+        "power": {
+          "majority": { "rejections": 1421, "power": 0.1421, "standardError": 0.00349153 },
+          "each-run": { "rejections": 3964, "power": 0.3964, "standardError": 0.00489149 },
+          "sign": { "rejections": 2747, "power": 0.2747, "standardError": 0.00446363 },
+          "wilcoxon": { "rejections": 3608, "power": 0.3608, "standardError": 0.00480233 },
+          "clustered-mcnemar": { "rejections": 4188, "power": 0.4188, "standardError": 0.00493363 },
+          "paired-normal": { "rejections": 4662, "power": 0.4662, "standardError": 0.00498856 },
+          "paired-t": { "rejections": 4270, "power": 0.427, "standardError": 0.00494642 }
+        },
+        "fixRate": { "a": 0.50191167, "b": 0.651635 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "majority": 0.17118948, "sign": 0.40900338 },
+      "monteCarlo": {
+        "seed": "7263205233348463918",
+        "power": {
+          "majority": { "rejections": 1632, "power": 0.1632, "standardError": 0.00369548 },
+          "each-run": { "rejections": 6275, "power": 0.6275, "standardError": 0.00483471 },
+          "sign": { "rejections": 3991, "power": 0.3991, "standardError": 0.00489713 },
+          "wilcoxon": { "rejections": 5487, "power": 0.5487, "standardError": 0.00497623 },
+          "clustered-mcnemar": { "rejections": 5747, "power": 0.5747, "standardError": 0.00494388 },
+          "paired-normal": { "rejections": 6334, "power": 0.6334, "standardError": 0.00481876 },
+          "paired-t": { "rejections": 5915, "power": 0.5915, "standardError": 0.00491556 }
+        },
+        "fixRate": { "a": 0.500868, "b": 0.649752 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "majority": 0.29206582, "sign": 0.45852543 },
+      "monteCarlo": {
+        "seed": "5376488722287065389",
+        "power": {
+          "majority": { "rejections": 2824, "power": 0.2824, "standardError": 0.00450167 },
+          "each-run": { "rejections": 5728, "power": 0.5728, "standardError": 0.00494672 },
+          "sign": { "rejections": 4479, "power": 0.4479, "standardError": 0.00497278 },
+          "wilcoxon": { "rejections": 5521, "power": 0.5521, "standardError": 0.00497278 },
+          "clustered-mcnemar": { "rejections": 5818, "power": 0.5818, "standardError": 0.00493263 },
+          "paired-normal": { "rejections": 6221, "power": 0.6221, "standardError": 0.00484862 },
+          "paired-t": { "rejections": 5882, "power": 0.5882, "standardError": 0.00492159 }
+        },
+        "fixRate": { "a": 0.50090111, "b": 0.64938778 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "majority": 0.36255631, "sign": 0.61369187 },
+      "monteCarlo": {
+        "seed": "5370854824705247575",
+        "power": {
+          "majority": { "rejections": 3587, "power": 0.3587, "standardError": 0.00479619 },
+          "each-run": { "rejections": 8202, "power": 0.8202, "standardError": 0.00384021 },
+          "sign": { "rejections": 6112, "power": 0.6112, "standardError": 0.00487478 },
+          "wilcoxon": { "rejections": 7630, "power": 0.763, "standardError": 0.00425242 },
+          "clustered-mcnemar": { "rejections": 7749, "power": 0.7749, "standardError": 0.00417648 },
+          "paired-normal": { "rejections": 8037, "power": 0.8037, "standardError": 0.00397198 },
+          "paired-t": { "rejections": 7775, "power": 0.7775, "standardError": 0.00415925 }
+        },
+        "fixRate": { "a": 0.4994, "b": 0.649642 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "majority": 0.42185209, "sign": 0.5880791 },
+      "monteCarlo": {
+        "seed": "11170880911226599630",
+        "power": {
+          "majority": { "rejections": 4303, "power": 0.4303, "standardError": 0.00495118 },
+          "each-run": { "rejections": 7393, "power": 0.7393, "standardError": 0.00439017 },
+          "sign": { "rejections": 5929, "power": 0.5929, "standardError": 0.00491294 },
+          "wilcoxon": { "rejections": 7159, "power": 0.7159, "standardError": 0.00450985 },
+          "clustered-mcnemar": { "rejections": 7339, "power": 0.7339, "standardError": 0.00441917 },
+          "paired-normal": { "rejections": 7628, "power": 0.7628, "standardError": 0.00425366 },
+          "paired-t": { "rejections": 7360, "power": 0.736, "standardError": 0.00440799 }
+        },
+        "fixRate": { "a": 0.49884583, "b": 0.65032917 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "majority": 0.51925753, "sign": 0.75974803 },
+      "monteCarlo": {
+        "seed": "11168906188342711124",
+        "power": {
+          "majority": { "rejections": 5140, "power": 0.514, "standardError": 0.00499804 },
+          "each-run": { "rejections": 9106, "power": 0.9106, "standardError": 0.0028532 },
+          "sign": { "rejections": 7612, "power": 0.7612, "standardError": 0.0042635 },
+          "wilcoxon": { "rejections": 8821, "power": 0.8821, "standardError": 0.0032249 },
+          "clustered-mcnemar": { "rejections": 8858, "power": 0.8858, "standardError": 0.00318054 },
+          "paired-normal": { "rejections": 8995, "power": 0.8995, "standardError": 0.00300666 },
+          "paired-t": { "rejections": 8880, "power": 0.888, "standardError": 0.00315366 }
+        },
+        "fixRate": { "a": 0.499433, "b": 0.6490505 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 3,
+      "exact": { "majority": 0.52003205, "sign": 0.68164209 },
+      "monteCarlo": {
+        "seed": "5175072328781365206",
+        "power": {
+          "majority": { "rejections": 5191, "power": 0.5191, "standardError": 0.00499635 },
+          "each-run": { "rejections": 8142, "power": 0.8142, "standardError": 0.00388945 },
+          "sign": { "rejections": 6839, "power": 0.6839, "standardError": 0.00464952 },
+          "wilcoxon": { "rejections": 8000, "power": 0.8, "standardError": 0.004 },
+          "clustered-mcnemar": { "rejections": 8090, "power": 0.809, "standardError": 0.00393089 },
+          "paired-normal": { "rejections": 8265, "power": 0.8265, "standardError": 0.00378679 },
+          "paired-t": { "rejections": 8110, "power": 0.811, "standardError": 0.00391509 }
+        },
+        "fixRate": { "a": 0.50071806, "b": 0.65116944 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 5,
+      "exact": { "majority": 0.62596479, "sign": 0.84461952 },
+      "monteCarlo": {
+        "seed": "5173097605897476700",
+        "power": {
+          "majority": { "rejections": 6309, "power": 0.6309, "standardError": 0.00482561 },
+          "each-run": { "rejections": 9532, "power": 0.9532, "standardError": 0.0021121 },
+          "sign": { "rejections": 8495, "power": 0.8495, "standardError": 0.00357561 },
+          "wilcoxon": { "rejections": 9354, "power": 0.9354, "standardError": 0.00245819 },
+          "clustered-mcnemar": { "rejections": 9401, "power": 0.9401, "standardError": 0.00237301 },
+          "paired-normal": { "rejections": 9467, "power": 0.9467, "standardError": 0.00224631 },
+          "paired-t": { "rejections": 9409, "power": 0.9409, "standardError": 0.00235812 }
+        },
+        "fixRate": { "a": 0.50075292, "b": 0.65117042 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 3,
+      "exact": { "majority": 0.64020571, "sign": 0.79737479 },
+      "monteCarlo": {
+        "seed": "8176659794159099008",
+        "power": {
+          "majority": { "rejections": 6356, "power": 0.6356, "standardError": 0.00481262 },
+          "each-run": { "rejections": 8952, "power": 0.8952, "standardError": 0.00306296 },
+          "sign": { "rejections": 7963, "power": 0.7963, "standardError": 0.00402748 },
+          "wilcoxon": { "rejections": 8836, "power": 0.8836, "standardError": 0.00320704 },
+          "clustered-mcnemar": { "rejections": 8901, "power": 0.8901, "standardError": 0.00312765 },
+          "paired-normal": { "rejections": 8982, "power": 0.8982, "standardError": 0.00302385 },
+          "paired-t": { "rejections": 8908, "power": 0.8908, "standardError": 0.0031189 }
+        },
+        "fixRate": { "a": 0.500365, "b": 0.65032111 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 5,
+      "exact": { "majority": 0.7527804, "sign": 0.92548237 },
+      "monteCarlo": {
+        "seed": "8171034692670306882",
+        "power": {
+          "majority": { "rejections": 7559, "power": 0.7559, "standardError": 0.00429552 },
+          "each-run": { "rejections": 9850, "power": 0.985, "standardError": 0.00121552 },
+          "sign": { "rejections": 9300, "power": 0.93, "standardError": 0.00255147 },
+          "wilcoxon": { "rejections": 9759, "power": 0.9759, "standardError": 0.0015336 },
+          "clustered-mcnemar": { "rejections": 9776, "power": 0.9776, "standardError": 0.00147981 },
+          "paired-normal": { "rejections": 9809, "power": 0.9809, "standardError": 0.00136877 },
+          "paired-t": { "rejections": 9783, "power": 0.9783, "standardError": 0.00145702 }
+        },
+        "fixRate": { "a": 0.499273, "b": 0.65006433 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "majority": 0.28279464, "sign": 0.49026263 },
+      "monteCarlo": {
+        "seed": "3972836533775467382",
+        "power": {
+          "majority": { "rejections": 2740, "power": 0.274, "standardError": 0.00446009 },
+          "each-run": { "rejections": 6504, "power": 0.6504, "standardError": 0.00476844 },
+          "sign": { "rejections": 4867, "power": 0.4867, "standardError": 0.00499823 },
+          "wilcoxon": { "rejections": 5983, "power": 0.5983, "standardError": 0.00490242 },
+          "clustered-mcnemar": { "rejections": 6553, "power": 0.6553, "standardError": 0.0047527 },
+          "paired-normal": { "rejections": 7014, "power": 0.7014, "standardError": 0.00457644 },
+          "paired-t": { "rejections": 6618, "power": 0.6618, "standardError": 0.00473097 }
+        },
+        "fixRate": { "a": 0.49999, "b": 0.69955667 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "majority": 0.3396531, "sign": 0.67182231 },
+      "monteCarlo": {
+        "seed": "3970861810891578876",
+        "power": {
+          "majority": { "rejections": 3418, "power": 0.3418, "standardError": 0.00474313 },
+          "each-run": { "rejections": 8703, "power": 0.8703, "standardError": 0.00335973 },
+          "sign": { "rejections": 6739, "power": 0.6739, "standardError": 0.00468784 },
+          "wilcoxon": { "rejections": 8130, "power": 0.813, "standardError": 0.00389912 },
+          "clustered-mcnemar": { "rejections": 8326, "power": 0.8326, "standardError": 0.00373333 },
+          "paired-normal": { "rejections": 8707, "power": 0.8707, "standardError": 0.00335532 },
+          "paired-t": { "rejections": 8435, "power": 0.8435, "standardError": 0.00363329 }
+        },
+        "fixRate": { "a": 0.499679, "b": 0.700395 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "majority": 0.5213812, "sign": 0.72715543 },
+      "monteCarlo": {
+        "seed": "16480338545091779479",
+        "power": {
+          "majority": { "rejections": 5238, "power": 0.5238, "standardError": 0.00499433 },
+          "each-run": { "rejections": 8482, "power": 0.8482, "standardError": 0.00358827 },
+          "sign": { "rejections": 7326, "power": 0.7326, "standardError": 0.00442603 },
+          "wilcoxon": { "rejections": 8262, "power": 0.8262, "standardError": 0.00378937 },
+          "clustered-mcnemar": { "rejections": 8482, "power": 0.8482, "standardError": 0.00358827 },
+          "paired-normal": { "rejections": 8692, "power": 0.8692, "standardError": 0.00337181 },
+          "paired-t": { "rejections": 8521, "power": 0.8521, "standardError": 0.00355001 }
+        },
+        "fixRate": { "a": 0.49934778, "b": 0.69984333 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "majority": 0.62536841, "sign": 0.87036964 },
+      "monteCarlo": {
+        "seed": "16486253917650419309",
+        "power": {
+          "majority": { "rejections": 6308, "power": 0.6308, "standardError": 0.00482588 },
+          "each-run": { "rejections": 9725, "power": 0.9725, "standardError": 0.00163535 },
+          "sign": { "rejections": 8680, "power": 0.868, "standardError": 0.00338491 },
+          "wilcoxon": { "rejections": 9506, "power": 0.9506, "standardError": 0.00216702 },
+          "clustered-mcnemar": { "rejections": 9535, "power": 0.9535, "standardError": 0.00210565 },
+          "paired-normal": { "rejections": 9646, "power": 0.9646, "standardError": 0.00184789 },
+          "paired-t": { "rejections": 9550, "power": 0.955, "standardError": 0.00207304 }
+        },
+        "fixRate": { "a": 0.50034333, "b": 0.69968333 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "majority": 0.69298955, "sign": 0.85268794 },
+      "monteCarlo": {
+        "seed": "6922763166336951612",
+        "power": {
+          "majority": { "rejections": 6908, "power": 0.6908, "standardError": 0.00462164 },
+          "each-run": { "rejections": 9353, "power": 0.9353, "standardError": 0.00245996 },
+          "sign": { "rejections": 8555, "power": 0.8555, "standardError": 0.00351596 },
+          "wilcoxon": { "rejections": 9238, "power": 0.9238, "standardError": 0.00265318 },
+          "clustered-mcnemar": { "rejections": 9329, "power": 0.9329, "standardError": 0.00250195 },
+          "paired-normal": { "rejections": 9427, "power": 0.9427, "standardError": 0.00232415 },
+          "paired-t": { "rejections": 9342, "power": 0.9342, "standardError": 0.00247932 }
+        },
+        "fixRate": { "a": 0.49953917, "b": 0.69990167 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "majority": 0.79741318, "sign": 0.95399909 },
+      "monteCarlo": {
+        "seed": "6924737889220840118",
+        "power": {
+          "majority": { "rejections": 7952, "power": 0.7952, "standardError": 0.00403555 },
+          "each-run": { "rejections": 9934, "power": 0.9934, "standardError": 0.00080972 },
+          "sign": { "rejections": 9528, "power": 0.9528, "standardError": 0.00212066 },
+          "wilcoxon": { "rejections": 9890, "power": 0.989, "standardError": 0.00104302 },
+          "clustered-mcnemar": { "rejections": 9897, "power": 0.9897, "standardError": 0.00100965 },
+          "paired-normal": { "rejections": 9919, "power": 0.9919, "standardError": 0.00089635 },
+          "paired-t": { "rejections": 9900, "power": 0.99, "standardError": 0.00099499 }
+        },
+        "fixRate": { "a": 0.500396, "b": 0.7005725 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 3,
+      "exact": { "majority": 0.79481529, "sign": 0.91632511 },
+      "monteCarlo": {
+        "seed": "11480182020799735044",
+        "power": {
+          "majority": { "rejections": 7848, "power": 0.7848, "standardError": 0.00410961 },
+          "each-run": { "rejections": 9722, "power": 0.9722, "standardError": 0.00164399 },
+          "sign": { "rejections": 9176, "power": 0.9176, "standardError": 0.00274973 },
+          "wilcoxon": { "rejections": 9655, "power": 0.9655, "standardError": 0.0018251 },
+          "clustered-mcnemar": { "rejections": 9691, "power": 0.9691, "standardError": 0.00173047 },
+          "paired-normal": { "rejections": 9739, "power": 0.9739, "standardError": 0.00159433 },
+          "paired-t": { "rejections": 9695, "power": 0.9695, "standardError": 0.00171959 }
+        },
+        "fixRate": { "a": 0.50012083, "b": 0.69947708 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 5,
+      "exact": { "majority": 0.88196412, "sign": 0.98179304 },
+      "monteCarlo": {
+        "seed": "11481875268706801534",
+        "power": {
+          "majority": { "rejections": 8813, "power": 0.8813, "standardError": 0.00323435 },
+          "each-run": { "rejections": 9983, "power": 0.9983, "standardError": 0.00041196 },
+          "sign": { "rejections": 9821, "power": 0.9821, "standardError": 0.00132588 },
+          "wilcoxon": { "rejections": 9966, "power": 0.9966, "standardError": 0.0005821 },
+          "clustered-mcnemar": { "rejections": 9962, "power": 0.9962, "standardError": 0.00061527 },
+          "paired-normal": { "rejections": 9972, "power": 0.9972, "standardError": 0.00052841 },
+          "paired-t": { "rejections": 9966, "power": 0.9966, "standardError": 0.0005821 }
+        },
+        "fixRate": { "a": 0.49949292, "b": 0.6998075 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 3,
+      "exact": { "majority": 0.89047352, "sign": 0.96805762 },
+      "monteCarlo": {
+        "seed": "15173073083851177226",
+        "power": {
+          "majority": { "rejections": 8894, "power": 0.8894, "standardError": 0.00313636 },
+          "each-run": { "rejections": 9903, "power": 0.9903, "standardError": 0.0009801 },
+          "sign": { "rejections": 9697, "power": 0.9697, "standardError": 0.00171412 },
+          "wilcoxon": { "rejections": 9883, "power": 0.9883, "standardError": 0.00107532 },
+          "clustered-mcnemar": { "rejections": 9891, "power": 0.9891, "standardError": 0.00103833 },
+          "paired-normal": { "rejections": 9902, "power": 0.9902, "standardError": 0.00098509 },
+          "paired-t": { "rejections": 9892, "power": 0.9892, "standardError": 0.0010336 }
+        },
+        "fixRate": { "a": 0.49959611, "b": 0.69956 }
+      }
+    },
+    {
+      "baseRate": 0.5,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 5,
+      "exact": { "majority": 0.95109904, "sign": 0.996039 },
+      "monteCarlo": {
+        "seed": "15178698185339969352",
+        "power": {
+          "majority": { "rejections": 9472, "power": 0.9472, "standardError": 0.00223634 },
+          "each-run": { "rejections": 9997, "power": 0.9997, "standardError": 0.00017318 },
+          "sign": { "rejections": 9952, "power": 0.9952, "standardError": 0.00069116 },
+          "wilcoxon": { "rejections": 9996, "power": 0.9996, "standardError": 0.00019996 },
+          "clustered-mcnemar": { "rejections": 9996, "power": 0.9996, "standardError": 0.00019996 },
+          "paired-normal": { "rejections": 9996, "power": 0.9996, "standardError": 0.00019996 },
+          "paired-t": { "rejections": 9996, "power": 0.9996, "standardError": 0.00019996 }
+        },
+        "fixRate": { "a": 0.499491, "b": 0.699297 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "majority": 0.00653909, "sign": 0.02289669 },
+      "monteCarlo": {
+        "seed": "5155857151663754669",
+        "power": {
+          "majority": { "rejections": 52, "power": 0.0052, "standardError": 0.00071923 },
+          "each-run": { "rejections": 292, "power": 0.0292, "standardError": 0.00168367 },
+          "sign": { "rejections": 236, "power": 0.0236, "standardError": 0.00151799 },
+          "wilcoxon": { "rejections": 283, "power": 0.0283, "standardError": 0.00165829 },
+          "clustered-mcnemar": { "rejections": 470, "power": 0.047, "standardError": 0.00211639 },
+          "paired-normal": { "rejections": 631, "power": 0.0631, "standardError": 0.00243143 },
+          "paired-t": { "rejections": 505, "power": 0.0505, "standardError": 0.00218974 }
+        },
+        "fixRate": { "a": 0.29997, "b": 0.29980167 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "majority": 0.00352435, "sign": 0.02424199 },
+      "monteCarlo": {
+        "seed": "5150223254081936855",
+        "power": {
+          "majority": { "rejections": 38, "power": 0.0038, "standardError": 0.00061527 },
+          "each-run": { "rejections": 311, "power": 0.0311, "standardError": 0.00173588 },
+          "sign": { "rejections": 240, "power": 0.024, "standardError": 0.00153049 },
+          "wilcoxon": { "rejections": 354, "power": 0.0354, "standardError": 0.00184789 },
+          "clustered-mcnemar": { "rejections": 466, "power": 0.0466, "standardError": 0.00210781 },
+          "paired-normal": { "rejections": 626, "power": 0.0626, "standardError": 0.00242242 },
+          "paired-t": { "rejections": 498, "power": 0.0498, "standardError": 0.00217532 }
+        },
+        "fixRate": { "a": 0.300975, "b": 0.300286 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "majority": 0.01517111, "sign": 0.02824417 },
+      "monteCarlo": {
+        "seed": "7040880414818086708",
+        "power": {
+          "majority": { "rejections": 154, "power": 0.0154, "standardError": 0.00123137 },
+          "each-run": { "rejections": 303, "power": 0.0303, "standardError": 0.00171412 },
+          "sign": { "rejections": 272, "power": 0.0272, "standardError": 0.00162666 },
+          "wilcoxon": { "rejections": 353, "power": 0.0353, "standardError": 0.00184537 },
+          "clustered-mcnemar": { "rejections": 517, "power": 0.0517, "standardError": 0.00221421 },
+          "paired-normal": { "rejections": 633, "power": 0.0633, "standardError": 0.00243502 },
+          "paired-t": { "rejections": 528, "power": 0.0528, "standardError": 0.00223634 }
+        },
+        "fixRate": { "a": 0.30035, "b": 0.30095222 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "majority": 0.01068619, "sign": 0.03008635 },
+      "monteCarlo": {
+        "seed": "7042573662725153198",
+        "power": {
+          "majority": { "rejections": 136, "power": 0.0136, "standardError": 0.00115823 },
+          "each-run": { "rejections": 349, "power": 0.0349, "standardError": 0.00183527 },
+          "sign": { "rejections": 315, "power": 0.0315, "standardError": 0.00174665 },
+          "wilcoxon": { "rejections": 436, "power": 0.0436, "standardError": 0.00204203 },
+          "clustered-mcnemar": { "rejections": 502, "power": 0.0502, "standardError": 0.00218357 },
+          "paired-normal": { "rejections": 613, "power": 0.0613, "standardError": 0.0023988 },
+          "paired-t": { "rejections": 518, "power": 0.0518, "standardError": 0.00221623 }
+        },
+        "fixRate": { "a": 0.30075267, "b": 0.30033533 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "majority": 0.02054072, "sign": 0.0294934 },
+      "monteCarlo": {
+        "seed": "12038643012402453295",
+        "power": {
+          "majority": { "rejections": 214, "power": 0.0214, "standardError": 0.00144714 },
+          "each-run": { "rejections": 363, "power": 0.0363, "standardError": 0.00187036 },
+          "sign": { "rejections": 311, "power": 0.0311, "standardError": 0.00173588 },
+          "wilcoxon": { "rejections": 408, "power": 0.0408, "standardError": 0.00197827 },
+          "clustered-mcnemar": { "rejections": 512, "power": 0.0512, "standardError": 0.00220405 },
+          "paired-normal": { "rejections": 604, "power": 0.0604, "standardError": 0.00238226 },
+          "paired-t": { "rejections": 513, "power": 0.0513, "standardError": 0.00220609 }
+        },
+        "fixRate": { "a": 0.2997375, "b": 0.3002775 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "majority": 0.01686903, "sign": 0.02942499 },
+      "monteCarlo": {
+        "seed": "12044558384961093125",
+        "power": {
+          "majority": { "rejections": 162, "power": 0.0162, "standardError": 0.00126244 },
+          "each-run": { "rejections": 360, "power": 0.036, "standardError": 0.0018629 },
+          "sign": { "rejections": 292, "power": 0.0292, "standardError": 0.00168367 },
+          "wilcoxon": { "rejections": 446, "power": 0.0446, "standardError": 0.00206424 },
+          "clustered-mcnemar": { "rejections": 471, "power": 0.0471, "standardError": 0.00211853 },
+          "paired-normal": { "rejections": 555, "power": 0.0555, "standardError": 0.00228954 },
+          "paired-t": { "rejections": 481, "power": 0.0481, "standardError": 0.00213978 }
+        },
+        "fixRate": { "a": 0.299059, "b": 0.299244 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 48,
+      "runs": 3,
+      "exact": { "majority": 0.02298668, "sign": 0.02953006 },
+      "monteCarlo": {
+        "seed": "15354402298080168839",
+        "power": {
+          "majority": { "rejections": 252, "power": 0.0252, "standardError": 0.00156732 },
+          "each-run": { "rejections": 357, "power": 0.0357, "standardError": 0.00185541 },
+          "sign": { "rejections": 298, "power": 0.0298, "standardError": 0.00170035 },
+          "wilcoxon": { "rejections": 428, "power": 0.0428, "standardError": 0.00202406 },
+          "clustered-mcnemar": { "rejections": 487, "power": 0.0487, "standardError": 0.0021524 },
+          "paired-normal": { "rejections": 556, "power": 0.0556, "standardError": 0.00229148 },
+          "paired-t": { "rejections": 491, "power": 0.0491, "standardError": 0.00216077 }
+        },
+        "fixRate": { "a": 0.29881042, "b": 0.29924931 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 48,
+      "runs": 5,
+      "exact": { "majority": 0.02015794, "sign": 0.03026939 },
+      "monteCarlo": {
+        "seed": "15360036195661986653",
+        "power": {
+          "majority": { "rejections": 185, "power": 0.0185, "standardError": 0.00134751 },
+          "each-run": { "rejections": 381, "power": 0.0381, "standardError": 0.00191438 },
+          "sign": { "rejections": 317, "power": 0.0317, "standardError": 0.001752 },
+          "wilcoxon": { "rejections": 481, "power": 0.0481, "standardError": 0.00213978 },
+          "clustered-mcnemar": { "rejections": 490, "power": 0.049, "standardError": 0.00215868 },
+          "paired-normal": { "rejections": 574, "power": 0.0574, "standardError": 0.00232605 },
+          "paired-t": { "rejections": 497, "power": 0.0497, "standardError": 0.00217324 }
+        },
+        "fixRate": { "a": 0.29944417, "b": 0.29934458 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 60,
+      "runs": 3,
+      "exact": { "majority": 0.02582132, "sign": 0.0308411 },
+      "monteCarlo": {
+        "seed": "17485503782071154201",
+        "power": {
+          "majority": { "rejections": 272, "power": 0.0272, "standardError": 0.00162666 },
+          "each-run": { "rejections": 371, "power": 0.0371, "standardError": 0.00189007 },
+          "sign": { "rejections": 321, "power": 0.0321, "standardError": 0.00176266 },
+          "wilcoxon": { "rejections": 454, "power": 0.0454, "standardError": 0.0020818 },
+          "clustered-mcnemar": { "rejections": 497, "power": 0.0497, "standardError": 0.00217324 },
+          "paired-normal": { "rejections": 555, "power": 0.0555, "standardError": 0.00228954 },
+          "paired-t": { "rejections": 503, "power": 0.0503, "standardError": 0.00218563 }
+        },
+        "fixRate": { "a": 0.29996667, "b": 0.29981222 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 60,
+      "runs": 5,
+      "exact": { "majority": 0.02322848, "sign": 0.03334959 },
+      "monteCarlo": {
+        "seed": "17487469708862017019",
+        "power": {
+          "majority": { "rejections": 230, "power": 0.023, "standardError": 0.00149903 },
+          "each-run": { "rejections": 356, "power": 0.0356, "standardError": 0.00185291 },
+          "sign": { "rejections": 309, "power": 0.0309, "standardError": 0.00173047 },
+          "wilcoxon": { "rejections": 456, "power": 0.0456, "standardError": 0.00208616 },
+          "clustered-mcnemar": { "rejections": 467, "power": 0.0467, "standardError": 0.00210996 },
+          "paired-normal": { "rejections": 512, "power": 0.0512, "standardError": 0.00220405 },
+          "paired-t": { "rejections": 471, "power": 0.0471, "standardError": 0.00211853 }
+        },
+        "fixRate": { "a": 0.29965767, "b": 0.29927733 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "majority": 0.00779332, "sign": 0.02315112 },
+      "monteCarlo": {
+        "seed": "679182593247557748",
+        "power": {
+          "majority": { "rejections": 82, "power": 0.0082, "standardError": 0.00090182 },
+          "each-run": { "rejections": 342, "power": 0.0342, "standardError": 0.00181743 },
+          "sign": { "rejections": 241, "power": 0.0241, "standardError": 0.0015336 },
+          "wilcoxon": { "rejections": 283, "power": 0.0283, "standardError": 0.00165829 },
+          "clustered-mcnemar": { "rejections": 475, "power": 0.0475, "standardError": 0.00212706 },
+          "paired-normal": { "rejections": 643, "power": 0.0643, "standardError": 0.00245287 },
+          "paired-t": { "rejections": 507, "power": 0.0507, "standardError": 0.00219384 }
+        },
+        "fixRate": { "a": 0.29947667, "b": 0.29933833 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "majority": 0.00504272, "sign": 0.02450157 },
+      "monteCarlo": {
+        "seed": "681157316131446254",
+        "power": {
+          "majority": { "rejections": 64, "power": 0.0064, "standardError": 0.00079744 },
+          "each-run": { "rejections": 481, "power": 0.0481, "standardError": 0.00213978 },
+          "sign": { "rejections": 248, "power": 0.0248, "standardError": 0.00155515 },
+          "wilcoxon": { "rejections": 379, "power": 0.0379, "standardError": 0.00190954 },
+          "clustered-mcnemar": { "rejections": 477, "power": 0.0477, "standardError": 0.00213131 },
+          "paired-normal": { "rejections": 630, "power": 0.063, "standardError": 0.00242963 },
+          "paired-t": { "rejections": 506, "power": 0.0506, "standardError": 0.00219179 }
+        },
+        "fixRate": { "a": 0.300929, "b": 0.300329 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "majority": 0.01659178, "sign": 0.02871408 },
+      "monteCarlo": {
+        "seed": "17241184878779599341",
+        "power": {
+          "majority": { "rejections": 179, "power": 0.0179, "standardError": 0.00132588 },
+          "each-run": { "rejections": 416, "power": 0.0416, "standardError": 0.00199673 },
+          "sign": { "rejections": 305, "power": 0.0305, "standardError": 0.00171959 },
+          "wilcoxon": { "rejections": 385, "power": 0.0385, "standardError": 0.001924 },
+          "clustered-mcnemar": { "rejections": 530, "power": 0.053, "standardError": 0.00224033 },
+          "paired-normal": { "rejections": 660, "power": 0.066, "standardError": 0.00248282 },
+          "paired-t": { "rejections": 542, "power": 0.0542, "standardError": 0.00226412 }
+        },
+        "fixRate": { "a": 0.29954444, "b": 0.29903556 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "majority": 0.01317564, "sign": 0.03002608 },
+      "monteCarlo": {
+        "seed": "17235269506220959511",
+        "power": {
+          "majority": { "rejections": 113, "power": 0.0113, "standardError": 0.00105699 },
+          "each-run": { "rejections": 540, "power": 0.054, "standardError": 0.00226018 },
+          "sign": { "rejections": 316, "power": 0.0316, "standardError": 0.00174933 },
+          "wilcoxon": { "rejections": 456, "power": 0.0456, "standardError": 0.00208616 },
+          "clustered-mcnemar": { "rejections": 499, "power": 0.0499, "standardError": 0.00217738 },
+          "paired-normal": { "rejections": 595, "power": 0.0595, "standardError": 0.00236558 },
+          "paired-t": { "rejections": 514, "power": 0.0514, "standardError": 0.00220812 }
+        },
+        "fixRate": { "a": 0.30018733, "b": 0.30006133 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "majority": 0.02151826, "sign": 0.02939968 },
+      "monteCarlo": {
+        "seed": "10433332692737880974",
+        "power": {
+          "majority": { "rejections": 208, "power": 0.0208, "standardError": 0.00142714 },
+          "each-run": { "rejections": 435, "power": 0.0435, "standardError": 0.0020398 },
+          "sign": { "rejections": 293, "power": 0.0293, "standardError": 0.00168646 },
+          "wilcoxon": { "rejections": 431, "power": 0.0431, "standardError": 0.00203082 },
+          "clustered-mcnemar": { "rejections": 497, "power": 0.0497, "standardError": 0.00217324 },
+          "paired-normal": { "rejections": 601, "power": 0.0601, "standardError": 0.00237672 },
+          "paired-t": { "rejections": 500, "power": 0.05, "standardError": 0.00217945 }
+        },
+        "fixRate": { "a": 0.29965667, "b": 0.29986 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "majority": 0.01903146, "sign": 0.02955714 },
+      "monteCarlo": {
+        "seed": "10431357969853992468",
+        "power": {
+          "majority": { "rejections": 167, "power": 0.0167, "standardError": 0.00128145 },
+          "each-run": { "rejections": 525, "power": 0.0525, "standardError": 0.00223033 },
+          "sign": { "rejections": 308, "power": 0.0308, "standardError": 0.00172775 },
+          "wilcoxon": { "rejections": 435, "power": 0.0435, "standardError": 0.0020398 },
+          "clustered-mcnemar": { "rejections": 446, "power": 0.0446, "standardError": 0.00206424 },
+          "paired-normal": { "rejections": 525, "power": 0.0525, "standardError": 0.00223033 },
+          "paired-t": { "rejections": 454, "power": 0.0454, "standardError": 0.0020818 }
+        },
+        "fixRate": { "a": 0.2997975, "b": 0.300533 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 3,
+      "exact": { "majority": 0.02378948, "sign": 0.02962868 },
+      "monteCarlo": {
+        "seed": "4061202008999435158",
+        "power": {
+          "majority": { "rejections": 233, "power": 0.0233, "standardError": 0.00150855 },
+          "each-run": { "rejections": 426, "power": 0.0426, "standardError": 0.00201954 },
+          "sign": { "rejections": 286, "power": 0.0286, "standardError": 0.00166679 },
+          "wilcoxon": { "rejections": 412, "power": 0.0412, "standardError": 0.00198753 },
+          "clustered-mcnemar": { "rejections": 463, "power": 0.0463, "standardError": 0.00210134 },
+          "paired-normal": { "rejections": 545, "power": 0.0545, "standardError": 0.00227002 },
+          "paired-t": { "rejections": 468, "power": 0.0468, "standardError": 0.0021121 }
+        },
+        "fixRate": { "a": 0.30022083, "b": 0.30024167 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 5,
+      "exact": { "majority": 0.02182962, "sign": 0.030457 },
+      "monteCarlo": {
+        "seed": "4059508761092368668",
+        "power": {
+          "majority": { "rejections": 237, "power": 0.0237, "standardError": 0.00152113 },
+          "each-run": { "rejections": 578, "power": 0.0578, "standardError": 0.00233365 },
+          "sign": { "rejections": 299, "power": 0.0299, "standardError": 0.00170311 },
+          "wilcoxon": { "rejections": 478, "power": 0.0478, "standardError": 0.00213343 },
+          "clustered-mcnemar": { "rejections": 488, "power": 0.0488, "standardError": 0.0021545 },
+          "paired-normal": { "rejections": 554, "power": 0.0554, "standardError": 0.00228759 },
+          "paired-t": { "rejections": 494, "power": 0.0494, "standardError": 0.00216702 }
+        },
+        "fixRate": { "a": 0.30050875, "b": 0.29984333 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 3,
+      "exact": { "majority": 0.02674109, "sign": 0.03113983 },
+      "monteCarlo": {
+        "seed": "12431454477847275072",
+        "power": {
+          "majority": { "rejections": 248, "power": 0.0248, "standardError": 0.00155515 },
+          "each-run": { "rejections": 475, "power": 0.0475, "standardError": 0.00212706 },
+          "sign": { "rejections": 334, "power": 0.0334, "standardError": 0.00179679 },
+          "wilcoxon": { "rejections": 489, "power": 0.0489, "standardError": 0.00215659 },
+          "clustered-mcnemar": { "rejections": 521, "power": 0.0521, "standardError": 0.00222229 },
+          "paired-normal": { "rejections": 576, "power": 0.0576, "standardError": 0.00232985 },
+          "paired-t": { "rejections": 534, "power": 0.0534, "standardError": 0.0022483 }
+        },
+        "fixRate": { "a": 0.29945556, "b": 0.29960222 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 5,
+      "exact": { "majority": 0.02463323, "sign": 0.03385534 },
+      "monteCarlo": {
+        "seed": "12425829376358482946",
+        "power": {
+          "majority": { "rejections": 242, "power": 0.0242, "standardError": 0.0015367 },
+          "each-run": { "rejections": 557, "power": 0.0557, "standardError": 0.00229341 },
+          "sign": { "rejections": 305, "power": 0.0305, "standardError": 0.00171959 },
+          "wilcoxon": { "rejections": 460, "power": 0.046, "standardError": 0.00209485 },
+          "clustered-mcnemar": { "rejections": 458, "power": 0.0458, "standardError": 0.00209051 },
+          "paired-normal": { "rejections": 515, "power": 0.0515, "standardError": 0.00221015 },
+          "paired-t": { "rejections": 470, "power": 0.047, "standardError": 0.00211639 }
+        },
+        "fixRate": { "a": 0.300244, "b": 0.30016367 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "majority": 0.01058301, "sign": 0.02355844 },
+      "monteCarlo": {
+        "seed": "6125581018196596742",
+        "power": {
+          "majority": { "rejections": 106, "power": 0.0106, "standardError": 0.00102409 },
+          "each-run": { "rejections": 565, "power": 0.0565, "standardError": 0.00230885 },
+          "sign": { "rejections": 229, "power": 0.0229, "standardError": 0.00149585 },
+          "wilcoxon": { "rejections": 342, "power": 0.0342, "standardError": 0.00181743 },
+          "clustered-mcnemar": { "rejections": 490, "power": 0.049, "standardError": 0.00215868 },
+          "paired-normal": { "rejections": 638, "power": 0.0638, "standardError": 0.00244396 },
+          "paired-t": { "rejections": 519, "power": 0.0519, "standardError": 0.00221825 }
+        },
+        "fixRate": { "a": 0.30008167, "b": 0.29978333 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "majority": 0.00862327, "sign": 0.02500027 },
+      "monteCarlo": {
+        "seed": "6123606295312708236",
+        "power": {
+          "majority": { "rejections": 74, "power": 0.0074, "standardError": 0.00085704 },
+          "each-run": { "rejections": 874, "power": 0.0874, "standardError": 0.0028242 },
+          "sign": { "rejections": 238, "power": 0.0238, "standardError": 0.00152426 },
+          "wilcoxon": { "rejections": 403, "power": 0.0403, "standardError": 0.00196662 },
+          "clustered-mcnemar": { "rejections": 447, "power": 0.0447, "standardError": 0.00206644 },
+          "paired-normal": { "rejections": 630, "power": 0.063, "standardError": 0.00242963 },
+          "paired-t": { "rejections": 492, "power": 0.0492, "standardError": 0.00216285 }
+        },
+        "fixRate": { "a": 0.299517, "b": 0.299189 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "majority": 0.01915815, "sign": 0.02944897 },
+      "monteCarlo": {
+        "seed": "2759555520873290983",
+        "power": {
+          "majority": { "rejections": 178, "power": 0.0178, "standardError": 0.00132224 },
+          "each-run": { "rejections": 553, "power": 0.0553, "standardError": 0.00228565 },
+          "sign": { "rejections": 302, "power": 0.0302, "standardError": 0.00171137 },
+          "wilcoxon": { "rejections": 410, "power": 0.041, "standardError": 0.0019829 },
+          "clustered-mcnemar": { "rejections": 476, "power": 0.0476, "standardError": 0.00212918 },
+          "paired-normal": { "rejections": 560, "power": 0.056, "standardError": 0.00229922 },
+          "paired-t": { "rejections": 485, "power": 0.0485, "standardError": 0.0021482 }
+        },
+        "fixRate": { "a": 0.29882778, "b": 0.29959 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "majority": 0.01743147, "sign": 0.02970772 },
+      "monteCarlo": {
+        "seed": "2765189418455108797",
+        "power": {
+          "majority": { "rejections": 175, "power": 0.0175, "standardError": 0.00131125 },
+          "each-run": { "rejections": 973, "power": 0.0973, "standardError": 0.00296366 },
+          "sign": { "rejections": 285, "power": 0.0285, "standardError": 0.00166396 },
+          "wilcoxon": { "rejections": 490, "power": 0.049, "standardError": 0.00215868 },
+          "clustered-mcnemar": { "rejections": 503, "power": 0.0503, "standardError": 0.00218563 },
+          "paired-normal": { "rejections": 601, "power": 0.0601, "standardError": 0.00237672 },
+          "paired-t": { "rejections": 516, "power": 0.0516, "standardError": 0.00221218 }
+        },
+        "fixRate": { "a": 0.29928067, "b": 0.30014867 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "majority": 0.02318064, "sign": 0.02928747 },
+      "monteCarlo": {
+        "seed": "279665830074387724",
+        "power": {
+          "majority": { "rejections": 214, "power": 0.0214, "standardError": 0.00144714 },
+          "each-run": { "rejections": 605, "power": 0.0605, "standardError": 0.00238411 },
+          "sign": { "rejections": 277, "power": 0.0277, "standardError": 0.00164112 },
+          "wilcoxon": { "rejections": 409, "power": 0.0409, "standardError": 0.00198059 },
+          "clustered-mcnemar": { "rejections": 446, "power": 0.0446, "standardError": 0.00206424 },
+          "paired-normal": { "rejections": 536, "power": 0.0536, "standardError": 0.00225227 },
+          "paired-t": { "rejections": 453, "power": 0.0453, "standardError": 0.00207961 }
+        },
+        "fixRate": { "a": 0.3001775, "b": 0.29921583 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "majority": 0.02206852, "sign": 0.02978457 },
+      "monteCarlo": {
+        "seed": "281640552958276230",
+        "power": {
+          "majority": { "rejections": 211, "power": 0.0211, "standardError": 0.00143718 },
+          "each-run": { "rejections": 1022, "power": 0.1022, "standardError": 0.00302911 },
+          "sign": { "rejections": 295, "power": 0.0295, "standardError": 0.00169203 },
+          "wilcoxon": { "rejections": 502, "power": 0.0502, "standardError": 0.00218357 },
+          "clustered-mcnemar": { "rejections": 492, "power": 0.0492, "standardError": 0.00216285 },
+          "paired-normal": { "rejections": 570, "power": 0.057, "standardError": 0.00231843 },
+          "paired-t": { "rejections": 501, "power": 0.0501, "standardError": 0.00218151 }
+        },
+        "fixRate": { "a": 0.2991675, "b": 0.299738 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 48,
+      "runs": 3,
+      "exact": { "majority": 0.02544328, "sign": 0.02983634 },
+      "monteCarlo": {
+        "seed": "1567996172017919892",
+        "power": {
+          "majority": { "rejections": 256, "power": 0.0256, "standardError": 0.00157939 },
+          "each-run": { "rejections": 637, "power": 0.0637, "standardError": 0.00244218 },
+          "sign": { "rejections": 296, "power": 0.0296, "standardError": 0.00169481 },
+          "wilcoxon": { "rejections": 440, "power": 0.044, "standardError": 0.00205095 },
+          "clustered-mcnemar": { "rejections": 462, "power": 0.0462, "standardError": 0.00209918 },
+          "paired-normal": { "rejections": 530, "power": 0.053, "standardError": 0.00224033 },
+          "paired-t": { "rejections": 470, "power": 0.047, "standardError": 0.00211639 }
+        },
+        "fixRate": { "a": 0.30039028, "b": 0.30099167 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 48,
+      "runs": 5,
+      "exact": { "majority": 0.02428557, "sign": 0.03087313 },
+      "monteCarlo": {
+        "seed": "1569970894901808398",
+        "power": {
+          "majority": { "rejections": 242, "power": 0.0242, "standardError": 0.0015367 },
+          "each-run": { "rejections": 1006, "power": 0.1006, "standardError": 0.00300798 },
+          "sign": { "rejections": 317, "power": 0.0317, "standardError": 0.001752 },
+          "wilcoxon": { "rejections": 490, "power": 0.049, "standardError": 0.00215868 },
+          "clustered-mcnemar": { "rejections": 502, "power": 0.0502, "standardError": 0.00218357 },
+          "paired-normal": { "rejections": 582, "power": 0.0582, "standardError": 0.00234121 },
+          "paired-t": { "rejections": 511, "power": 0.0511, "standardError": 0.00220202 }
+        },
+        "fixRate": { "a": 0.29967, "b": 0.29959917 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 60,
+      "runs": 3,
+      "exact": { "majority": 0.0284402, "sign": 0.03181356 },
+      "monteCarlo": {
+        "seed": "2987467323479962970",
+        "power": {
+          "majority": { "rejections": 300, "power": 0.03, "standardError": 0.00170587 },
+          "each-run": { "rejections": 679, "power": 0.0679, "standardError": 0.00251574 },
+          "sign": { "rejections": 333, "power": 0.0333, "standardError": 0.00179419 },
+          "wilcoxon": { "rejections": 473, "power": 0.0473, "standardError": 0.0021228 },
+          "clustered-mcnemar": { "rejections": 508, "power": 0.0508, "standardError": 0.00219589 },
+          "paired-normal": { "rejections": 559, "power": 0.0559, "standardError": 0.00229729 },
+          "paired-t": { "rejections": 513, "power": 0.0513, "standardError": 0.00220609 }
+        },
+        "fixRate": { "a": 0.30102278, "b": 0.30064389 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 60,
+      "runs": 5,
+      "exact": { "majority": 0.0273065, "sign": 0.03457209 },
+      "monteCarlo": {
+        "seed": "2993092424968755096",
+        "power": {
+          "majority": { "rejections": 256, "power": 0.0256, "standardError": 0.00157939 },
+          "each-run": { "rejections": 1032, "power": 0.1032, "standardError": 0.0030422 },
+          "sign": { "rejections": 335, "power": 0.0335, "standardError": 0.00179938 },
+          "wilcoxon": { "rejections": 474, "power": 0.0474, "standardError": 0.00212493 },
+          "clustered-mcnemar": { "rejections": 476, "power": 0.0476, "standardError": 0.00212918 },
+          "paired-normal": { "rejections": 547, "power": 0.0547, "standardError": 0.00227394 },
+          "paired-t": { "rejections": 491, "power": 0.0491, "standardError": 0.00216077 }
+        },
+        "fixRate": { "a": 0.29978033, "b": 0.30013167 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "majority": 0.05719103, "sign": 0.13274238 },
+      "monteCarlo": {
+        "seed": "13202164648225043233",
+        "power": {
+          "majority": { "rejections": 551, "power": 0.0551, "standardError": 0.00228175 },
+          "each-run": { "rejections": 1990, "power": 0.199, "standardError": 0.00399248 },
+          "sign": { "rejections": 1285, "power": 0.1285, "standardError": 0.00334646 },
+          "wilcoxon": { "rejections": 1720, "power": 0.172, "standardError": 0.0037738 },
+          "clustered-mcnemar": { "rejections": 2195, "power": 0.2195, "standardError": 0.00413908 },
+          "paired-normal": { "rejections": 2556, "power": 0.2556, "standardError": 0.00436198 },
+          "paired-t": { "rejections": 2253, "power": 0.2253, "standardError": 0.0041778 }
+        },
+        "fixRate": { "a": 0.30035333, "b": 0.399075 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "majority": 0.05932, "sign": 0.19557128 },
+      "monteCarlo": {
+        "seed": "13204130575015906051",
+        "power": {
+          "majority": { "rejections": 596, "power": 0.0596, "standardError": 0.00236744 },
+          "each-run": { "rejections": 3486, "power": 0.3486, "standardError": 0.00476527 },
+          "sign": { "rejections": 1900, "power": 0.19, "standardError": 0.00392301 },
+          "wilcoxon": { "rejections": 2895, "power": 0.2895, "standardError": 0.0045353 },
+          "clustered-mcnemar": { "rejections": 3145, "power": 0.3145, "standardError": 0.00464316 },
+          "paired-normal": { "rejections": 3682, "power": 0.3682, "standardError": 0.00482316 },
+          "paired-t": { "rejections": 3283, "power": 0.3283, "standardError": 0.00469595 }
+        },
+        "fixRate": { "a": 0.300421, "b": 0.400519 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "majority": 0.1266322, "sign": 0.22719499 },
+      "monteCarlo": {
+        "seed": "8053164663500121032",
+        "power": {
+          "majority": { "rejections": 1305, "power": 0.1305, "standardError": 0.00336853 },
+          "each-run": { "rejections": 3118, "power": 0.3118, "standardError": 0.00463229 },
+          "sign": { "rejections": 2257, "power": 0.2257, "standardError": 0.00418042 },
+          "wilcoxon": { "rejections": 2958, "power": 0.2958, "standardError": 0.00456402 },
+          "clustered-mcnemar": { "rejections": 3304, "power": 0.3304, "standardError": 0.00470357 },
+          "paired-normal": { "rejections": 3670, "power": 0.367, "standardError": 0.00481987 },
+          "paired-t": { "rejections": 3357, "power": 0.3357, "standardError": 0.00472235 }
+        },
+        "fixRate": { "a": 0.29936444, "b": 0.39989778 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "majority": 0.14831313, "sign": 0.32004632 },
+      "monteCarlo": {
+        "seed": "8047539562011328906",
+        "power": {
+          "majority": { "rejections": 1525, "power": 0.1525, "standardError": 0.00359505 },
+          "each-run": { "rejections": 5030, "power": 0.503, "standardError": 0.00499991 },
+          "sign": { "rejections": 3123, "power": 0.3123, "standardError": 0.00463431 },
+          "wilcoxon": { "rejections": 4441, "power": 0.4441, "standardError": 0.00496865 },
+          "clustered-mcnemar": { "rejections": 4580, "power": 0.458, "standardError": 0.00498233 },
+          "paired-normal": { "rejections": 4946, "power": 0.4946, "standardError": 0.00499971 },
+          "paired-t": { "rejections": 4615, "power": 0.4615, "standardError": 0.00498516 }
+        },
+        "fixRate": { "a": 0.300768, "b": 0.40005467 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "majority": 0.19026157, "sign": 0.29968199 },
+      "monteCarlo": {
+        "seed": "8769276182333709931",
+        "power": {
+          "majority": { "rejections": 1951, "power": 0.1951, "standardError": 0.00396278 },
+          "each-run": { "rejections": 4132, "power": 0.4132, "standardError": 0.00492408 },
+          "sign": { "rejections": 2986, "power": 0.2986, "standardError": 0.00457644 },
+          "wilcoxon": { "rejections": 3943, "power": 0.3943, "standardError": 0.004887 },
+          "clustered-mcnemar": { "rejections": 4197, "power": 0.4197, "standardError": 0.0049351 },
+          "paired-normal": { "rejections": 4536, "power": 0.4536, "standardError": 0.00497842 },
+          "paired-t": { "rejections": 4221, "power": 0.4221, "standardError": 0.00493894 }
+        },
+        "fixRate": { "a": 0.29997083, "b": 0.40004167 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "majority": 0.23257846, "sign": 0.4267167 },
+      "monteCarlo": {
+        "seed": "8767310255542847113",
+        "power": {
+          "majority": { "rejections": 2363, "power": 0.2363, "standardError": 0.00424809 },
+          "each-run": { "rejections": 6309, "power": 0.6309, "standardError": 0.00482561 },
+          "sign": { "rejections": 4317, "power": 0.4317, "standardError": 0.00495313 },
+          "wilcoxon": { "rejections": 5818, "power": 0.5818, "standardError": 0.00493263 },
+          "clustered-mcnemar": { "rejections": 5931, "power": 0.5931, "standardError": 0.00491256 },
+          "paired-normal": { "rejections": 6158, "power": 0.6158, "standardError": 0.00486406 },
+          "paired-t": { "rejections": 5966, "power": 0.5966, "standardError": 0.0049058 }
+        },
+        "fixRate": { "a": 0.3008005, "b": 0.401105 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 3,
+      "exact": { "majority": 0.24237327, "sign": 0.36261287 },
+      "monteCarlo": {
+        "seed": "999031351116860099",
+        "power": {
+          "majority": { "rejections": 2438, "power": 0.2438, "standardError": 0.00429373 },
+          "each-run": { "rejections": 4864, "power": 0.4864, "standardError": 0.00499815 },
+          "sign": { "rejections": 3627, "power": 0.3627, "standardError": 0.00480779 },
+          "wilcoxon": { "rejections": 4715, "power": 0.4715, "standardError": 0.00499187 },
+          "clustered-mcnemar": { "rejections": 4876, "power": 0.4876, "standardError": 0.00499846 },
+          "paired-normal": { "rejections": 5159, "power": 0.5159, "standardError": 0.00499747 },
+          "paired-t": { "rejections": 4909, "power": 0.4909, "standardError": 0.00499917 }
+        },
+        "fixRate": { "a": 0.29998681, "b": 0.39942917 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 5,
+      "exact": { "majority": 0.29679979, "sign": 0.51093773 },
+      "monteCarlo": {
+        "seed": "997065424325997281",
+        "power": {
+          "majority": { "rejections": 2998, "power": 0.2998, "standardError": 0.0045817 },
+          "each-run": { "rejections": 7100, "power": 0.71, "standardError": 0.00453762 },
+          "sign": { "rejections": 5124, "power": 0.5124, "standardError": 0.00499846 },
+          "wilcoxon": { "rejections": 6661, "power": 0.6661, "standardError": 0.00471604 },
+          "clustered-mcnemar": { "rejections": 6733, "power": 0.6733, "standardError": 0.00469007 },
+          "paired-normal": { "rejections": 6978, "power": 0.6978, "standardError": 0.00459211 },
+          "paired-t": { "rejections": 6768, "power": 0.6768, "standardError": 0.00467698 }
+        },
+        "fixRate": { "a": 0.29938667, "b": 0.39970917 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 3,
+      "exact": { "majority": 0.32069799, "sign": 0.45999798 },
+      "monteCarlo": {
+        "seed": "7939502079781686005",
+        "power": {
+          "majority": { "rejections": 3231, "power": 0.3231, "standardError": 0.00467661 },
+          "each-run": { "rejections": 5949, "power": 0.5949, "standardError": 0.00490911 },
+          "sign": { "rejections": 4710, "power": 0.471, "standardError": 0.00499158 },
+          "wilcoxon": { "rejections": 5841, "power": 0.5841, "standardError": 0.00492876 },
+          "clustered-mcnemar": { "rejections": 5969, "power": 0.5969, "standardError": 0.00490521 },
+          "paired-normal": { "rejections": 6132, "power": 0.6132, "standardError": 0.00487017 },
+          "paired-t": { "rejections": 5999, "power": 0.5999, "standardError": 0.00489918 }
+        },
+        "fixRate": { "a": 0.29948056, "b": 0.39992778 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 5,
+      "exact": { "majority": 0.39306786, "sign": 0.63270062 },
+      "monteCarlo": {
+        "seed": "7933868182199868191",
+        "power": {
+          "majority": { "rejections": 3923, "power": 0.3923, "standardError": 0.00488263 },
+          "each-run": { "rejections": 8040, "power": 0.804, "standardError": 0.00396969 },
+          "sign": { "rejections": 6274, "power": 0.6274, "standardError": 0.00483497 },
+          "wilcoxon": { "rejections": 7629, "power": 0.7629, "standardError": 0.00425304 },
+          "clustered-mcnemar": { "rejections": 7695, "power": 0.7695, "standardError": 0.00421153 },
+          "paired-normal": { "rejections": 7836, "power": 0.7836, "standardError": 0.0041179 },
+          "paired-t": { "rejections": 7722, "power": 0.7722, "standardError": 0.00419413 }
+        },
+        "fixRate": { "a": 0.299995, "b": 0.39967733 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "majority": 0.1419991, "sign": 0.28623984 },
+      "monteCarlo": {
+        "seed": "7438446663782819950",
+        "power": {
+          "majority": { "rejections": 1403, "power": 0.1403, "standardError": 0.00347298 },
+          "each-run": { "rejections": 4077, "power": 0.4077, "standardError": 0.00491407 },
+          "sign": { "rejections": 2758, "power": 0.2758, "standardError": 0.00446917 },
+          "wilcoxon": { "rejections": 3607, "power": 0.3607, "standardError": 0.00480204 },
+          "clustered-mcnemar": { "rejections": 4232, "power": 0.4232, "standardError": 0.00494067 },
+          "paired-normal": { "rejections": 4725, "power": 0.4725, "standardError": 0.00499243 },
+          "paired-t": { "rejections": 4317, "power": 0.4317, "standardError": 0.00495313 }
+        },
+        "fixRate": { "a": 0.30110333, "b": 0.44921667 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "majority": 0.16376898, "sign": 0.42123917 },
+      "monteCarlo": {
+        "seed": "7436471940898931444",
+        "power": {
+          "majority": { "rejections": 1655, "power": 0.1655, "standardError": 0.00371631 },
+          "each-run": { "rejections": 6519, "power": 0.6519, "standardError": 0.00476368 },
+          "sign": { "rejections": 4183, "power": 0.4183, "standardError": 0.0049328 },
+          "wilcoxon": { "rejections": 5695, "power": 0.5695, "standardError": 0.00495146 },
+          "clustered-mcnemar": { "rejections": 5971, "power": 0.5971, "standardError": 0.00490481 },
+          "paired-normal": { "rejections": 6565, "power": 0.6565, "standardError": 0.00474877 },
+          "paired-t": { "rejections": 6126, "power": 0.6126, "standardError": 0.00487156 }
+        },
+        "fixRate": { "a": 0.300251, "b": 0.450228 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "majority": 0.29422964, "sign": 0.47399294 },
+      "monteCarlo": {
+        "seed": "7655626488141082447",
+        "power": {
+          "majority": { "rejections": 3013, "power": 0.3013, "standardError": 0.00458823 },
+          "each-run": { "rejections": 5994, "power": 0.5994, "standardError": 0.0049002 },
+          "sign": { "rejections": 4732, "power": 0.4732, "standardError": 0.00499281 },
+          "wilcoxon": { "rejections": 5771, "power": 0.5771, "standardError": 0.0049402 },
+          "clustered-mcnemar": { "rejections": 6127, "power": 0.6127, "standardError": 0.00487133 },
+          "paired-normal": { "rejections": 6512, "power": 0.6512, "standardError": 0.00476591 },
+          "paired-t": { "rejections": 6189, "power": 0.6189, "standardError": 0.00485657 }
+        },
+        "fixRate": { "a": 0.29998, "b": 0.45019 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "majority": 0.36064318, "sign": 0.63272515 },
+      "monteCarlo": {
+        "seed": "7661260385722900261",
+        "power": {
+          "majority": { "rejections": 3617, "power": 0.3617, "standardError": 0.00480493 },
+          "each-run": { "rejections": 8322, "power": 0.8322, "standardError": 0.00373689 },
+          "sign": { "rejections": 6266, "power": 0.6266, "standardError": 0.00483707 },
+          "wilcoxon": { "rejections": 7816, "power": 0.7816, "standardError": 0.0041316 },
+          "clustered-mcnemar": { "rejections": 7923, "power": 0.7923, "standardError": 0.00405661 },
+          "paired-normal": { "rejections": 8184, "power": 0.8184, "standardError": 0.00385515 },
+          "paired-t": { "rejections": 7954, "power": 0.7954, "standardError": 0.00403409 }
+        },
+        "fixRate": { "a": 0.29934733, "b": 0.44906133 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "majority": 0.42692956, "sign": 0.60540278 },
+      "monteCarlo": {
+        "seed": "2657582415579893844",
+        "power": {
+          "majority": { "rejections": 4284, "power": 0.4284, "standardError": 0.00494847 },
+          "each-run": { "rejections": 7470, "power": 0.747, "standardError": 0.00434731 },
+          "sign": { "rejections": 6085, "power": 0.6085, "standardError": 0.00488086 },
+          "wilcoxon": { "rejections": 7275, "power": 0.7275, "standardError": 0.00445246 },
+          "clustered-mcnemar": { "rejections": 7465, "power": 0.7465, "standardError": 0.00435015 },
+          "paired-normal": { "rejections": 7711, "power": 0.7711, "standardError": 0.00420125 },
+          "paired-t": { "rejections": 7482, "power": 0.7482, "standardError": 0.00434047 }
+        },
+        "fixRate": { "a": 0.29968, "b": 0.45043833 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "majority": 0.5217556, "sign": 0.7765361 },
+      "monteCarlo": {
+        "seed": "2659557138463782350",
+        "power": {
+          "majority": { "rejections": 5236, "power": 0.5236, "standardError": 0.00499443 },
+          "each-run": { "rejections": 9215, "power": 0.9215, "standardError": 0.00268957 },
+          "sign": { "rejections": 7692, "power": 0.7692, "standardError": 0.00421345 },
+          "wilcoxon": { "rejections": 8908, "power": 0.8908, "standardError": 0.0031189 },
+          "clustered-mcnemar": { "rejections": 8988, "power": 0.8988, "standardError": 0.00301593 },
+          "paired-normal": { "rejections": 9114, "power": 0.9114, "standardError": 0.00284166 },
+          "paired-t": { "rejections": 9000, "power": 0.9, "standardError": 0.003 }
+        },
+        "fixRate": { "a": 0.30026, "b": 0.4498025 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 3,
+      "exact": { "majority": 0.52590368, "sign": 0.69898211 },
+      "monteCarlo": {
+        "seed": "15637338754172031436",
+        "power": {
+          "majority": { "rejections": 5264, "power": 0.5264, "standardError": 0.00499303 },
+          "each-run": { "rejections": 8250, "power": 0.825, "standardError": 0.00379967 },
+          "sign": { "rejections": 6937, "power": 0.6937, "standardError": 0.00460956 },
+          "wilcoxon": { "rejections": 8101, "power": 0.8101, "standardError": 0.00392222 },
+          "clustered-mcnemar": { "rejections": 8245, "power": 0.8245, "standardError": 0.00380394 },
+          "paired-normal": { "rejections": 8396, "power": 0.8396, "standardError": 0.00366977 },
+          "paired-t": { "rejections": 8270, "power": 0.827, "standardError": 0.00378247 }
+        },
+        "fixRate": { "a": 0.29964028, "b": 0.44946042 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 5,
+      "exact": { "majority": 0.6288516, "sign": 0.85780953 },
+      "monteCarlo": {
+        "seed": "15639313477055919942",
+        "power": {
+          "majority": { "rejections": 6310, "power": 0.631, "standardError": 0.00482534 },
+          "each-run": { "rejections": 9622, "power": 0.9622, "standardError": 0.00190712 },
+          "sign": { "rejections": 8581, "power": 0.8581, "standardError": 0.00348948 },
+          "wilcoxon": { "rejections": 9478, "power": 0.9478, "standardError": 0.0022243 },
+          "clustered-mcnemar": { "rejections": 9514, "power": 0.9514, "standardError": 0.0021503 },
+          "paired-normal": { "rejections": 9569, "power": 0.9569, "standardError": 0.00203082 },
+          "paired-t": { "rejections": 9519, "power": 0.9519, "standardError": 0.00213978 }
+        },
+        "fixRate": { "a": 0.29927792, "b": 0.44957583 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 3,
+      "exact": { "majority": 0.64993572, "sign": 0.81164265 },
+      "monteCarlo": {
+        "seed": "12362744917998733346",
+        "power": {
+          "majority": { "rejections": 6523, "power": 0.6523, "standardError": 0.0047624 },
+          "each-run": { "rejections": 9005, "power": 0.9005, "standardError": 0.00299332 },
+          "sign": { "rejections": 8138, "power": 0.8138, "standardError": 0.00389268 },
+          "wilcoxon": { "rejections": 8943, "power": 0.8943, "standardError": 0.00307453 },
+          "clustered-mcnemar": { "rejections": 8999, "power": 0.8999, "standardError": 0.00300133 },
+          "paired-normal": { "rejections": 9064, "power": 0.9064, "standardError": 0.00291271 },
+          "paired-t": { "rejections": 9006, "power": 0.9006, "standardError": 0.00299198 }
+        },
+        "fixRate": { "a": 0.29991944, "b": 0.45031667 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 5,
+      "exact": { "majority": 0.75695774, "sign": 0.93438608 },
+      "monteCarlo": {
+        "seed": "12368370019487525472",
+        "power": {
+          "majority": { "rejections": 7549, "power": 0.7549, "standardError": 0.00430146 },
+          "each-run": { "rejections": 9857, "power": 0.9857, "standardError": 0.00118725 },
+          "sign": { "rejections": 9327, "power": 0.9327, "standardError": 0.00250541 },
+          "wilcoxon": { "rejections": 9782, "power": 0.9782, "standardError": 0.0014603 },
+          "clustered-mcnemar": { "rejections": 9789, "power": 0.9789, "standardError": 0.00143718 },
+          "paired-normal": { "rejections": 9812, "power": 0.9812, "standardError": 0.00135818 },
+          "paired-t": { "rejections": 9799, "power": 0.9799, "standardError": 0.00140342 }
+        },
+        "fixRate": { "a": 0.30012167, "b": 0.449902 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "majority": 0.28279464, "sign": 0.49026263 },
+      "monteCarlo": {
+        "seed": "2192700843764571256",
+        "power": {
+          "majority": { "rejections": 2818, "power": 0.2818, "standardError": 0.00449876 },
+          "each-run": { "rejections": 6522, "power": 0.6522, "standardError": 0.00476272 },
+          "sign": { "rejections": 4945, "power": 0.4945, "standardError": 0.0049997 },
+          "wilcoxon": { "rejections": 6006, "power": 0.6006, "standardError": 0.00489775 },
+          "clustered-mcnemar": { "rejections": 6598, "power": 0.6598, "standardError": 0.00473776 },
+          "paired-normal": { "rejections": 7038, "power": 0.7038, "standardError": 0.0045658 },
+          "paired-t": { "rejections": 6661, "power": 0.6661, "standardError": 0.00471604 }
+        },
+        "fixRate": { "a": 0.29985, "b": 0.50016 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "majority": 0.3396531, "sign": 0.67182231 },
+      "monteCarlo": {
+        "seed": "2187075742275779130",
+        "power": {
+          "majority": { "rejections": 3375, "power": 0.3375, "standardError": 0.00472857 },
+          "each-run": { "rejections": 8719, "power": 0.8719, "standardError": 0.00334201 },
+          "sign": { "rejections": 6722, "power": 0.6722, "standardError": 0.00469412 },
+          "wilcoxon": { "rejections": 8122, "power": 0.8122, "standardError": 0.00390552 },
+          "clustered-mcnemar": { "rejections": 8310, "power": 0.831, "standardError": 0.00374752 },
+          "paired-normal": { "rejections": 8677, "power": 0.8677, "standardError": 0.00338817 },
+          "paired-t": { "rejections": 8411, "power": 0.8411, "standardError": 0.00365583 }
+        },
+        "fixRate": { "a": 0.300096, "b": 0.500031 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "majority": 0.5213812, "sign": 0.72715543 },
+      "monteCarlo": {
+        "seed": "17946202083628600849",
+        "power": {
+          "majority": { "rejections": 5308, "power": 0.5308, "standardError": 0.0049905 },
+          "each-run": { "rejections": 8459, "power": 0.8459, "standardError": 0.00361045 },
+          "sign": { "rejections": 7242, "power": 0.7242, "standardError": 0.00446917 },
+          "wilcoxon": { "rejections": 8257, "power": 0.8257, "standardError": 0.00379367 },
+          "clustered-mcnemar": { "rejections": 8471, "power": 0.8471, "standardError": 0.00359891 },
+          "paired-normal": { "rejections": 8710, "power": 0.871, "standardError": 0.003352 },
+          "paired-t": { "rejections": 8513, "power": 0.8513, "standardError": 0.00355793 }
+        },
+        "fixRate": { "a": 0.30013333, "b": 0.50067778 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "majority": 0.62536841, "sign": 0.87036964 },
+      "monteCarlo": {
+        "seed": "17948168010419463667",
+        "power": {
+          "majority": { "rejections": 6192, "power": 0.6192, "standardError": 0.00485584 },
+          "each-run": { "rejections": 9687, "power": 0.9687, "standardError": 0.00174127 },
+          "sign": { "rejections": 8665, "power": 0.8665, "standardError": 0.00340114 },
+          "wilcoxon": { "rejections": 9501, "power": 0.9501, "standardError": 0.00217738 },
+          "clustered-mcnemar": { "rejections": 9557, "power": 0.9557, "standardError": 0.00205761 },
+          "paired-normal": { "rejections": 9638, "power": 0.9638, "standardError": 0.00186787 },
+          "paired-t": { "rejections": 9567, "power": 0.9567, "standardError": 0.00203532 }
+        },
+        "fixRate": { "a": 0.300056, "b": 0.499882 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "majority": 0.69298955, "sign": 0.85268794 },
+      "monteCarlo": {
+        "seed": "18373098473275159386",
+        "power": {
+          "majority": { "rejections": 7032, "power": 0.7032, "standardError": 0.00456848 },
+          "each-run": { "rejections": 9370, "power": 0.937, "standardError": 0.00242963 },
+          "sign": { "rejections": 8547, "power": 0.8547, "standardError": 0.00352403 },
+          "wilcoxon": { "rejections": 9283, "power": 0.9283, "standardError": 0.00257991 },
+          "clustered-mcnemar": { "rejections": 9340, "power": 0.934, "standardError": 0.00248282 },
+          "paired-normal": { "rejections": 9447, "power": 0.9447, "standardError": 0.00228565 },
+          "paired-t": { "rejections": 9355, "power": 0.9355, "standardError": 0.00245642 }
+        },
+        "fixRate": { "a": 0.29985583, "b": 0.5007575 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "majority": 0.79741318, "sign": 0.95399909 },
+      "monteCarlo": {
+        "seed": "18378723574763951512",
+        "power": {
+          "majority": { "rejections": 7934, "power": 0.7934, "standardError": 0.00404866 },
+          "each-run": { "rejections": 9943, "power": 0.9943, "standardError": 0.00075283 },
+          "sign": { "rejections": 9556, "power": 0.9556, "standardError": 0.00205982 },
+          "wilcoxon": { "rejections": 9894, "power": 0.9894, "standardError": 0.00102409 },
+          "clustered-mcnemar": { "rejections": 9909, "power": 0.9909, "standardError": 0.00094959 },
+          "paired-normal": { "rejections": 9922, "power": 0.9922, "standardError": 0.00087972 },
+          "paired-t": { "rejections": 9911, "power": 0.9911, "standardError": 0.00093919 }
+        },
+        "fixRate": { "a": 0.300804, "b": 0.5015875 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 3,
+      "exact": { "majority": 0.79481529, "sign": 0.91632511 },
+      "monteCarlo": {
+        "seed": "4709130444210747762",
+        "power": {
+          "majority": { "rejections": 7970, "power": 0.797, "standardError": 0.00402233 },
+          "each-run": { "rejections": 9705, "power": 0.9705, "standardError": 0.00169203 },
+          "sign": { "rejections": 9159, "power": 0.9159, "standardError": 0.00277538 },
+          "wilcoxon": { "rejections": 9624, "power": 0.9624, "standardError": 0.00190227 },
+          "clustered-mcnemar": { "rejections": 9660, "power": 0.966, "standardError": 0.00181229 },
+          "paired-normal": { "rejections": 9712, "power": 0.9712, "standardError": 0.00167244 },
+          "paired-t": { "rejections": 9666, "power": 0.9666, "standardError": 0.00179679 }
+        },
+        "fixRate": { "a": 0.29987153, "b": 0.50009167 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 5,
+      "exact": { "majority": 0.88196412, "sign": 0.98179304 },
+      "monteCarlo": {
+        "seed": "4714755545699539888",
+        "power": {
+          "majority": { "rejections": 8809, "power": 0.8809, "standardError": 0.00323906 },
+          "each-run": { "rejections": 9979, "power": 0.9979, "standardError": 0.00045778 },
+          "sign": { "rejections": 9800, "power": 0.98, "standardError": 0.0014 },
+          "wilcoxon": { "rejections": 9965, "power": 0.9965, "standardError": 0.00059057 },
+          "clustered-mcnemar": { "rejections": 9967, "power": 0.9967, "standardError": 0.00057351 },
+          "paired-normal": { "rejections": 9973, "power": 0.9973, "standardError": 0.00051891 },
+          "paired-t": { "rejections": 9969, "power": 0.9969, "standardError": 0.00055591 }
+        },
+        "fixRate": { "a": 0.30008, "b": 0.49987 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 3,
+      "exact": { "majority": 0.89047352, "sign": 0.96805762 },
+      "monteCarlo": {
+        "seed": "15665296979869584140",
+        "power": {
+          "majority": { "rejections": 8900, "power": 0.89, "standardError": 0.0031289 },
+          "each-run": { "rejections": 9919, "power": 0.9919, "standardError": 0.00089635 },
+          "sign": { "rejections": 9690, "power": 0.969, "standardError": 0.00173318 },
+          "wilcoxon": { "rejections": 9900, "power": 0.99, "standardError": 0.00099499 },
+          "clustered-mcnemar": { "rejections": 9915, "power": 0.9915, "standardError": 0.00091803 },
+          "paired-normal": { "rejections": 9925, "power": 0.9925, "standardError": 0.00086277 },
+          "paired-t": { "rejections": 9915, "power": 0.9915, "standardError": 0.00091803 }
+        },
+        "fixRate": { "a": 0.29973056, "b": 0.500025 }
+      }
+    },
+    {
+      "baseRate": 0.3,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 5,
+      "exact": { "majority": 0.95109904, "sign": 0.996039 },
+      "monteCarlo": {
+        "seed": "15667271702753472646",
+        "power": {
+          "majority": { "rejections": 9501, "power": 0.9501, "standardError": 0.00217738 },
+          "each-run": { "rejections": 9998, "power": 0.9998, "standardError": 0.00014141 },
+          "sign": { "rejections": 9965, "power": 0.9965, "standardError": 0.00059057 },
+          "wilcoxon": { "rejections": 9995, "power": 0.9995, "standardError": 0.00022355 },
+          "clustered-mcnemar": { "rejections": 9997, "power": 0.9997, "standardError": 0.00017318 },
+          "paired-normal": { "rejections": 9998, "power": 0.9998, "standardError": 0.00014141 },
+          "paired-t": { "rejections": 9998, "power": 0.9998, "standardError": 0.00014141 }
+        },
+        "fixRate": { "a": 0.30022967, "b": 0.499864 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "majority": 0.00653909, "sign": 0.02289669 },
+      "monteCarlo": {
+        "seed": "8178977773380276393",
+        "power": {
+          "majority": { "rejections": 70, "power": 0.007, "standardError": 0.00083373 },
+          "each-run": { "rejections": 300, "power": 0.03, "standardError": 0.00170587 },
+          "sign": { "rejections": 248, "power": 0.0248, "standardError": 0.00155515 },
+          "wilcoxon": { "rejections": 287, "power": 0.0287, "standardError": 0.00166962 },
+          "clustered-mcnemar": { "rejections": 467, "power": 0.0467, "standardError": 0.00210996 },
+          "paired-normal": { "rejections": 623, "power": 0.0623, "standardError": 0.002417 },
+          "paired-t": { "rejections": 509, "power": 0.0509, "standardError": 0.00219794 }
+        },
+        "fixRate": { "a": 0.69975167, "b": 0.699095 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "majority": 0.00352435, "sign": 0.02424199 },
+      "monteCarlo": {
+        "seed": "8180943700171139211",
+        "power": {
+          "majority": { "rejections": 37, "power": 0.0037, "standardError": 0.00060715 },
+          "each-run": { "rejections": 302, "power": 0.0302, "standardError": 0.00171137 },
+          "sign": { "rejections": 225, "power": 0.0225, "standardError": 0.00148303 },
+          "wilcoxon": { "rejections": 338, "power": 0.0338, "standardError": 0.00180714 },
+          "clustered-mcnemar": { "rejections": 446, "power": 0.0446, "standardError": 0.00206424 },
+          "paired-normal": { "rejections": 607, "power": 0.0607, "standardError": 0.00238779 },
+          "paired-t": { "rejections": 471, "power": 0.0471, "standardError": 0.00211853 }
+        },
+        "fixRate": { "a": 0.700208, "b": 0.700667 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "majority": 0.01517111, "sign": 0.02824417 },
+      "monteCarlo": {
+        "seed": "11385715090055768720",
+        "power": {
+          "majority": { "rejections": 123, "power": 0.0123, "standardError": 0.00110221 },
+          "each-run": { "rejections": 326, "power": 0.0326, "standardError": 0.00177587 },
+          "sign": { "rejections": 307, "power": 0.0307, "standardError": 0.00172504 },
+          "wilcoxon": { "rejections": 361, "power": 0.0361, "standardError": 0.00186539 },
+          "clustered-mcnemar": { "rejections": 503, "power": 0.0503, "standardError": 0.00218563 },
+          "paired-normal": { "rejections": 613, "power": 0.0613, "standardError": 0.0023988 },
+          "paired-t": { "rejections": 509, "power": 0.0509, "standardError": 0.00219794 }
+        },
+        "fixRate": { "a": 0.70018222, "b": 0.69917 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "majority": 0.01068619, "sign": 0.03008635 },
+      "monteCarlo": {
+        "seed": "11380089988566976594",
+        "power": {
+          "majority": { "rejections": 112, "power": 0.0112, "standardError": 0.00105236 },
+          "each-run": { "rejections": 363, "power": 0.0363, "standardError": 0.00187036 },
+          "sign": { "rejections": 317, "power": 0.0317, "standardError": 0.001752 },
+          "wilcoxon": { "rejections": 426, "power": 0.0426, "standardError": 0.00201954 },
+          "clustered-mcnemar": { "rejections": 475, "power": 0.0475, "standardError": 0.00212706 },
+          "paired-normal": { "rejections": 592, "power": 0.0592, "standardError": 0.00235999 },
+          "paired-t": { "rejections": 490, "power": 0.049, "standardError": 0.00215868 }
+        },
+        "fixRate": { "a": 0.69868333, "b": 0.69875 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "majority": 0.02054072, "sign": 0.0294934 },
+      "monteCarlo": {
+        "seed": "14533706873733749651",
+        "power": {
+          "majority": { "rejections": 176, "power": 0.0176, "standardError": 0.00131492 },
+          "each-run": { "rejections": 297, "power": 0.0297, "standardError": 0.00169758 },
+          "sign": { "rejections": 259, "power": 0.0259, "standardError": 0.00158837 },
+          "wilcoxon": { "rejections": 370, "power": 0.037, "standardError": 0.00188762 },
+          "clustered-mcnemar": { "rejections": 458, "power": 0.0458, "standardError": 0.00209051 },
+          "paired-normal": { "rejections": 530, "power": 0.053, "standardError": 0.00224033 },
+          "paired-t": { "rejections": 459, "power": 0.0459, "standardError": 0.00209268 }
+        },
+        "fixRate": { "a": 0.70093, "b": 0.6997575 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "majority": 0.01686903, "sign": 0.02942499 },
+      "monteCarlo": {
+        "seed": "14531740946942886833",
+        "power": {
+          "majority": { "rejections": 168, "power": 0.0168, "standardError": 0.00128521 },
+          "each-run": { "rejections": 339, "power": 0.0339, "standardError": 0.00180972 },
+          "sign": { "rejections": 296, "power": 0.0296, "standardError": 0.00169481 },
+          "wilcoxon": { "rejections": 438, "power": 0.0438, "standardError": 0.0020465 },
+          "clustered-mcnemar": { "rejections": 460, "power": 0.046, "standardError": 0.00209485 },
+          "paired-normal": { "rejections": 550, "power": 0.055, "standardError": 0.0022798 },
+          "paired-t": { "rejections": 474, "power": 0.0474, "standardError": 0.00212493 }
+        },
+        "fixRate": { "a": 0.7007095, "b": 0.7000195 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 48,
+      "runs": 3,
+      "exact": { "majority": 0.02298668, "sign": 0.02953006 },
+      "monteCarlo": {
+        "seed": "10008133932942425723",
+        "power": {
+          "majority": { "rejections": 242, "power": 0.0242, "standardError": 0.0015367 },
+          "each-run": { "rejections": 357, "power": 0.0357, "standardError": 0.00185541 },
+          "sign": { "rejections": 302, "power": 0.0302, "standardError": 0.00171137 },
+          "wilcoxon": { "rejections": 415, "power": 0.0415, "standardError": 0.00199444 },
+          "clustered-mcnemar": { "rejections": 486, "power": 0.0486, "standardError": 0.0021503 },
+          "paired-normal": { "rejections": 544, "power": 0.0544, "standardError": 0.00226805 },
+          "paired-t": { "rejections": 489, "power": 0.0489, "standardError": 0.00215659 }
+        },
+        "fixRate": { "a": 0.70025903, "b": 0.70023681 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 48,
+      "runs": 5,
+      "exact": { "majority": 0.02015794, "sign": 0.03026939 },
+      "monteCarlo": {
+        "seed": "10006168006151562905",
+        "power": {
+          "majority": { "rejections": 206, "power": 0.0206, "standardError": 0.00142041 },
+          "each-run": { "rejections": 406, "power": 0.0406, "standardError": 0.00197362 },
+          "sign": { "rejections": 309, "power": 0.0309, "standardError": 0.00173047 },
+          "wilcoxon": { "rejections": 469, "power": 0.0469, "standardError": 0.00211425 },
+          "clustered-mcnemar": { "rejections": 487, "power": 0.0487, "standardError": 0.0021524 },
+          "paired-normal": { "rejections": 567, "power": 0.0567, "standardError": 0.00231268 },
+          "paired-t": { "rejections": 494, "power": 0.0494, "standardError": 0.00216702 }
+        },
+        "fixRate": { "a": 0.69958417, "b": 0.69962333 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 60,
+      "runs": 3,
+      "exact": { "majority": 0.02582132, "sign": 0.0308411 },
+      "monteCarlo": {
+        "seed": "5715537343160540605",
+        "power": {
+          "majority": { "rejections": 261, "power": 0.0261, "standardError": 0.00159433 },
+          "each-run": { "rejections": 316, "power": 0.0316, "standardError": 0.00174933 },
+          "sign": { "rejections": 290, "power": 0.029, "standardError": 0.00167806 },
+          "wilcoxon": { "rejections": 415, "power": 0.0415, "standardError": 0.00199444 },
+          "clustered-mcnemar": { "rejections": 440, "power": 0.044, "standardError": 0.00205095 },
+          "paired-normal": { "rejections": 496, "power": 0.0496, "standardError": 0.00217117 },
+          "paired-t": { "rejections": 449, "power": 0.0449, "standardError": 0.00207084 }
+        },
+        "fixRate": { "a": 0.70022722, "b": 0.69971111 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 0,
+      "tasks": 60,
+      "runs": 5,
+      "exact": { "majority": 0.02322848, "sign": 0.03334959 },
+      "monteCarlo": {
+        "seed": "5709903445578722791",
+        "power": {
+          "majority": { "rejections": 218, "power": 0.0218, "standardError": 0.0014603 },
+          "each-run": { "rejections": 358, "power": 0.0358, "standardError": 0.00185791 },
+          "sign": { "rejections": 314, "power": 0.0314, "standardError": 0.00174396 },
+          "wilcoxon": { "rejections": 467, "power": 0.0467, "standardError": 0.00210996 },
+          "clustered-mcnemar": { "rejections": 481, "power": 0.0481, "standardError": 0.00213978 },
+          "paired-normal": { "rejections": 537, "power": 0.0537, "standardError": 0.00225425 },
+          "paired-t": { "rejections": 482, "power": 0.0482, "standardError": 0.00214189 }
+        },
+        "fixRate": { "a": 0.70035, "b": 0.70034733 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "majority": 0.00779332, "sign": 0.02315112 },
+      "monteCarlo": {
+        "seed": "1860321906940187752",
+        "power": {
+          "majority": { "rejections": 89, "power": 0.0089, "standardError": 0.00093919 },
+          "each-run": { "rejections": 384, "power": 0.0384, "standardError": 0.0019216 },
+          "sign": { "rejections": 237, "power": 0.0237, "standardError": 0.00152113 },
+          "wilcoxon": { "rejections": 314, "power": 0.0314, "standardError": 0.00174396 },
+          "clustered-mcnemar": { "rejections": 511, "power": 0.0511, "standardError": 0.00220202 },
+          "paired-normal": { "rejections": 681, "power": 0.0681, "standardError": 0.00251917 },
+          "paired-t": { "rejections": 546, "power": 0.0546, "standardError": 0.00227198 }
+        },
+        "fixRate": { "a": 0.69861667, "b": 0.69902333 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "majority": 0.00504272, "sign": 0.02450157 },
+      "monteCarlo": {
+        "seed": "1854415330474573610",
+        "power": {
+          "majority": { "rejections": 55, "power": 0.0055, "standardError": 0.00073958 },
+          "each-run": { "rejections": 446, "power": 0.0446, "standardError": 0.00206424 },
+          "sign": { "rejections": 243, "power": 0.0243, "standardError": 0.00153979 },
+          "wilcoxon": { "rejections": 350, "power": 0.035, "standardError": 0.0018378 },
+          "clustered-mcnemar": { "rejections": 438, "power": 0.0438, "standardError": 0.0020465 },
+          "paired-normal": { "rejections": 611, "power": 0.0611, "standardError": 0.00239514 },
+          "paired-t": { "rejections": 483, "power": 0.0483, "standardError": 0.00214399 }
+        },
+        "fixRate": { "a": 0.69936, "b": 0.699364 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "majority": 0.01659178, "sign": 0.02871408 },
+      "monteCarlo": {
+        "seed": "4838317865872419521",
+        "power": {
+          "majority": { "rejections": 165, "power": 0.0165, "standardError": 0.00127388 },
+          "each-run": { "rejections": 388, "power": 0.0388, "standardError": 0.00193118 },
+          "sign": { "rejections": 295, "power": 0.0295, "standardError": 0.00169203 },
+          "wilcoxon": { "rejections": 379, "power": 0.0379, "standardError": 0.00190954 },
+          "clustered-mcnemar": { "rejections": 504, "power": 0.0504, "standardError": 0.00218769 },
+          "paired-normal": { "rejections": 620, "power": 0.062, "standardError": 0.00241156 },
+          "paired-t": { "rejections": 511, "power": 0.0511, "standardError": 0.00220202 }
+        },
+        "fixRate": { "a": 0.69915333, "b": 0.69929111 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "majority": 0.01317564, "sign": 0.03002608 },
+      "monteCarlo": {
+        "seed": "4840283792663282339",
+        "power": {
+          "majority": { "rejections": 135, "power": 0.0135, "standardError": 0.00115403 },
+          "each-run": { "rejections": 498, "power": 0.0498, "standardError": 0.00217532 },
+          "sign": { "rejections": 266, "power": 0.0266, "standardError": 0.00160911 },
+          "wilcoxon": { "rejections": 424, "power": 0.0424, "standardError": 0.002015 },
+          "clustered-mcnemar": { "rejections": 460, "power": 0.046, "standardError": 0.00209485 },
+          "paired-normal": { "rejections": 580, "power": 0.058, "standardError": 0.00233743 },
+          "paired-t": { "rejections": 482, "power": 0.0482, "standardError": 0.00214189 }
+        },
+        "fixRate": { "a": 0.69949667, "b": 0.69965667 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "majority": 0.02151826, "sign": 0.02939968 },
+      "monteCarlo": {
+        "seed": "1205755137510941322",
+        "power": {
+          "majority": { "rejections": 221, "power": 0.0221, "standardError": 0.00147009 },
+          "each-run": { "rejections": 441, "power": 0.0441, "standardError": 0.00205317 },
+          "sign": { "rejections": 307, "power": 0.0307, "standardError": 0.00172504 },
+          "wilcoxon": { "rejections": 456, "power": 0.0456, "standardError": 0.00208616 },
+          "clustered-mcnemar": { "rejections": 528, "power": 0.0528, "standardError": 0.00223634 },
+          "paired-normal": { "rejections": 623, "power": 0.0623, "standardError": 0.002417 },
+          "paired-t": { "rejections": 529, "power": 0.0529, "standardError": 0.00223834 }
+        },
+        "fixRate": { "a": 0.70013667, "b": 0.7001075 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "majority": 0.01903146, "sign": 0.02955714 },
+      "monteCarlo": {
+        "seed": "1211380238999733448",
+        "power": {
+          "majority": { "rejections": 190, "power": 0.019, "standardError": 0.00136525 },
+          "each-run": { "rejections": 578, "power": 0.0578, "standardError": 0.00233365 },
+          "sign": { "rejections": 305, "power": 0.0305, "standardError": 0.00171959 },
+          "wilcoxon": { "rejections": 466, "power": 0.0466, "standardError": 0.00210781 },
+          "clustered-mcnemar": { "rejections": 485, "power": 0.0485, "standardError": 0.0021482 },
+          "paired-normal": { "rejections": 569, "power": 0.0569, "standardError": 0.00231651 },
+          "paired-t": { "rejections": 498, "power": 0.0498, "standardError": 0.00217532 }
+        },
+        "fixRate": { "a": 0.6995215, "b": 0.6993365 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 3,
+      "exact": { "majority": 0.02378948, "sign": 0.02962868 },
+      "monteCarlo": {
+        "seed": "1859039881978171042",
+        "power": {
+          "majority": { "rejections": 222, "power": 0.0222, "standardError": 0.00147333 },
+          "each-run": { "rejections": 412, "power": 0.0412, "standardError": 0.00198753 },
+          "sign": { "rejections": 272, "power": 0.0272, "standardError": 0.00162666 },
+          "wilcoxon": { "rejections": 419, "power": 0.0419, "standardError": 0.00200361 },
+          "clustered-mcnemar": { "rejections": 475, "power": 0.0475, "standardError": 0.00212706 },
+          "paired-normal": { "rejections": 536, "power": 0.0536, "standardError": 0.00225227 },
+          "paired-t": { "rejections": 479, "power": 0.0479, "standardError": 0.00213555 }
+        },
+        "fixRate": { "a": 0.69988264, "b": 0.69987778 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 5,
+      "exact": { "majority": 0.02182962, "sign": 0.030457 },
+      "monteCarlo": {
+        "seed": "1864664983466963168",
+        "power": {
+          "majority": { "rejections": 204, "power": 0.0204, "standardError": 0.00141364 },
+          "each-run": { "rejections": 545, "power": 0.0545, "standardError": 0.00227002 },
+          "sign": { "rejections": 296, "power": 0.0296, "standardError": 0.00169481 },
+          "wilcoxon": { "rejections": 480, "power": 0.048, "standardError": 0.00213766 },
+          "clustered-mcnemar": { "rejections": 485, "power": 0.0485, "standardError": 0.0021482 },
+          "paired-normal": { "rejections": 543, "power": 0.0543, "standardError": 0.00226609 },
+          "paired-t": { "rejections": 487, "power": 0.0487, "standardError": 0.0021524 }
+        },
+        "fixRate": { "a": 0.69958542, "b": 0.69964708 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 3,
+      "exact": { "majority": 0.02674109, "sign": 0.03113983 },
+      "monteCarlo": {
+        "seed": "11402189293706267324",
+        "power": {
+          "majority": { "rejections": 270, "power": 0.027, "standardError": 0.00162083 },
+          "each-run": { "rejections": 478, "power": 0.0478, "standardError": 0.00213343 },
+          "sign": { "rejections": 340, "power": 0.034, "standardError": 0.00181229 },
+          "wilcoxon": { "rejections": 464, "power": 0.0464, "standardError": 0.0021035 },
+          "clustered-mcnemar": { "rejections": 500, "power": 0.05, "standardError": 0.00217945 },
+          "paired-normal": { "rejections": 560, "power": 0.056, "standardError": 0.00229922 },
+          "paired-t": { "rejections": 512, "power": 0.0512, "standardError": 0.00220405 }
+        },
+        "fixRate": { "a": 0.69941667, "b": 0.69938278 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 5,
+      "exact": { "majority": 0.02463323, "sign": 0.03385534 },
+      "monteCarlo": {
+        "seed": "11404164016590155830",
+        "power": {
+          "majority": { "rejections": 243, "power": 0.0243, "standardError": 0.00153979 },
+          "each-run": { "rejections": 530, "power": 0.053, "standardError": 0.00224033 },
+          "sign": { "rejections": 309, "power": 0.0309, "standardError": 0.00173047 },
+          "wilcoxon": { "rejections": 453, "power": 0.0453, "standardError": 0.00207961 },
+          "clustered-mcnemar": { "rejections": 437, "power": 0.0437, "standardError": 0.00204427 },
+          "paired-normal": { "rejections": 503, "power": 0.0503, "standardError": 0.00218563 },
+          "paired-t": { "rejections": 449, "power": 0.0449, "standardError": 0.00207084 }
+        },
+        "fixRate": { "a": 0.70030933, "b": 0.70013 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "majority": 0.01058301, "sign": 0.02355844 },
+      "monteCarlo": {
+        "seed": "16806773866794812858",
+        "power": {
+          "majority": { "rejections": 114, "power": 0.0114, "standardError": 0.0010616 },
+          "each-run": { "rejections": 544, "power": 0.0544, "standardError": 0.00226805 },
+          "sign": { "rejections": 231, "power": 0.0231, "standardError": 0.00150221 },
+          "wilcoxon": { "rejections": 334, "power": 0.0334, "standardError": 0.00179679 },
+          "clustered-mcnemar": { "rejections": 469, "power": 0.0469, "standardError": 0.00211425 },
+          "paired-normal": { "rejections": 622, "power": 0.0622, "standardError": 0.00241518 },
+          "paired-t": { "rejections": 484, "power": 0.0484, "standardError": 0.0021461 }
+        },
+        "fixRate": { "a": 0.69974167, "b": 0.70069833 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "majority": 0.00862327, "sign": 0.02500027 },
+      "monteCarlo": {
+        "seed": "16812398968283604984",
+        "power": {
+          "majority": { "rejections": 82, "power": 0.0082, "standardError": 0.00090182 },
+          "each-run": { "rejections": 862, "power": 0.0862, "standardError": 0.00280659 },
+          "sign": { "rejections": 236, "power": 0.0236, "standardError": 0.00151799 },
+          "wilcoxon": { "rejections": 376, "power": 0.0376, "standardError": 0.00190227 },
+          "clustered-mcnemar": { "rejections": 439, "power": 0.0439, "standardError": 0.00204873 },
+          "paired-normal": { "rejections": 605, "power": 0.0605, "standardError": 0.00238411 },
+          "paired-t": { "rejections": 468, "power": 0.0468, "standardError": 0.0021121 }
+        },
+        "fixRate": { "a": 0.699741, "b": 0.700162 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "majority": 0.01915815, "sign": 0.02944897 },
+      "monteCarlo": {
+        "seed": "8595474963122543227",
+        "power": {
+          "majority": { "rejections": 185, "power": 0.0185, "standardError": 0.00134751 },
+          "each-run": { "rejections": 554, "power": 0.0554, "standardError": 0.00228759 },
+          "sign": { "rejections": 293, "power": 0.0293, "standardError": 0.00168646 },
+          "wilcoxon": { "rejections": 379, "power": 0.0379, "standardError": 0.00190954 },
+          "clustered-mcnemar": { "rejections": 442, "power": 0.0442, "standardError": 0.00205539 },
+          "paired-normal": { "rejections": 552, "power": 0.0552, "standardError": 0.0022837 },
+          "paired-t": { "rejections": 462, "power": 0.0462, "standardError": 0.00209918 }
+        },
+        "fixRate": { "a": 0.69986222, "b": 0.69958889 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "majority": 0.01743147, "sign": 0.02970772 },
+      "monteCarlo": {
+        "seed": "8593509036331680409",
+        "power": {
+          "majority": { "rejections": 172, "power": 0.0172, "standardError": 0.00130016 },
+          "each-run": { "rejections": 917, "power": 0.0917, "standardError": 0.00288602 },
+          "sign": { "rejections": 286, "power": 0.0286, "standardError": 0.00166679 },
+          "wilcoxon": { "rejections": 463, "power": 0.0463, "standardError": 0.00210134 },
+          "clustered-mcnemar": { "rejections": 458, "power": 0.0458, "standardError": 0.00209051 },
+          "paired-normal": { "rejections": 579, "power": 0.0579, "standardError": 0.00233554 },
+          "paired-t": { "rejections": 473, "power": 0.0473, "standardError": 0.0021228 }
+        },
+        "fixRate": { "a": 0.69989467, "b": 0.70017667 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "majority": 0.02318064, "sign": 0.02928747 },
+      "monteCarlo": {
+        "seed": "8739912148472546136",
+        "power": {
+          "majority": { "rejections": 243, "power": 0.0243, "standardError": 0.00153979 },
+          "each-run": { "rejections": 655, "power": 0.0655, "standardError": 0.00247406 },
+          "sign": { "rejections": 335, "power": 0.0335, "standardError": 0.00179938 },
+          "wilcoxon": { "rejections": 483, "power": 0.0483, "standardError": 0.00214399 },
+          "clustered-mcnemar": { "rejections": 518, "power": 0.0518, "standardError": 0.00221623 },
+          "paired-normal": { "rejections": 621, "power": 0.0621, "standardError": 0.00241337 },
+          "paired-t": { "rejections": 533, "power": 0.0533, "standardError": 0.00224631 }
+        },
+        "fixRate": { "a": 0.700805, "b": 0.69946 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "majority": 0.02206852, "sign": 0.02978457 },
+      "monteCarlo": {
+        "seed": "8734287046983754010",
+        "power": {
+          "majority": { "rejections": 216, "power": 0.0216, "standardError": 0.00145373 },
+          "each-run": { "rejections": 978, "power": 0.0978, "standardError": 0.00297044 },
+          "sign": { "rejections": 301, "power": 0.0301, "standardError": 0.00170862 },
+          "wilcoxon": { "rejections": 487, "power": 0.0487, "standardError": 0.0021524 },
+          "clustered-mcnemar": { "rejections": 490, "power": 0.049, "standardError": 0.00215868 },
+          "paired-normal": { "rejections": 560, "power": 0.056, "standardError": 0.00229922 },
+          "paired-t": { "rejections": 496, "power": 0.0496, "standardError": 0.00217117 }
+        },
+        "fixRate": { "a": 0.699844, "b": 0.699697 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 48,
+      "runs": 3,
+      "exact": { "majority": 0.02544328, "sign": 0.02983634 },
+      "monteCarlo": {
+        "seed": "9973056120235886224",
+        "power": {
+          "majority": { "rejections": 267, "power": 0.0267, "standardError": 0.00161205 },
+          "each-run": { "rejections": 636, "power": 0.0636, "standardError": 0.00244039 },
+          "sign": { "rejections": 303, "power": 0.0303, "standardError": 0.00171412 },
+          "wilcoxon": { "rejections": 452, "power": 0.0452, "standardError": 0.00207743 },
+          "clustered-mcnemar": { "rejections": 466, "power": 0.0466, "standardError": 0.00210781 },
+          "paired-normal": { "rejections": 547, "power": 0.0547, "standardError": 0.00227394 },
+          "paired-t": { "rejections": 471, "power": 0.0471, "standardError": 0.00211853 }
+        },
+        "fixRate": { "a": 0.69995278, "b": 0.69996319 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 48,
+      "runs": 5,
+      "exact": { "majority": 0.02428557, "sign": 0.03087313 },
+      "monteCarlo": {
+        "seed": "9967431018747094098",
+        "power": {
+          "majority": { "rejections": 227, "power": 0.0227, "standardError": 0.00148945 },
+          "each-run": { "rejections": 985, "power": 0.0985, "standardError": 0.0029799 },
+          "sign": { "rejections": 292, "power": 0.0292, "standardError": 0.00168367 },
+          "wilcoxon": { "rejections": 469, "power": 0.0469, "standardError": 0.00211425 },
+          "clustered-mcnemar": { "rejections": 454, "power": 0.0454, "standardError": 0.0020818 },
+          "paired-normal": { "rejections": 534, "power": 0.0534, "standardError": 0.0022483 },
+          "paired-t": { "rejections": 465, "power": 0.0465, "standardError": 0.00210565 }
+        },
+        "fixRate": { "a": 0.69958708, "b": 0.70000375 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 60,
+      "runs": 3,
+      "exact": { "majority": 0.0284402, "sign": 0.03181356 },
+      "monteCarlo": {
+        "seed": "10013596834457670374",
+        "power": {
+          "majority": { "rejections": 265, "power": 0.0265, "standardError": 0.00160617 },
+          "each-run": { "rejections": 676, "power": 0.0676, "standardError": 0.00251058 },
+          "sign": { "rejections": 306, "power": 0.0306, "standardError": 0.00172231 },
+          "wilcoxon": { "rejections": 471, "power": 0.0471, "standardError": 0.00211853 },
+          "clustered-mcnemar": { "rejections": 494, "power": 0.0494, "standardError": 0.00216702 },
+          "paired-normal": { "rejections": 538, "power": 0.0538, "standardError": 0.00225623 },
+          "paired-t": { "rejections": 501, "power": 0.0501, "standardError": 0.00218151 }
+        },
+        "fixRate": { "a": 0.7004, "b": 0.70012944 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0,
+      "tau": 1,
+      "tasks": 60,
+      "runs": 5,
+      "exact": { "majority": 0.0273065, "sign": 0.03457209 },
+      "monteCarlo": {
+        "seed": "10011903586550603884",
+        "power": {
+          "majority": { "rejections": 260, "power": 0.026, "standardError": 0.00159135 },
+          "each-run": { "rejections": 987, "power": 0.0987, "standardError": 0.00298259 },
+          "sign": { "rejections": 335, "power": 0.0335, "standardError": 0.00179938 },
+          "wilcoxon": { "rejections": 465, "power": 0.0465, "standardError": 0.00210565 },
+          "clustered-mcnemar": { "rejections": 476, "power": 0.0476, "standardError": 0.00212918 },
+          "paired-normal": { "rejections": 532, "power": 0.0532, "standardError": 0.00224432 },
+          "paired-t": { "rejections": 486, "power": 0.0486, "standardError": 0.0021503 }
+        },
+        "fixRate": { "a": 0.69939133, "b": 0.699415 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "majority": 0.04302662, "sign": 0.15194128 },
+      "monteCarlo": {
+        "seed": "10985544423211344957",
+        "power": {
+          "majority": { "rejections": 405, "power": 0.0405, "standardError": 0.00197129 },
+          "each-run": { "rejections": 2316, "power": 0.2316, "standardError": 0.00421855 },
+          "sign": { "rejections": 1472, "power": 0.1472, "standardError": 0.00354305 },
+          "wilcoxon": { "rejections": 1914, "power": 0.1914, "standardError": 0.00393403 },
+          "clustered-mcnemar": { "rejections": 2527, "power": 0.2527, "standardError": 0.0043456 },
+          "paired-normal": { "rejections": 2937, "power": 0.2937, "standardError": 0.00455456 },
+          "paired-t": { "rejections": 2618, "power": 0.2618, "standardError": 0.00439614 }
+        },
+        "fixRate": { "a": 0.70039333, "b": 0.79976833 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "majority": 0.03916518, "sign": 0.22739219 },
+      "monteCarlo": {
+        "seed": "10979910525629527143",
+        "power": {
+          "majority": { "rejections": 355, "power": 0.0355, "standardError": 0.0018504 },
+          "each-run": { "rejections": 3841, "power": 0.3841, "standardError": 0.00486382 },
+          "sign": { "rejections": 2235, "power": 0.2235, "standardError": 0.00416591 },
+          "wilcoxon": { "rejections": 3157, "power": 0.3157, "standardError": 0.00464794 },
+          "clustered-mcnemar": { "rejections": 3516, "power": 0.3516, "standardError": 0.0047747 },
+          "paired-normal": { "rejections": 4083, "power": 0.4083, "standardError": 0.00491519 },
+          "paired-t": { "rejections": 3652, "power": 0.3652, "standardError": 0.00481486 }
+        },
+        "fixRate": { "a": 0.700506, "b": 0.799363 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "majority": 0.11918809, "sign": 0.2602634 },
+      "monteCarlo": {
+        "seed": "3570352347483318084",
+        "power": {
+          "majority": { "rejections": 1192, "power": 0.1192, "standardError": 0.00324024 },
+          "each-run": { "rejections": 3485, "power": 0.3485, "standardError": 0.00476495 },
+          "sign": { "rejections": 2617, "power": 0.2617, "standardError": 0.0043956 },
+          "wilcoxon": { "rejections": 3270, "power": 0.327, "standardError": 0.00469117 },
+          "clustered-mcnemar": { "rejections": 3742, "power": 0.3742, "standardError": 0.00483916 },
+          "paired-normal": { "rejections": 4124, "power": 0.4124, "standardError": 0.00492266 },
+          "paired-t": { "rejections": 3788, "power": 0.3788, "standardError": 0.00485088 }
+        },
+        "fixRate": { "a": 0.70043778, "b": 0.79950222 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "majority": 0.12701248, "sign": 0.38284221 },
+      "monteCarlo": {
+        "seed": "3572327070367206590",
+        "power": {
+          "majority": { "rejections": 1299, "power": 0.1299, "standardError": 0.00336193 },
+          "each-run": { "rejections": 5727, "power": 0.5727, "standardError": 0.00494686 },
+          "sign": { "rejections": 3836, "power": 0.3836, "standardError": 0.00486262 },
+          "wilcoxon": { "rejections": 5065, "power": 0.5065, "standardError": 0.00499958 },
+          "clustered-mcnemar": { "rejections": 5272, "power": 0.5272, "standardError": 0.0049926 },
+          "paired-normal": { "rejections": 5657, "power": 0.5657, "standardError": 0.00495665 },
+          "paired-t": { "rejections": 5338, "power": 0.5338, "standardError": 0.00498856 }
+        },
+        "fixRate": { "a": 0.69957867, "b": 0.799584 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "majority": 0.19538022, "sign": 0.3556262 },
+      "monteCarlo": {
+        "seed": "7763817491087100735",
+        "power": {
+          "majority": { "rejections": 1889, "power": 0.1889, "standardError": 0.00391429 },
+          "each-run": { "rejections": 4585, "power": 0.4585, "standardError": 0.00498275 },
+          "sign": { "rejections": 3536, "power": 0.3536, "standardError": 0.00478087 },
+          "wilcoxon": { "rejections": 4439, "power": 0.4439, "standardError": 0.00496843 },
+          "clustered-mcnemar": { "rejections": 4731, "power": 0.4731, "standardError": 0.00499276 },
+          "paired-normal": { "rejections": 5044, "power": 0.5044, "standardError": 0.00499981 },
+          "paired-t": { "rejections": 4740, "power": 0.474, "standardError": 0.00499324 }
+        },
+        "fixRate": { "a": 0.70087917, "b": 0.79967917 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "majority": 0.22444684, "sign": 0.49878092 },
+      "monteCarlo": {
+        "seed": "7769451388668918549",
+        "power": {
+          "majority": { "rejections": 2270, "power": 0.227, "standardError": 0.00418893 },
+          "each-run": { "rejections": 7024, "power": 0.7024, "standardError": 0.00457203 },
+          "sign": { "rejections": 4945, "power": 0.4945, "standardError": 0.0049997 },
+          "wilcoxon": { "rejections": 6510, "power": 0.651, "standardError": 0.00476654 },
+          "clustered-mcnemar": { "rejections": 6655, "power": 0.6655, "standardError": 0.00471815 },
+          "paired-normal": { "rejections": 6901, "power": 0.6901, "standardError": 0.00462452 },
+          "paired-t": { "rejections": 6683, "power": 0.6683, "standardError": 0.00470824 }
+        },
+        "fixRate": { "a": 0.699681, "b": 0.7997395 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 3,
+      "exact": { "majority": 0.25264013, "sign": 0.42456975 },
+      "monteCarlo": {
+        "seed": "8570790346752184535",
+        "power": {
+          "majority": { "rejections": 2529, "power": 0.2529, "standardError": 0.00434674 },
+          "each-run": { "rejections": 5586, "power": 0.5586, "standardError": 0.00496554 },
+          "sign": { "rejections": 4268, "power": 0.4268, "standardError": 0.00494613 },
+          "wilcoxon": { "rejections": 5416, "power": 0.5416, "standardError": 0.00498266 },
+          "clustered-mcnemar": { "rejections": 5635, "power": 0.5635, "standardError": 0.00495951 },
+          "paired-normal": { "rejections": 5864, "power": 0.5864, "standardError": 0.00492478 },
+          "paired-t": { "rejections": 5650, "power": 0.565, "standardError": 0.00495757 }
+        },
+        "fixRate": { "a": 0.70003472, "b": 0.80045208 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 5,
+      "exact": { "majority": 0.29755476, "sign": 0.58862635 },
+      "monteCarlo": {
+        "seed": "8576424244334002349",
+        "power": {
+          "majority": { "rejections": 3034, "power": 0.3034, "standardError": 0.00459726 },
+          "each-run": { "rejections": 7811, "power": 0.7811, "standardError": 0.00413501 },
+          "sign": { "rejections": 5886, "power": 0.5886, "standardError": 0.00492087 },
+          "wilcoxon": { "rejections": 7459, "power": 0.7459, "standardError": 0.00435354 },
+          "clustered-mcnemar": { "rejections": 7528, "power": 0.7528, "standardError": 0.00431384 },
+          "paired-normal": { "rejections": 7705, "power": 0.7705, "standardError": 0.00420511 },
+          "paired-t": { "rejections": 7547, "power": 0.7547, "standardError": 0.00430265 }
+        },
+        "fixRate": { "a": 0.70023667, "b": 0.800455 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 3,
+      "exact": { "majority": 0.33782969, "sign": 0.52742225 },
+      "monteCarlo": {
+        "seed": "13448984853431080745",
+        "power": {
+          "majority": { "rejections": 3351, "power": 0.3351, "standardError": 0.00472025 },
+          "each-run": { "rejections": 6554, "power": 0.6554, "standardError": 0.00475238 },
+          "sign": { "rejections": 5268, "power": 0.5268, "standardError": 0.00499281 },
+          "wilcoxon": { "rejections": 6438, "power": 0.6438, "standardError": 0.00478875 },
+          "clustered-mcnemar": { "rejections": 6609, "power": 0.6609, "standardError": 0.00473404 },
+          "paired-normal": { "rejections": 6766, "power": 0.6766, "standardError": 0.00467774 },
+          "paired-t": { "rejections": 6638, "power": 0.6638, "standardError": 0.00472408 }
+        },
+        "fixRate": { "a": 0.70007778, "b": 0.79962722 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.1,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 5,
+      "exact": { "majority": 0.39885346, "sign": 0.71010093 },
+      "monteCarlo": {
+        "seed": "13450950780221943563",
+        "power": {
+          "majority": { "rejections": 4011, "power": 0.4011, "standardError": 0.00490121 },
+          "each-run": { "rejections": 8675, "power": 0.8675, "standardError": 0.00339034 },
+          "sign": { "rejections": 7138, "power": 0.7138, "standardError": 0.00451984 },
+          "wilcoxon": { "rejections": 8383, "power": 0.8383, "standardError": 0.00368175 },
+          "clustered-mcnemar": { "rejections": 8441, "power": 0.8441, "standardError": 0.00362761 },
+          "paired-normal": { "rejections": 8570, "power": 0.857, "standardError": 0.00350073 },
+          "paired-t": { "rejections": 8459, "power": 0.8459, "standardError": 0.00361045 }
+        },
+        "fixRate": { "a": 0.69941467, "b": 0.80011767 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "majority": 0.10614442, "sign": 0.3633646 },
+      "monteCarlo": {
+        "seed": "15435833926247175434",
+        "power": {
+          "majority": { "rejections": 1052, "power": 0.1052, "standardError": 0.00306811 },
+          "each-run": { "rejections": 5181, "power": 0.5181, "standardError": 0.00499672 },
+          "sign": { "rejections": 3568, "power": 0.3568, "standardError": 0.00479055 },
+          "wilcoxon": { "rejections": 4333, "power": 0.4333, "standardError": 0.00495531 },
+          "clustered-mcnemar": { "rejections": 5235, "power": 0.5235, "standardError": 0.00499447 },
+          "paired-normal": { "rejections": 5787, "power": 0.5787, "standardError": 0.00493767 },
+          "paired-t": { "rejections": 5359, "power": 0.5359, "standardError": 0.0049871 }
+        },
+        "fixRate": { "a": 0.70010833, "b": 0.85000333 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "majority": 0.10292999, "sign": 0.52707953 },
+      "monteCarlo": {
+        "seed": "15441459027735967560",
+        "power": {
+          "majority": { "rejections": 1012, "power": 0.1012, "standardError": 0.00301593 },
+          "each-run": { "rejections": 7482, "power": 0.7482, "standardError": 0.00434047 },
+          "sign": { "rejections": 5197, "power": 0.5197, "standardError": 0.00499612 },
+          "wilcoxon": { "rejections": 6585, "power": 0.6585, "standardError": 0.00474213 },
+          "clustered-mcnemar": { "rejections": 6982, "power": 0.6982, "standardError": 0.00459039 },
+          "paired-normal": { "rejections": 7526, "power": 0.7526, "standardError": 0.00431501 },
+          "paired-t": { "rejections": 7119, "power": 0.7119, "standardError": 0.00452878 }
+        },
+        "fixRate": { "a": 0.700976, "b": 0.850215 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "majority": 0.29012299, "sign": 0.58110586 },
+      "monteCarlo": {
+        "seed": "10173988846063375243",
+        "power": {
+          "majority": { "rejections": 2986, "power": 0.2986, "standardError": 0.00457644 },
+          "each-run": { "rejections": 7121, "power": 0.7121, "standardError": 0.00452784 },
+          "sign": { "rejections": 5865, "power": 0.5865, "standardError": 0.00492461 },
+          "wilcoxon": { "rejections": 6810, "power": 0.681, "standardError": 0.00466089 },
+          "clustered-mcnemar": { "rejections": 7315, "power": 0.7315, "standardError": 0.00443179 },
+          "paired-normal": { "rejections": 7613, "power": 0.7613, "standardError": 0.00426289 },
+          "paired-t": { "rejections": 7355, "power": 0.7355, "standardError": 0.00441067 }
+        },
+        "fixRate": { "a": 0.69897778, "b": 0.84975667 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "majority": 0.31459429, "sign": 0.76593137 },
+      "monteCarlo": {
+        "seed": "10172022919272512425",
+        "power": {
+          "majority": { "rejections": 3092, "power": 0.3092, "standardError": 0.00462164 },
+          "each-run": { "rejections": 9092, "power": 0.9092, "standardError": 0.00287324 },
+          "sign": { "rejections": 7682, "power": 0.7682, "standardError": 0.00421982 },
+          "wilcoxon": { "rejections": 8719, "power": 0.8719, "standardError": 0.00334201 },
+          "clustered-mcnemar": { "rejections": 8833, "power": 0.8833, "standardError": 0.00321062 },
+          "paired-normal": { "rejections": 9020, "power": 0.902, "standardError": 0.00297315 },
+          "paired-t": { "rejections": 8854, "power": 0.8854, "standardError": 0.00318539 }
+        },
+        "fixRate": { "a": 0.69986067, "b": 0.84946667 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "majority": 0.4590422, "sign": 0.73575076 },
+      "monteCarlo": {
+        "seed": "16090400695676421864",
+        "power": {
+          "majority": { "rejections": 4548, "power": 0.4548, "standardError": 0.00497953 },
+          "each-run": { "rejections": 8419, "power": 0.8419, "standardError": 0.00364835 },
+          "sign": { "rejections": 7330, "power": 0.733, "standardError": 0.00442392 },
+          "wilcoxon": { "rejections": 8257, "power": 0.8257, "standardError": 0.00379367 },
+          "clustered-mcnemar": { "rejections": 8474, "power": 0.8474, "standardError": 0.00359602 },
+          "paired-normal": { "rejections": 8650, "power": 0.865, "standardError": 0.00341724 },
+          "paired-t": { "rejections": 8479, "power": 0.8479, "standardError": 0.00359118 }
+        },
+        "fixRate": { "a": 0.69983917, "b": 0.84974083 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "majority": 0.51681998, "sign": 0.88269101 },
+      "monteCarlo": {
+        "seed": "16084494119210807722",
+        "power": {
+          "majority": { "rejections": 5168, "power": 0.5168, "standardError": 0.00499718 },
+          "each-run": { "rejections": 9687, "power": 0.9687, "standardError": 0.00174127 },
+          "sign": { "rejections": 8787, "power": 0.8787, "standardError": 0.00326476 },
+          "wilcoxon": { "rejections": 9540, "power": 0.954, "standardError": 0.00209485 },
+          "clustered-mcnemar": { "rejections": 9581, "power": 0.9581, "standardError": 0.00200361 },
+          "paired-normal": { "rejections": 9644, "power": 0.9644, "standardError": 0.00185291 },
+          "paired-t": { "rejections": 9589, "power": 0.9589, "standardError": 0.00198522 }
+        },
+        "fixRate": { "a": 0.7007, "b": 0.850668 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 3,
+      "exact": { "majority": 0.56976663, "sign": 0.81809133 },
+      "monteCarlo": {
+        "seed": "14100942462425536544",
+        "power": {
+          "majority": { "rejections": 5782, "power": 0.5782, "standardError": 0.00493847 },
+          "each-run": { "rejections": 9073, "power": 0.9073, "standardError": 0.00290012 },
+          "sign": { "rejections": 8144, "power": 0.8144, "standardError": 0.00388784 },
+          "wilcoxon": { "rejections": 8959, "power": 0.8959, "standardError": 0.0030539 },
+          "clustered-mcnemar": { "rejections": 9073, "power": 0.9073, "standardError": 0.00290012 },
+          "paired-normal": { "rejections": 9168, "power": 0.9168, "standardError": 0.00276184 },
+          "paired-t": { "rejections": 9081, "power": 0.9081, "standardError": 0.00288885 }
+        },
+        "fixRate": { "a": 0.69928472, "b": 0.84949583 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 5,
+      "exact": { "majority": 0.64288065, "sign": 0.93767364 },
+      "monteCarlo": {
+        "seed": "14095035885959922402",
+        "power": {
+          "majority": { "rejections": 6482, "power": 0.6482, "standardError": 0.00477532 },
+          "each-run": { "rejections": 9879, "power": 0.9879, "standardError": 0.00109332 },
+          "sign": { "rejections": 9365, "power": 0.9365, "standardError": 0.0024386 },
+          "wilcoxon": { "rejections": 9815, "power": 0.9815, "standardError": 0.00134751 },
+          "clustered-mcnemar": { "rejections": 9832, "power": 0.9832, "standardError": 0.00128521 },
+          "paired-normal": { "rejections": 9854, "power": 0.9854, "standardError": 0.00119945 },
+          "paired-t": { "rejections": 9832, "power": 0.9832, "standardError": 0.00128521 }
+        },
+        "fixRate": { "a": 0.69971083, "b": 0.85022667 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 3,
+      "exact": { "majority": 0.70268438, "sign": 0.90329744 },
+      "monteCarlo": {
+        "seed": "4235597376171465590",
+        "power": {
+          "majority": { "rejections": 6991, "power": 0.6991, "standardError": 0.00458649 },
+          "each-run": { "rejections": 9578, "power": 0.9578, "standardError": 0.00201045 },
+          "sign": { "rejections": 8979, "power": 0.8979, "standardError": 0.0030278 },
+          "wilcoxon": { "rejections": 9519, "power": 0.9519, "standardError": 0.00213978 },
+          "clustered-mcnemar": { "rejections": 9566, "power": 0.9566, "standardError": 0.00203756 },
+          "paired-normal": { "rejections": 9611, "power": 0.9611, "standardError": 0.00193357 },
+          "paired-t": { "rejections": 9574, "power": 0.9574, "standardError": 0.00201954 }
+        },
+        "fixRate": { "a": 0.70000167, "b": 0.85002611 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.15,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 5,
+      "exact": { "majority": 0.77812654, "sign": 0.97841759 },
+      "monteCarlo": {
+        "seed": "4233622653287577084",
+        "power": {
+          "majority": { "rejections": 7785, "power": 0.7785, "standardError": 0.00415256 },
+          "each-run": { "rejections": 9978, "power": 0.9978, "standardError": 0.00046853 },
+          "sign": { "rejections": 9786, "power": 0.9786, "standardError": 0.00144714 },
+          "wilcoxon": { "rejections": 9962, "power": 0.9962, "standardError": 0.00061527 },
+          "clustered-mcnemar": { "rejections": 9961, "power": 0.9961, "standardError": 0.00062328 },
+          "paired-normal": { "rejections": 9966, "power": 0.9966, "standardError": 0.0005821 },
+          "paired-t": { "rejections": 9962, "power": 0.9962, "standardError": 0.00061527 }
+        },
+        "fixRate": { "a": 0.700293, "b": 0.85019733 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 3,
+      "exact": { "majority": 0.21403164, "sign": 0.65394425 },
+      "monteCarlo": {
+        "seed": "18074254978110466308",
+        "power": {
+          "majority": { "rejections": 2155, "power": 0.2155, "standardError": 0.00411169 },
+          "each-run": { "rejections": 8051, "power": 0.8051, "standardError": 0.00396124 },
+          "sign": { "rejections": 6571, "power": 0.6571, "standardError": 0.00474678 },
+          "wilcoxon": { "rejections": 7282, "power": 0.7282, "standardError": 0.00444887 },
+          "clustered-mcnemar": { "rejections": 8001, "power": 0.8001, "standardError": 0.00399925 },
+          "paired-normal": { "rejections": 8375, "power": 0.8375, "standardError": 0.00368909 },
+          "paired-t": { "rejections": 8078, "power": 0.8078, "standardError": 0.00394029 }
+        },
+        "fixRate": { "a": 0.70065, "b": 0.900465 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 20,
+      "runs": 5,
+      "exact": { "majority": 0.20753769, "sign": 0.82992494 },
+      "monteCarlo": {
+        "seed": "18075948226017532798",
+        "power": {
+          "majority": { "rejections": 2056, "power": 0.2056, "standardError": 0.00404139 },
+          "each-run": { "rejections": 9591, "power": 0.9591, "standardError": 0.00198059 },
+          "sign": { "rejections": 8208, "power": 0.8208, "standardError": 0.0038352 },
+          "wilcoxon": { "rejections": 9163, "power": 0.9163, "standardError": 0.00276937 },
+          "clustered-mcnemar": { "rejections": 9314, "power": 0.9314, "standardError": 0.00252773 },
+          "paired-normal": { "rejections": 9520, "power": 0.952, "standardError": 0.00213766 },
+          "paired-t": { "rejections": 9373, "power": 0.9373, "standardError": 0.00242423 }
+        },
+        "fixRate": { "a": 0.699967, "b": 0.899445 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 3,
+      "exact": { "majority": 0.5300785, "sign": 0.87247849 },
+      "monteCarlo": {
+        "seed": "12609595621155204861",
+        "power": {
+          "majority": { "rejections": 5288, "power": 0.5288, "standardError": 0.0049917 },
+          "each-run": { "rejections": 9424, "power": 0.9424, "standardError": 0.00232985 },
+          "sign": { "rejections": 8706, "power": 0.8706, "standardError": 0.00335642 },
+          "wilcoxon": { "rejections": 9242, "power": 0.9242, "standardError": 0.00264678 },
+          "clustered-mcnemar": { "rejections": 9464, "power": 0.9464, "standardError": 0.00225227 },
+          "paired-normal": { "rejections": 9582, "power": 0.9582, "standardError": 0.00200132 },
+          "paired-t": { "rejections": 9480, "power": 0.948, "standardError": 0.00222027 }
+        },
+        "fixRate": { "a": 0.70040111, "b": 0.89998333 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 30,
+      "runs": 5,
+      "exact": { "majority": 0.55216992, "sign": 0.96714149 },
+      "monteCarlo": {
+        "seed": "12603961723573387047",
+        "power": {
+          "majority": { "rejections": 5446, "power": 0.5446, "standardError": 0.00498007 },
+          "each-run": { "rejections": 9953, "power": 0.9953, "standardError": 0.00068395 },
+          "sign": { "rejections": 9678, "power": 0.9678, "standardError": 0.00176531 },
+          "wilcoxon": { "rejections": 9909, "power": 0.9909, "standardError": 0.00094959 },
+          "clustered-mcnemar": { "rejections": 9929, "power": 0.9929, "standardError": 0.00083962 },
+          "paired-normal": { "rejections": 9945, "power": 0.9945, "standardError": 0.00073958 },
+          "paired-t": { "rejections": 9930, "power": 0.993, "standardError": 0.00083373 }
+        },
+        "fixRate": { "a": 0.70111, "b": 0.90018067 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 3,
+      "exact": { "majority": 0.75008782, "sign": 0.95922553 },
+      "monteCarlo": {
+        "seed": "12526576237898360926",
+        "power": {
+          "majority": { "rejections": 7555, "power": 0.7555, "standardError": 0.0042979 },
+          "each-run": { "rejections": 9853, "power": 0.9853, "standardError": 0.00120349 },
+          "sign": { "rejections": 9591, "power": 0.9591, "standardError": 0.00198059 },
+          "wilcoxon": { "rejections": 9811, "power": 0.9811, "standardError": 0.00136172 },
+          "clustered-mcnemar": { "rejections": 9852, "power": 0.9852, "standardError": 0.00120752 },
+          "paired-normal": { "rejections": 9876, "power": 0.9876, "standardError": 0.00110663 },
+          "paired-t": { "rejections": 9852, "power": 0.9852, "standardError": 0.00120752 }
+        },
+        "fixRate": { "a": 0.69987167, "b": 0.90004333 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 40,
+      "runs": 5,
+      "exact": { "majority": 0.79114755, "sign": 0.99370857 },
+      "monteCarlo": {
+        "seed": "12524601515014472420",
+        "power": {
+          "majority": { "rejections": 7832, "power": 0.7832, "standardError": 0.00412065 },
+          "each-run": { "rejections": 10000, "power": 1, "standardError": 0 },
+          "sign": { "rejections": 9940, "power": 0.994, "standardError": 0.00077227 },
+          "wilcoxon": { "rejections": 9994, "power": 0.9994, "standardError": 0.00024488 },
+          "clustered-mcnemar": { "rejections": 9994, "power": 0.9994, "standardError": 0.00024488 },
+          "paired-normal": { "rejections": 9998, "power": 0.9998, "standardError": 0.00014141 },
+          "paired-t": { "rejections": 9995, "power": 0.9995, "standardError": 0.00022355 }
+        },
+        "fixRate": { "a": 0.700618, "b": 0.900134 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 3,
+      "exact": { "majority": 0.85398315, "sign": 0.9834447 },
+      "monteCarlo": {
+        "seed": "151458541241523238",
+        "power": {
+          "majority": { "rejections": 8575, "power": 0.8575, "standardError": 0.00349562 },
+          "each-run": { "rejections": 9971, "power": 0.9971, "standardError": 0.00053774 },
+          "sign": { "rejections": 9851, "power": 0.9851, "standardError": 0.00121153 },
+          "wilcoxon": { "rejections": 9955, "power": 0.9955, "standardError": 0.00066931 },
+          "clustered-mcnemar": { "rejections": 9968, "power": 0.9968, "standardError": 0.00056478 },
+          "paired-normal": { "rejections": 9975, "power": 0.9975, "standardError": 0.00049937 },
+          "paired-t": { "rejections": 9968, "power": 0.9968, "standardError": 0.00056478 }
+        },
+        "fixRate": { "a": 0.69951042, "b": 0.89984514 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 48,
+      "runs": 5,
+      "exact": { "majority": 0.89335451, "sign": 0.99852843 },
+      "monteCarlo": {
+        "seed": "149483818357634732",
+        "power": {
+          "majority": { "rejections": 8912, "power": 0.8912, "standardError": 0.00311388 },
+          "each-run": { "rejections": 9999, "power": 0.9999, "standardError": 0.00009999 },
+          "sign": { "rejections": 9983, "power": 0.9983, "standardError": 0.00041196 },
+          "wilcoxon": { "rejections": 9999, "power": 0.9999, "standardError": 0.00009999 },
+          "clustered-mcnemar": { "rejections": 9999, "power": 0.9999, "standardError": 0.00009999 },
+          "paired-normal": { "rejections": 9999, "power": 0.9999, "standardError": 0.00009999 },
+          "paired-t": { "rejections": 9999, "power": 0.9999, "standardError": 0.00009999 }
+        },
+        "fixRate": { "a": 0.69981417, "b": 0.89986083 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 3,
+      "exact": { "majority": 0.93717708, "sign": 0.99622186 },
+      "monteCarlo": {
+        "seed": "13287993415827182288",
+        "power": {
+          "majority": { "rejections": 9376, "power": 0.9376, "standardError": 0.00241881 },
+          "each-run": { "rejections": 9995, "power": 0.9995, "standardError": 0.00022355 },
+          "sign": { "rejections": 9964, "power": 0.9964, "standardError": 0.00059892 },
+          "wilcoxon": { "rejections": 9994, "power": 0.9994, "standardError": 0.00024488 },
+          "clustered-mcnemar": { "rejections": 9995, "power": 0.9995, "standardError": 0.00022355 },
+          "paired-normal": { "rejections": 9997, "power": 0.9997, "standardError": 0.00017318 },
+          "paired-t": { "rejections": 9996, "power": 0.9996, "standardError": 0.00019996 }
+        },
+        "fixRate": { "a": 0.69975278, "b": 0.89988889 }
+      }
+    },
+    {
+      "baseRate": 0.7,
+      "effect": 0.2,
+      "tau": 0.5,
+      "tasks": 60,
+      "runs": 5,
+      "exact": { "majority": 0.96289659, "sign": 0.99985845 },
+      "monteCarlo": {
+        "seed": "13282086839361568146",
+        "power": {
+          "majority": { "rejections": 9646, "power": 0.9646, "standardError": 0.00184789 },
+          "each-run": { "rejections": 10000, "power": 1, "standardError": 0 },
+          "sign": { "rejections": 9996, "power": 0.9996, "standardError": 0.00019996 },
+          "wilcoxon": { "rejections": 10000, "power": 1, "standardError": 0 },
+          "clustered-mcnemar": { "rejections": 10000, "power": 1, "standardError": 0 },
+          "paired-normal": { "rejections": 10000, "power": 1, "standardError": 0 },
+          "paired-t": { "rejections": 10000, "power": 1, "standardError": 0 }
+        },
+        "fixRate": { "a": 0.70029, "b": 0.89996867 }
+      }
+    }
+  ],
+  "planned": [
+    {
+      "allocation": [19, 17, 7, 5],
+      "tasks": 48,
+      "runs": 3,
+      "exact": { "majority": 0.64399292, "sign": 0.80899723 },
+      "monteCarlo": {
+        "seed": "12180097776763212523",
+        "power": {
+          "majority": { "rejections": 6484, "power": 0.6484, "standardError": 0.0047747 },
+          "each-run": { "rejections": 9146, "power": 0.9146, "standardError": 0.00279476 },
+          "sign": { "rejections": 8113, "power": 0.8113, "standardError": 0.0039127 },
+          "wilcoxon": { "rejections": 8985, "power": 0.8985, "standardError": 0.0030199 },
+          "clustered-mcnemar": { "rejections": 9064, "power": 0.9064, "standardError": 0.00291271 },
+          "paired-normal": { "rejections": 9173, "power": 0.9173, "standardError": 0.00275428 },
+          "paired-t": { "rejections": 9081, "power": 0.9081, "standardError": 0.00288885 }
+        },
+        "fixRate": { "a": 0.47589306, "b": 0.63836042 }
+      }
+    },
+    {
+      "allocation": [19, 17, 7, 5],
+      "tasks": 48,
+      "runs": 5,
+      "exact": { "majority": 0.74906329, "sign": 0.92814954 },
+      "monteCarlo": {
+        "seed": "12178131849972349705",
+        "power": {
+          "majority": { "rejections": 7570, "power": 0.757, "standardError": 0.00428895 },
+          "each-run": { "rejections": 9880, "power": 0.988, "standardError": 0.00108885 },
+          "sign": { "rejections": 9284, "power": 0.9284, "standardError": 0.00257824 },
+          "wilcoxon": { "rejections": 9783, "power": 0.9783, "standardError": 0.00145702 },
+          "clustered-mcnemar": { "rejections": 9809, "power": 0.9809, "standardError": 0.00136877 },
+          "paired-normal": { "rejections": 9833, "power": 0.9833, "standardError": 0.00128145 },
+          "paired-t": { "rejections": 9816, "power": 0.9816, "standardError": 0.00134393 }
+        },
+        "fixRate": { "a": 0.47488125, "b": 0.63800708 }
+      }
+    },
+    {
+      "allocation": [24, 21, 9, 6],
+      "tasks": 60,
+      "runs": 3,
+      "exact": { "majority": 0.76983268, "sign": 0.89700907 },
+      "monteCarlo": {
+        "seed": "858855929525003821",
+        "power": {
+          "majority": { "rejections": 7734, "power": 0.7734, "standardError": 0.00418632 },
+          "each-run": { "rejections": 9619, "power": 0.9619, "standardError": 0.00191438 },
+          "sign": { "rejections": 8997, "power": 0.8997, "standardError": 0.003004 },
+          "wilcoxon": { "rejections": 9548, "power": 0.9548, "standardError": 0.00207743 },
+          "clustered-mcnemar": { "rejections": 9599, "power": 0.9599, "standardError": 0.00196194 },
+          "paired-normal": { "rejections": 9650, "power": 0.965, "standardError": 0.0018378 },
+          "paired-t": { "rejections": 9605, "power": 0.9605, "standardError": 0.00194781 }
+        },
+        "fixRate": { "a": 0.47460556, "b": 0.63699222 }
+      }
+    },
+    {
+      "allocation": [24, 21, 9, 6],
+      "tasks": 60,
+      "runs": 5,
+      "exact": { "majority": 0.86071477, "sign": 0.97432161 },
+      "monteCarlo": {
+        "seed": "853222031943186007",
+        "power": {
+          "majority": { "rejections": 8563, "power": 0.8563, "standardError": 0.00350785 },
+          "each-run": { "rejections": 9968, "power": 0.9968, "standardError": 0.00056478 },
+          "sign": { "rejections": 9739, "power": 0.9739, "standardError": 0.00159433 },
+          "wilcoxon": { "rejections": 9942, "power": 0.9942, "standardError": 0.00075937 },
+          "clustered-mcnemar": { "rejections": 9951, "power": 0.9951, "standardError": 0.00069828 },
+          "paired-normal": { "rejections": 9956, "power": 0.9956, "standardError": 0.00066186 },
+          "paired-t": { "rejections": 9953, "power": 0.9953, "standardError": 0.00068395 }
+        },
+        "fixRate": { "a": 0.475354, "b": 0.63758867 }
+      }
+    }
+  ]
+}

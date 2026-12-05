@@ -10,7 +10,6 @@ import {
   SIMULATION_VERSION,
   exactPowerCurve,
   simulate,
-  smallestTasks,
   taskStrata,
   type Estimate,
   type Model,
@@ -214,6 +213,22 @@ export interface PowerTables {
 }
 
 /**
+ * The smallest number of tasks at which a power curve reaches `target` (`reaches`), and the
+ * smallest from which it stays at or above `target` up to the end of the curve (`stays`); `null`
+ * when there is none. They differ because the exact test's power is not monotone in the number of
+ * tasks: the discreteness of the counts makes it go up and down by a few points.
+ */
+export function smallestTasks(
+  curve: readonly number[],
+  target: number,
+): { readonly reaches: number | null; readonly stays: number | null } {
+  const reaches = curve.findIndex((power) => power >= target);
+  let stays: number | null = null;
+  for (let tasks = curve.length - 1; tasks >= 1 && curve[tasks]! >= target; tasks--) stays = tasks;
+  return { reaches: reaches === -1 ? null : reaches, stays };
+}
+
+/**
  * Rounds a probability to 8 decimals for the file. The last bits of floating point, which could
  * differ between systems, never show at that precision, and it is far finer than the one decimal
  * of a percentage that `tables.md` shows, so the Markdown rounds each value only once.
@@ -222,7 +237,8 @@ export function round8(value: number): number {
   return Math.round(value * 100_000_000) / 100_000_000;
 }
 
-function singleStratum(baseRate: number, effect: number, sigma: number, tau: number): Model {
+/** A model with one stratum, the shape of every cell of the grid. */
+export function singleStratum(baseRate: number, effect: number, sigma: number, tau: number): Model {
   return { sigma, tau, strata: [{ name: 'axe', share: 1, baseRate, effect }] };
 }
 

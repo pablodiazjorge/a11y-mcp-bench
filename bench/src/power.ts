@@ -60,7 +60,11 @@
 //   counts that the test rejects. The integrals use the trapezoid rule on a fine grid, with an
 //   error far below 1e-9 for these smooth integrands.
 // - Monte Carlo, for every rule: it simulates whole studies and counts the rejections. One
-//   simulated study gives the result of all three rules.
+//   simulated study gives the result of all three rules. `taskSampler` draws the studies, and
+//   `power-analyses.ts` reads the same studies for the analyses of each task's runs.
+//
+// The exact method also serves the sign test of `power-analyses.ts`, which is a one-pair rule
+// too: a condition counts as having fixed a task when it fixed more of its runs than the other.
 //
 // Bump SIMULATION_VERSION whenever a change alters any number that the simulation gives for the
 // same parameters and seed: the model, the integrals, the random numbers or the order of draws.
@@ -79,6 +83,13 @@ export const ALPHA = 0.05;
 
 /** How the k runs of a task enter the test (see the header of this file). */
 export type Rule = 'first' | 'majority' | 'each-run';
+
+/**
+ * The rules with one pair per task, which have an exact power: `first` and `majority`, and
+ * `sign`, where a condition counts as having fixed the task when it fixed more of its runs than
+ * the other condition did: the exact sign test on the per-task differences.
+ */
+export type OnePairRule = 'first' | 'majority' | 'sign';
 
 /** The kinds of task that a stratum can hold. */
 export type StratumName = 'axe' | 'keyboard' | 'angular' | 'control';
@@ -285,6 +296,52 @@ export function discordance(
   return { onlyA, onlyB };
 }
 
+/**
+ * The distribution of the number of runs, out of `runs`, that fix a task at logit `level` plus
+ * the difficulty `u`: the binomial distribution of each value of the condition's deviation,
+ * averaged over that deviation.
+ */
+function runsDistribution(level: number, u: number, tau: number, runs: number): Float64Array {
+  const distribution = new Float64Array(runs + 1);
+  for (let node = 0; node < NODES.length; node++) {
+    const p = logistic(level + u + tau * NODES[node]!);
+    let choose = 1;
+    for (let fixed = 0; fixed <= runs; fixed++) {
+      distribution[fixed] =
+        distribution[fixed]! + WEIGHTS[node]! * choose * p ** fixed * (1 - p) ** (runs - fixed);
+      choose = (choose * (runs - fixed)) / (fixed + 1);
+    }
+  }
+  return distribution;
+}
+
+/**
+ * The discordance of a stratum for the sign test: the probabilities that A fixes more of the
+ * task's runs than B, and that B fixes more than A. The two counts are independent given the
+ * difficulty u, so the pair's chance is an integral over u of a sum over the two distributions.
+ */
+export function signDiscordance(model: Model, stratum: Stratum, runs: number): Discordance {
+  const { a, b } = intercepts(model, stratum);
+  let onlyA = 0;
+  let onlyB = 0;
+  for (let outer = 0; outer < NODES.length; outer++) {
+    const u = model.sigma * NODES[outer]!;
+    const inA = runsDistribution(a, u, model.tau, runs);
+    const inB = runsDistribution(b, u, model.tau, runs);
+    let aAbove = 0;
+    let bAbove = 0;
+    for (let x = 0; x <= runs; x++) {
+      for (let y = 0; y < x; y++) {
+        aAbove += inA[x]! * inB[y]!;
+        bAbove += inB[x]! * inA[y]!;
+      }
+    }
+    onlyA += WEIGHTS[outer]! * aAbove;
+    onlyB += WEIGHTS[outer]! * bAbove;
+  }
+  return { onlyA, onlyB };
+}
+
 const limitsByAlpha = new Map<number, number[]>();
 
 /**
@@ -310,19 +367,18 @@ export function rejectionLimits(maxDiscordant: number, alpha = ALPHA): readonly 
 }
 
 /** Whether the exact McNemar test rejects with `onlyA` and `onlyB` discordant pairs. */
-function rejects(limits: readonly number[], onlyA: number, onlyB: number): boolean {
+export function rejects(limits: readonly number[], onlyA: number, onlyB: number): boolean {
   return Math.min(onlyA, onlyB) <= limits[onlyA + onlyB]!;
 }
 
 /**
  * The exact power of a one-pair rule for every number of tasks from 0 to `maxTasks`, with the
  * tasks allocated to the strata by `taskStrata`: entry n is the probability that the test rejects
- * with n tasks. It adds one task at a time to the joint distribution of the two counts of
- * discordant pairs, kept in a square array indexed by (onlyA, onlyB).
+ * with n tasks.
  */
 export function exactPowerCurve(
   model: Model,
-  rule: 'first' | 'majority',
+  rule: OnePairRule,
   runs: number,
   maxTasks: number,
   alpha = ALPHA,
@@ -331,15 +387,32 @@ export function exactPowerCurve(
   requireCount(runs, 'runs');
   requireCount(maxTasks, 'the number of tasks');
   // A task left out of the test adds no pair, so its step of the recursion changes nothing.
-  const probabilities = model.strata.map((stratum) =>
-    stratum.tested === false ? { onlyA: 0, onlyB: 0 } : discordance(model, stratum, rule, runs),
-  );
+  const probabilities = model.strata.map((stratum) => {
+    if (stratum.tested === false) return { onlyA: 0, onlyB: 0 };
+    return rule === 'sign'
+      ? signDiscordance(model, stratum, runs)
+      : discordance(model, stratum, rule, runs);
+  });
+  return powerCurveFromDiscordance(model.strata, probabilities, maxTasks, alpha);
+}
+
+/**
+ * The exact power for every number of tasks up to `maxTasks`, given each stratum's discordance:
+ * it adds one task at a time to the joint distribution of the two counts of discordant pairs,
+ * kept in a square array indexed by (onlyA, onlyB), and sums the counts that the test rejects.
+ */
+function powerCurveFromDiscordance(
+  strata: readonly Stratum[],
+  probabilities: readonly Discordance[],
+  maxTasks: number,
+  alpha: number,
+): number[] {
   const limits = rejectionLimits(maxTasks, alpha);
   const size = maxTasks + 1;
   const counts = new Float64Array(size * size);
   counts[0] = 1;
   const curve = [0];
-  for (const [index, stratum] of taskStrata(model.strata, maxTasks).entries()) {
+  for (const [index, stratum] of taskStrata(strata, maxTasks).entries()) {
     const { onlyA, onlyB } = probabilities[stratum]!;
     const same = 1 - onlyA - onlyB;
     const tasks = index + 1;
@@ -365,24 +438,8 @@ export function exactPowerCurve(
 }
 
 /** The exact power of a one-pair rule for one study. */
-export function exactPower(study: Study, rule: 'first' | 'majority', alpha = ALPHA): number {
+export function exactPower(study: Study, rule: OnePairRule, alpha = ALPHA): number {
   return exactPowerCurve(study.model, rule, study.runs, study.tasks, alpha)[study.tasks]!;
-}
-
-/**
- * The smallest number of tasks at which a power curve reaches `target` (`reaches`), and the
- * smallest from which it stays at or above `target` up to the end of the curve (`stays`); `null`
- * when there is none. They differ because the exact test's power is not monotone in the number of
- * tasks: the discreteness of the counts makes it go up and down by a few points.
- */
-export function smallestTasks(
-  curve: readonly number[],
-  target: number,
-): { readonly reaches: number | null; readonly stays: number | null } {
-  const reaches = curve.findIndex((power) => power >= target);
-  let stays: number | null = null;
-  for (let tasks = curve.length - 1; tasks >= 1 && curve[tasks]! >= target; tasks--) stays = tasks;
-  return { reaches: reaches === -1 ? null : reaches, stays };
 }
 
 /**
@@ -409,38 +466,106 @@ export interface MonteCarloResult {
   readonly fixRate: { readonly a: number; readonly b: number };
 }
 
-function estimate(rejections: number, studies: number): Estimate {
+export function estimate(rejections: number, studies: number): Estimate {
   const power = rejections / studies;
   return { rejections, power, standardError: Math.sqrt((power * (1 - power)) / studies) };
 }
 
 /**
- * Simulates `studies` studies with the random numbers of `seed` and estimates the power of every
- * rule. The draws come in a fixed order, which SIMULATION_VERSION covers: per task, its difficulty,
- * its deviation in A and its deviation in B, then for each run one uniform draw for A and one for B.
+ * The outcome of each task in one simulated study. The arrays are overwritten by each new study,
+ * so that simulating thousands of studies allocates nothing.
  */
+export interface TaskOutcomes {
+  /** Whether each task enters the test. */
+  readonly tested: readonly boolean[];
+  /** The runs that fixed each task, in A and in B. */
+  readonly runsA: Int32Array;
+  readonly runsB: Int32Array;
+  /** The runs that fixed each task in A and not in B, and in B and not in A. */
+  readonly onlyA: Int32Array;
+  readonly onlyB: Int32Array;
+  /** Whether the first run fixed each task only in A (1), only in B (2), or neither way (0). */
+  readonly first: Int8Array;
+}
+
+/**
+ * Simulates the tasks of one study after another with the random numbers of `seed`: each call of
+ * `next` fills `outcomes` with a new study. The draws come in a fixed order, which
+ * SIMULATION_VERSION covers: per task, its difficulty, its deviation in A and its deviation in B,
+ * then for each run one uniform draw for A and one for B. A task left out of the test still draws
+ * its numbers, so that leaving one out changes no other task's draws.
+ */
+export function taskSampler(
+  study: Study,
+  seed: bigint,
+): { readonly outcomes: TaskOutcomes; readonly next: () => void } {
+  const { model, tasks, runs } = study;
+  validateModel(model);
+  requireCount(tasks, 'the number of tasks');
+  requireCount(runs, 'runs');
+  const { uniform, normal } = randomFrom(xoshiro128StarStar(seed));
+  const levels = model.strata.map((stratum) => intercepts(model, stratum));
+  const order = taskStrata(model.strata, tasks).map((stratum) => levels[stratum]!);
+  const outcomes = {
+    tested: taskStrata(model.strata, tasks).map(
+      (stratum) => model.strata[stratum]!.tested !== false,
+    ),
+    runsA: new Int32Array(tasks),
+    runsB: new Int32Array(tasks),
+    onlyA: new Int32Array(tasks),
+    onlyB: new Int32Array(tasks),
+    first: new Int8Array(tasks),
+  };
+  const next = (): void => {
+    for (let task = 0; task < tasks; task++) {
+      const { a, b } = order[task]!;
+      const u = model.sigma * normal();
+      const pA = logistic(a + u + model.tau * normal());
+      const pB = logistic(b + u + model.tau * normal());
+      let runsA = 0;
+      let runsB = 0;
+      let onlyA = 0;
+      let onlyB = 0;
+      let first = 0;
+      for (let run = 0; run < runs; run++) {
+        const inA = uniform() < pA;
+        const inB = uniform() < pB;
+        if (inA) runsA++;
+        if (inB) runsB++;
+        if (inA && !inB) {
+          onlyA++;
+          if (run === 0) first = 1;
+        } else if (inB && !inA) {
+          onlyB++;
+          if (run === 0) first = 2;
+        }
+      }
+      outcomes.runsA[task] = runsA;
+      outcomes.runsB[task] = runsB;
+      outcomes.onlyA[task] = onlyA;
+      outcomes.onlyB[task] = onlyB;
+      outcomes.first[task] = first;
+    }
+  };
+  return { outcomes, next };
+}
+
+/** Simulates `studies` studies with the random numbers of `seed` and estimates each rule's power. */
 export function simulate(
   study: Study,
   studies: number,
   seed: bigint,
   alpha = ALPHA,
 ): MonteCarloResult {
-  const { model, tasks, runs } = study;
-  validateModel(model);
-  requireCount(tasks, 'the number of tasks');
-  requireCount(runs, 'runs');
+  const { tasks, runs } = study;
   requireCount(studies, 'the number of studies');
-  const { uniform, normal } = randomFrom(xoshiro128StarStar(seed));
-  const levels = model.strata.map((stratum) => intercepts(model, stratum));
-  const order = taskStrata(model.strata, tasks).map((stratum) => ({
-    ...levels[stratum]!,
-    tested: model.strata[stratum]!.tested !== false,
-  }));
+  const { outcomes, next } = taskSampler(study, seed);
   const limits = rejectionLimits(tasks * runs, alpha);
   const rejections = { first: 0, majority: 0, 'each-run': 0 };
   let fixedA = 0;
   let fixedB = 0;
   for (let index = 0; index < studies; index++) {
+    next();
     // The discordant pairs of each rule: fixed only in A, and fixed only in B.
     let firstA = 0;
     let firstB = 0;
@@ -448,34 +573,21 @@ export function simulate(
     let majorityB = 0;
     let eachRunA = 0;
     let eachRunB = 0;
-    for (const { a, b, tested } of order) {
-      // A task left out of the test still draws its numbers, so that leaving one out changes no
-      // other task's draws.
-      const u = model.sigma * normal();
-      const pA = logistic(a + u + model.tau * normal());
-      const pB = logistic(b + u + model.tau * normal());
-      let runsA = 0;
-      let runsB = 0;
-      for (let run = 0; run < runs; run++) {
-        const inA = uniform() < pA;
-        const inB = uniform() < pB;
-        if (inA) runsA++;
-        if (inB) runsB++;
-        if (!tested) continue;
-        if (inA && !inB) {
-          eachRunA++;
-          if (run === 0) firstA++;
-        } else if (inB && !inA) {
-          eachRunB++;
-          if (run === 0) firstB++;
-        }
-      }
-      const byMajorityA = 2 * runsA > runs;
-      const byMajorityB = 2 * runsB > runs;
-      if (tested && byMajorityA && !byMajorityB) majorityA++;
-      else if (tested && byMajorityB && !byMajorityA) majorityB++;
+    for (let task = 0; task < tasks; task++) {
+      const runsA = outcomes.runsA[task]!;
+      const runsB = outcomes.runsB[task]!;
       fixedA += runsA;
       fixedB += runsB;
+      if (!outcomes.tested[task]) continue;
+      const first = outcomes.first[task]!;
+      if (first === 1) firstA++;
+      else if (first === 2) firstB++;
+      eachRunA += outcomes.onlyA[task]!;
+      eachRunB += outcomes.onlyB[task]!;
+      const byMajorityA = 2 * runsA > runs;
+      const byMajorityB = 2 * runsB > runs;
+      if (byMajorityA && !byMajorityB) majorityA++;
+      else if (byMajorityB && !byMajorityA) majorityB++;
     }
     if (rejects(limits, firstA, firstB)) rejections.first++;
     if (rejects(limits, majorityA, majorityB)) rejections.majority++;
