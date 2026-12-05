@@ -9,27 +9,27 @@ import type { PowerRow, PowerTables, ScenarioTable, SmallestRow } from './power-
  * holds 8 decimals, so a value that only floating point puts a hair under a tie, such as 0.1765,
  * is lifted to it, and no other value moves.
  */
-function tenths(value: number): number {
+export function tenths(value: number): number {
   return Math.round(value * 1_000 + 1e-9) / 10;
 }
 
 /** A probability as a percentage with one decimal. */
-function percent(value: number): string {
+export function percent(value: number): string {
   return `${tenths(value).toFixed(1)}%`;
 }
 
 /** A parameter given as a percentage, such as a fix rate or a share: no decimal unless needed. */
-function rate(value: number): string {
+export function rate(value: number): string {
   return `${String(tenths(value))}%`;
 }
 
 /** A difference of rates in percentage points, signed. */
-function points(value: number): string {
+export function points(value: number): string {
   const rounded = String(tenths(value));
   return value > 0 ? `+${rounded}` : rounded;
 }
 
-const KINDS: Readonly<Record<StratumName, string>> = {
+export const KINDS: Readonly<Record<StratumName, string>> = {
   axe: 'Detected by axe-core',
   keyboard: 'Keyboard and focus only',
   angular: 'Needs Angular context',
@@ -46,7 +46,7 @@ function capitalized(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function table(header: readonly string[], rows: readonly (readonly string[])[]): string {
+export function table(header: readonly string[], rows: readonly (readonly string[])[]): string {
   const line = (cells: readonly string[]): string => `| ${cells.join(' | ')} |`;
   return [line(header), line(header.map(() => '---')), ...rows.map(line)].join('\n');
 }
@@ -87,7 +87,7 @@ function largestError(estimates: readonly Estimate[]): string {
 function introduction(tables: PowerTables): string[] {
   const { config } = tables;
   return [
-    "# Power of study 1's primary test",
+    '# Power of the exact McNemar test for study 1',
     [
       'These tables help size study 1. The power of a test is the chance that it detects an effect of a given size when the effect is real; its false-positive rate is the chance that it reports an effect that is not there.',
       "Study 1 plans three conditions ([ADR 0001](../../docs/adr/0001-scope-and-non-goals.md)): no MCP server (A), this project's server (B) and a third-party server (C). The tables model one comparison, a server condition against A, written B.",

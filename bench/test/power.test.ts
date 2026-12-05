@@ -12,13 +12,15 @@ import {
   intercept,
   intercepts,
   rejectionLimits,
+  signDiscordance,
   simulate,
-  smallestTasks,
+  taskSampler,
   taskStrata,
   validateModel,
   type Model,
   type Stratum,
 } from '../src/power.ts';
+import { smallestTasks } from '../src/power-tables.ts';
 import { mcnemarFromCounts } from '../src/stats.ts';
 
 // These tests compute exact curves up to 500 tasks or simulate thousands of studies. Alone they
@@ -366,5 +368,49 @@ describe('simulate', HEAVY, () => {
     expect(independent.power).toBeLessThan(ALPHA + 4 * independent.standardError);
     const clustered = level(1);
     expect(clustered.power).toBeGreaterThan(ALPHA + 4 * clustered.standardError);
+  });
+});
+
+describe('the sign rule', () => {
+  it('is the one-run rule when there is one run', () => {
+    const model = single(0.4, 0.2);
+    const sign = exactPowerCurve(model, 'sign', 1, 30);
+    const first = exactPowerCurve(model, 'first', 1, 30);
+    sign.forEach((power, tasks) => expect(power).toBeCloseTo(first[tasks]!, 12));
+  });
+
+  it('gives the closed form when nothing varies from task to task', () => {
+    const model = single(0.3, 0.2, 0, 0);
+    // Two runs: A fixes 0, 1 or 2 with 0.49, 0.42 and 0.09; B with 0.25, 0.5 and 0.25.
+    const a = [0.49, 0.42, 0.09];
+    const b = [0.25, 0.5, 0.25];
+    let aAbove = 0;
+    let bAbove = 0;
+    for (let x = 0; x <= 2; x++) {
+      for (let y = 0; y < x; y++) {
+        aAbove += a[x]! * b[y]!;
+        bAbove += b[x]! * a[y]!;
+      }
+    }
+    const { onlyA, onlyB } = signDiscordance(model, model.strata[0]!, 2);
+    expect(onlyA).toBeCloseTo(aAbove, 10);
+    expect(onlyB).toBeCloseTo(bAbove, 10);
+  });
+});
+
+describe('taskSampler', () => {
+  it('fills outcomes that agree with each other, and the same ones for the same seed', () => {
+    const study = { model: single(0.5, 0.2), tasks: 30, runs: 5 };
+    const first = taskSampler(study, 3n);
+    const second = taskSampler(study, 3n);
+    first.next();
+    second.next();
+    const { runsA, runsB, onlyA, onlyB, first: firstRun } = first.outcomes;
+    for (let task = 0; task < 30; task++) {
+      expect(onlyA[task]! - onlyB[task]!).toBe(runsA[task]! - runsB[task]!);
+      expect(onlyA[task]!).toBeLessThanOrEqual(runsA[task]!);
+      expect([0, 1, 2]).toContain(firstRun[task]);
+    }
+    expect(second.outcomes.runsB).toEqual(runsB);
   });
 });

@@ -52,7 +52,7 @@ npm run test:e2e             # the app's end-to-end flows, with the mouse and ax
 npm run ci:full              # the gate as CI runs it on each OS: npm run ci, then the end-to-end flows; CI also runs the lockfile age check and Lighthouse
 npm run lighthouse           # Lighthouse on the app's build (npm run ci builds it), with its desktop budgets; CI runs it on Ubuntu (needs Chromium)
 npm run build                # only the server build, into packages/wcag-evidence-mcp/dist
-npm run gen                  # rewrite the generated files: the map of axe-core rules, the tool contract, docs/tools.md and the power tables in bench/power/
+npm run gen                  # rewrite the generated files: the map of axe-core rules, the tool contract, docs/tools.md, and the power tables and the tables of the analyses in bench/power/
 npm run release:check        # build the server, check the package that npm would publish and list its files (needs Chromium)
 npm run check:repo           # only the repository checks
 npm run check:deps           # only the module boundaries (the rules in .dependency-cruiser.js)
@@ -106,7 +106,7 @@ npm run --silent deps:graph  # print the import graph of the code as a Mermaid d
 ### Tests
 
 - New code comes with tests, and `npm run ci` enforces the coverage thresholds in `vitest.config.ts`: stricter ones for the server's core and adapters.
-- The generated files, `packages/wcag-evidence-mcp/src/core/axe-rules.json`, `packages/wcag-evidence-mcp/tools.contract.json`, `docs/tools.md`, `bench/power/tables.json` and `bench/power/tables.md`, are never edited by hand: change their source and run `npm run gen`. A test fails when one differs from what its source gives; for the power tables, which take about 45 s to compute (measured on Windows with Node 26), the test recomputes a sample of their rows.
+- The generated files, `packages/wcag-evidence-mcp/src/core/axe-rules.json`, `packages/wcag-evidence-mcp/tools.contract.json`, `docs/tools.md`, and `tables.json`, `tables.md`, `analyses.json` and `analyses.md` in `bench/power/`, are never edited by hand: change their source and run `npm run gen`. A test fails when one differs from what its source gives; for the files in `bench/power/`, which take about 85 s to compute (measured on Windows with Node 26), the tests recompute a sample of their rows.
 - The tool contract holds messages of the MCP SDK and of zod, such as the text of a validation error, so an upgrade of either, from Dependabot too, fails the contract test until `npm run gen` writes the contract again. Read the diff of the contract before accepting it.
 - A test must fail when the code is wrong. Tests do not depend on the clock, on the network or on the order in which they run.
 

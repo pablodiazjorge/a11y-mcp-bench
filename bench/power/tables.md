@@ -1,4 +1,4 @@
-# Power of study 1's primary test
+# Power of the exact McNemar test for study 1
 
 These tables help size study 1. The power of a test is the chance that it detects an effect of a given size when the effect is real; its false-positive rate is the chance that it reports an effect that is not there. Study 1 plans three conditions ([ADR 0001](../../docs/adr/0001-scope-and-non-goals.md)): no MCP server (A), this project's server (B) and a third-party server (C). The tables model one comparison, a server condition against A, written B.
 
