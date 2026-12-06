@@ -5,7 +5,8 @@
 // needs no administrator rights) instead of installing its own, which saves about a minute per copy
 // here; removing a copy unlinks that link before anything else, so that it can never delete the
 // repository's packages. A patch may change only the app's source, as git reads it too, so that
-// no patch reaches those packages through the link.
+// no patch reaches those packages through the link, and the files it changes keep LF line endings,
+// as every other file of the copy does.
 
 import { spawn } from 'node:child_process';
 import {
@@ -13,6 +14,7 @@ import {
   existsSync,
   lstatSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   rmSync,
@@ -22,12 +24,59 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
-import { outsideTheSource } from './patch.ts';
+import { filesOfNumstat, outsideTheSource } from './patch.ts';
 import { failedTests, readSuiteReport, type SuiteRun } from './results.ts';
-import type { CopyTools, StepResult } from './verify.ts';
+import { ToolFailure, type CopyTools, type StepResult } from './verify.ts';
 
 /** The file that marks a folder as a copy that this tool made, and may remove. */
 export const MARKER = '.defect-copy';
+
+/**
+ * Settings for `git apply` that make it apply the patch as it is written, whatever the machine's
+ * configuration says, since `-c` overrides it:
+ * - no conversion of line endings. With `core.autocrlf=true`, as on many Windows machines, git
+ *   writes the files that it patches with CRLF: in a copy whose other files keep LF, that leads
+ *   straight to the defect, a trace that ADR 0011 forbids (decision 10);
+ * - no change of white space, and no warning about it, which `apply.whitespace` could ask for:
+ *   `fix` would change the patch's lines, and `error` would refuse a patch that applies.
+ */
+const AS_WRITTEN = [
+  '-c',
+  'core.autocrlf=false',
+  '-c',
+  'core.eol=lf',
+  '-c',
+  'core.safecrlf=false',
+  '-c',
+  'core.attributesFile=',
+  '-c',
+  'apply.whitespace=nowarn',
+  '-c',
+  'apply.ignoreWhitespace=no',
+] as const;
+
+/**
+ * The variables that point git at a repository, as `git rev-parse --local-env-vars` lists them.
+ * One left by a git hook, such as `GIT_DIR`, would make `git apply` read that repository's
+ * attributes and settings; `GIT_CONFIG_COUNT` and `GIT_CONFIG_PARAMETERS` carry settings too.
+ */
+const LOCAL_GIT_VARIABLES = [
+  'GIT_ALTERNATE_OBJECT_DIRECTORIES',
+  'GIT_CONFIG',
+  'GIT_CONFIG_PARAMETERS',
+  'GIT_CONFIG_COUNT',
+  'GIT_OBJECT_DIRECTORY',
+  'GIT_DIR',
+  'GIT_WORK_TREE',
+  'GIT_IMPLICIT_WORK_TREE',
+  'GIT_GRAFT_FILE',
+  'GIT_INDEX_FILE',
+  'GIT_NO_REPLACE_OBJECTS',
+  'GIT_REPLACE_REF_BASE',
+  'GIT_PREFIX',
+  'GIT_SHALLOW_FILE',
+  'GIT_COMMON_DIR',
+] as const;
 
 /** Folders of the app that a copy leaves out: build output, caches and installed packages. */
 const LEFT_OUT = new Set(['dist', '.angular', 'node_modules', 'coverage', 'out-tsc']);
@@ -54,6 +103,15 @@ export function makeCopy(root: string): string {
           .split(sep)
           .some((part) => LEFT_OUT.has(part)),
     });
+    // A file that an editor saved with CRLF in the working tree does not show in `git status`,
+    // and would reach the copy: a CR in a file that a patch changes makes it fail to apply, and
+    // one elsewhere would be a trace. The copy is checked before the link to the packages exists.
+    const withCr = filesWithCr(join(copy, 'fixtures', 'shop'));
+    if (withCr.length > 0) {
+      throw new ToolFailure(
+        `the app's files must have LF line endings, but these have CR: ${withCr.map((file) => relative(copy, file).replaceAll(sep, '/')).join(', ')}`,
+      );
+    }
     symlinkSync(join(root, 'node_modules'), join(copy, 'node_modules'), 'junction');
   } catch (error) {
     // A copy that failed halfway would stay in the temporary folder.
@@ -75,6 +133,22 @@ export function removeCopy(copy: string): void {
   rmSync(copy, { recursive: true, force: true });
 }
 
+/**
+ * The text files under `folder` that hold a CR. A file with a NUL byte in its first 8,000 bytes,
+ * such as an icon, is binary, as git reads it, and is left out.
+ */
+export function filesWithCr(folder: string): string[] {
+  const found: string[] = [];
+  for (const entry of readdirSync(folder, { withFileTypes: true, recursive: true })) {
+    if (!entry.isFile()) continue;
+    const path = join(entry.parentPath, entry.name);
+    const bytes = readFileSync(path);
+    if (bytes.subarray(0, 8_000).includes(0)) continue;
+    if (bytes.includes(13)) found.push(path);
+  }
+  return found.sort();
+}
+
 function isLink(path: string): boolean {
   try {
     return lstatSync(path).isSymbolicLink();
@@ -83,23 +157,36 @@ function isLink(path: string): boolean {
   }
 }
 
-/** Runs a command and resolves with whether it exited with 0, and its output. */
+/** A command's outcome, with what it wrote to its standard output apart. */
+export interface RunResult extends StepResult {
+  readonly stdout: string;
+}
+
+/**
+ * Runs a command and resolves with whether it exited with 0, its output (both streams, as they
+ * came), and its standard output alone. `env` adds to this process's environment; a variable set
+ * to `undefined` there is left out.
+ */
 export function run(
   command: string,
   args: readonly string[],
   cwd: string,
   env: NodeJS.ProcessEnv = {},
-): Promise<StepResult> {
+): Promise<RunResult> {
   return new Promise((resolve) => {
     const child = spawn(command, args, { cwd, env: { ...process.env, ...env } });
     let output = '';
-    child.stdout.on('data', (chunk: Buffer) => (output += chunk.toString()));
+    let stdout = '';
+    child.stdout.on('data', (chunk: Buffer) => {
+      output += chunk.toString();
+      stdout += chunk.toString();
+    });
     child.stderr.on('data', (chunk: Buffer) => (output += chunk.toString()));
     child.on('error', (error) => {
-      resolve({ ok: false, output: `${output}${error.message}` });
+      resolve({ ok: false, output: `${output}${error.message}`, stdout });
     });
     child.on('close', (code) => {
-      resolve({ ok: code === 0, output });
+      resolve({ ok: code === 0, output, stdout });
     });
   });
 }
@@ -115,17 +202,25 @@ export function copyTools(root: string, copy: string, patch: string): CopyTools 
     run(process.execPath, [bin(script), ...args], cwd, env);
   // `git apply` outside any repository applies to plain files; the ceiling
   // (`GIT_CEILING_DIRECTORIES`, where git stops looking for a repository) keeps git from finding a
-  // repository above the copy, whose index it would then use.
+  // repository above the copy, whose index it would then use. Every call reads the patch with the
+  // same settings, so that the files listed are those written, and as they are written; the
+  // system's attributes, which could ask for CRLF, and any variable that points at a repository
+  // are left out too.
   const git = (args: readonly string[]) =>
-    run('git', ['apply', ...args, patch], copy, { GIT_CEILING_DIRECTORIES: dirname(copy) });
+    run('git', [...AS_WRITTEN, 'apply', ...args, patch], copy, {
+      ...Object.fromEntries(LOCAL_GIT_VARIABLES.map((name) => [name, undefined])),
+      GIT_CEILING_DIRECTORIES: dirname(copy),
+      GIT_ATTR_NOSYSTEM: '1',
+    });
   const report = join(copy, 'hidden-suite.json');
   return {
     applyPatch: async () => {
       // The patch as git will apply it, which a crafted patch can make differ from what
-      // `readPatch` reads: a file outside the source would reach the repository's packages.
+      // `readPatch` reads: a file outside the source would reach the repository's packages. Only
+      // the standard output lists files; a warning goes to the other stream.
       const listed = await git(['--numstat', '--summary']);
       if (!listed.ok) return listed;
-      const outside = outsideTheSource(listed.output);
+      const outside = outsideTheSource(listed.stdout);
       if (outside.length > 0) {
         return {
           ok: false,
@@ -133,7 +228,20 @@ export function copyTools(root: string, copy: string, patch: string): CopyTools 
         };
       }
       const check = await git(['--check']);
-      return check.ok ? git([]) : check;
+      if (!check.ok) return check;
+      const applied = await git([]);
+      if (!applied.ok) return applied;
+      // A CR in a patched file is a failure of the tools, not of the defect: no patch may carry
+      // one (`readPatch`), so git or its settings wrote it.
+      const withCr = filesOfNumstat(listed.stdout).filter((file) =>
+        readFileSync(join(copy, file), 'utf8').includes('\r'),
+      );
+      if (withCr.length > 0) {
+        throw new ToolFailure(
+          `the patched files must keep LF line endings, as the rest of the copy, but have CR: ${withCr.join(', ')}`,
+        );
+      }
+      return applied;
     },
     build: () => node('@angular/cli/bin/ng.js', ['build'], app),
     lint: () => node('eslint/bin/eslint.js', ['.'], app),

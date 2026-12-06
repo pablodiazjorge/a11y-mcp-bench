@@ -51,6 +51,7 @@ A copy borrows the repository's installed packages through a link (a junction on
 ## What the checks enforce
 
 - **The patch** (`check`, and `git apply --numstat` before a copy is patched, which reads the patch as git applies it): only `git diff` sections of existing files under `fixtures/shop/src/`, no unit test, and nothing between them that git could read as another change.
+- **Line endings** (`verify`): every text file of the copy has LF line endings before the patch, since an editor may save one with CRLF in the working tree without `git status` showing it, and the files that the patch changes keep LF after it. The patch applies as written, whatever the machine's git settings (`core.autocrlf` or the `apply.*` whitespace settings). A file whose line endings differ from the rest draws the agent to it, to the defect's file or away from it, so `verify` stops on a CRLF line ending as a failure of the tools, not of the defect.
 - **The catalog** (`check`), for study and pilot defects:
   - at most the split of 60 tasks per stratum (24, 21, 9 and 6), and 2 pilot defects per stratum;
   - in the axe-core and the keyboard and focus strata, at most a third of the stratum per criterion, counted on the stratum's study defects and never on fewer than its target (19 and 17), a cap never under 2; the other two strata are too small for this cap;
@@ -66,4 +67,4 @@ A copy borrows the repository's installed packages through a link (a junction on
 - **Why a hidden test fails:** `verify` checks which tests fail, not why; the author checks each one before listing it.
 - **Whether the route shows the defect as the page loads,** with or without a `?mock=` value: `check` reads only that the page and the value exist, so the author checks it with an audit of the route.
 - **The minimum of 2 defects per criterion with sites:** it needs the final catalog and the list of the criteria that have sites, so the review of the catalog checks it.
-- **The agent's copy** with no trace of the patch (no `.git`, cache, `dist/` or patch, and the same time on every file): the harness that makes that copy ensures it.
+- **The agent's copy** with no trace of the patch (no `.git`, cache, `dist/` or patch, LF line endings in every file, and the same time on every file): the harness that makes that copy ensures it.

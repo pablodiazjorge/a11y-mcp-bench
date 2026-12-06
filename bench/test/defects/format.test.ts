@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { commentsOf, lengthsIn, tellingComments } from '../../src/defects/comments.ts';
-import { outsideTheSource, readPatch } from '../../src/defects/patch.ts';
+import { filesOfNumstat, outsideTheSource, readPatch } from '../../src/defects/patch.ts';
 import { failedTests, readSuiteReport } from '../../src/defects/results.ts';
 import { isRealRoute, mockModes, productIds, routePatterns } from '../../src/defects/routes.ts';
 import { CRITERIA, metadataSchema } from '../../src/defects/schema.ts';
@@ -129,6 +129,16 @@ describe('readPatch', () => {
     const reading = readPatch(text);
     expect(reading.ok).toBe(false);
     expect(reading.ok ? [] : reading.problems.join('\n')).toContain(problem);
+  });
+});
+
+describe('filesOfNumstat', () => {
+  it('names the files of each line of the numstat, and nothing else', () => {
+    expect(
+      filesOfNumstat(
+        '2\t0\tfixtures/shop/src/a.css\n1\t1\tfixtures/shop/src/b.ts\n\n create mode 100644 x\n',
+      ),
+    ).toEqual(['fixtures/shop/src/a.css', 'fixtures/shop/src/b.ts']);
   });
 });
 

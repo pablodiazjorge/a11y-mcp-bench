@@ -164,6 +164,11 @@ export function outsideTheSource(numstat: string): string[] {
     });
 }
 
+/** The files that the lines of `git apply --numstat` name, in their order. */
+export function filesOfNumstat(numstat: string): string[] {
+  return numstat.split('\n').flatMap((line) => /^\d+\t\d+\t(\S+)$/.exec(line)?.[1] ?? []);
+}
+
 /**
  * Whether `path` names a file under `fixtures/shop/src/` and stays there: a `..`, a `.` or an
  * empty segment could lead out of it, or to the same file by another name.
