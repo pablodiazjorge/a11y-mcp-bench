@@ -1,9 +1,11 @@
 import { defineConfig } from 'vitest/config';
 
-// Tests of the Node workspaces. The Angular app runs its own tests through the Angular CLI.
+// Tests of the Node workspaces, and of the rules in the support of the end-to-end flows, which
+// need no browser. The Angular app runs its own tests through the Angular CLI, and the flows run
+// with `npm run test:e2e`.
 export default defineConfig({
   test: {
-    include: ['{packages,bench,scripts}/**/*.test.ts'],
+    include: ['{packages,bench,scripts}/**/*.test.ts', 'fixtures/shop-e2e/support/**/*.test.ts'],
     coverage: {
       provider: 'v8',
       include: ['{packages,bench,scripts}/**/*.ts'],
