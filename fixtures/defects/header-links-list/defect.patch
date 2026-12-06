@@ -1,0 +1,21 @@
+diff --git a/fixtures/shop/src/app/shell/site-header.html b/fixtures/shop/src/app/shell/site-header.html
+index aaabe88..5134f0e 100644
+--- a/fixtures/shop/src/app/shell/site-header.html
++++ b/fixtures/shop/src/app/shell/site-header.html
+@@ -1,7 +1,7 @@
+ <header class="header">
+   <a class="brand" routerLink="/catalog">Shop</a>
+   <nav aria-label="Main">
+-    <ul class="links">
++    <div class="links">
+       <li>
+         <a routerLink="/catalog" routerLinkActive="current" ariaCurrentWhenActive="page">Catalog</a>
+       </li>
+@@ -13,6 +13,6 @@
+           >Checkout</a
+         >
+       </li>
+-    </ul>
++    </div>
+   </nav>
+ </header>

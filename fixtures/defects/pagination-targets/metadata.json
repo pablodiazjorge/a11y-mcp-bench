@@ -1,0 +1,27 @@
+{
+  "id": "pagination-targets",
+  "kind": "study",
+  "stratum": "axe-core",
+  "criteria": ["2.5.8"],
+  "route": "/catalog",
+  "cause": {
+    "component": "app-catalog-page",
+    "file": "fixtures/shop/src/app/pages/catalog/catalog-page.css"
+  },
+  "site": {
+    "criterion": "2.5.8",
+    "mechanism": "small targets with little space between them",
+    "template": "app-catalog-page",
+    "element": ".page-link"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+    "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": true
+  },
+  "note": "The only site of 2.5.8 (target size) that every rule of the catalog allows, so 2.5.8 gets one defect instead of the minimum of 2: the app's other small targets, the size choices, the tabs and the buttons, are either wide enough that the 24 px circle that axe-core draws around each does not reach a neighbor, or axe-core leaves them \"needs review\", which the server does not report."
+}

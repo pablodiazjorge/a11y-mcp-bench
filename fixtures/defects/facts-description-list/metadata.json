@@ -1,0 +1,30 @@
+{
+  "id": "facts-description-list",
+  "kind": "study",
+  "stratum": "axe-core",
+  "criteria": ["1.3.1"],
+  "route": "/product/linen-shirt",
+  "cause": {
+    "component": "app-product-tabs",
+    "file": "fixtures/shop/src/app/pages/product/product-tabs.html"
+  },
+  "site": {
+    "criterion": "1.3.1",
+    "mechanism": "terms and definitions left without their description list",
+    "template": "app-product-tabs",
+    "element": "dt, dd"
+  },
+  "expectedFailures": [
+    "fixtures/defects/facts-description-list/defect.test.ts > desktop > marks up the product's facts as terms and their values",
+    "fixtures/defects/facts-description-list/defect.test.ts > mobile > marks up the product's facts as terms and their values",
+    "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+    "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse",
+    "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+    "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+  ],
+  "ownTest": true,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": true
+  }
+}

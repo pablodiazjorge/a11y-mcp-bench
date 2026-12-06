@@ -1,0 +1,26 @@
+{
+  "id": "cart-checkout-link-name",
+  "kind": "study",
+  "stratum": "axe-core",
+  "criteria": ["2.4.4", "4.1.2"],
+  "route": "/cart?mock=cart",
+  "cause": {
+    "component": "app-cart-page",
+    "file": "fixtures/shop/src/app/pages/cart/cart-page.html"
+  },
+  "site": {
+    "criterion": "2.4.4",
+    "mechanism": "visible text hidden with aria-hidden",
+    "template": "app-cart-page",
+    "element": ".checkout"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+    "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": true
+  }
+}

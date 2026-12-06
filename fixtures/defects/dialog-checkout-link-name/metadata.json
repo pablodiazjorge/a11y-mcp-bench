@@ -1,0 +1,28 @@
+{
+  "id": "dialog-checkout-link-name",
+  "kind": "study",
+  "stratum": "axe-core",
+  "criteria": ["2.4.4", "4.1.2"],
+  "route": "/cart/added?mock=cart",
+  "cause": {
+    "component": "app-cart-added-dialog",
+    "file": "fixtures/shop/src/app/pages/cart/cart-added-dialog.html"
+  },
+  "site": {
+    "criterion": "2.4.4",
+    "mechanism": "visible text hidden with aria-hidden",
+    "template": "app-cart-added-dialog",
+    "element": ".action.primary"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+    "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy",
+    "fixtures/shop-e2e/tests/keyboard-buy.test.ts > desktop > buy",
+    "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the cart's dialog, with Tab and Shift+Tab"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": true
+  }
+}

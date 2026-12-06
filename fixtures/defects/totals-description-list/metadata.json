@@ -1,0 +1,30 @@
+{
+  "id": "totals-description-list",
+  "kind": "study",
+  "stratum": "axe-core",
+  "criteria": ["1.3.1"],
+  "route": "/checkout?mock=cart",
+  "cause": {
+    "component": "app-checkout-page",
+    "file": "fixtures/shop/src/app/pages/checkout/checkout-page.html"
+  },
+  "site": {
+    "criterion": "1.3.1",
+    "mechanism": "terms and definitions left without their description list",
+    "template": "app-checkout-page",
+    "element": "dt, dd"
+  },
+  "expectedFailures": [
+    "fixtures/defects/totals-description-list/defect.test.ts > desktop > marks up the order's totals as terms and their values",
+    "fixtures/defects/totals-description-list/defect.test.ts > mobile > marks up the order's totals as terms and their values",
+    "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout",
+    "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout with an order that fails",
+    "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout",
+    "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout with an order that fails"
+  ],
+  "ownTest": true,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": true
+  }
+}

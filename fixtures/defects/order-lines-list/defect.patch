@@ -1,0 +1,21 @@
+diff --git a/fixtures/shop/src/app/pages/checkout/checkout-page.html b/fixtures/shop/src/app/pages/checkout/checkout-page.html
+index 0103451..9478aba 100644
+--- a/fixtures/shop/src/app/pages/checkout/checkout-page.html
++++ b/fixtures/shop/src/app/pages/checkout/checkout-page.html
+@@ -16,14 +16,14 @@
+     } @else {
+       <section class="order" aria-labelledby="order-heading">
+         <h2 id="order-heading">Your order</h2>
+-        <ul class="lines">
++        <div class="lines">
+           @for (line of cart.lines(); track line.productId + line.size) {
+             <li>
+               {{ lineText(line) }}:
+               <strong>{{ formatPrice(line.priceCents * line.quantity) }}</strong>
+             </li>
+           }
+-        </ul>
++        </div>
+         <dl class="totals">
+           <dt>Subtotal</dt>
+           <dd>{{ formatPrice(cart.subtotalCents()) }}</dd>

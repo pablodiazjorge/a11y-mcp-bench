@@ -1,0 +1,11 @@
+diff --git a/fixtures/shop/src/app/pages/cart/cart-added-dialog.html b/fixtures/shop/src/app/pages/cart/cart-added-dialog.html
+index 356b990..4978ad1 100644
+--- a/fixtures/shop/src/app/pages/cart/cart-added-dialog.html
++++ b/fixtures/shop/src/app/pages/cart/cart-added-dialog.html
+@@ -11,5 +11,5 @@
+ }
+ <div class="actions">
+   <a class="action" routerLink="/catalog">Continue shopping</a>
+-  <a class="action primary" routerLink="/checkout">Go to checkout</a>
++  <a class="action primary" routerLink="/checkout"><span aria-hidden="true">Go to checkout</span></a>
+ </div>

@@ -1,0 +1,12 @@
+diff --git a/fixtures/shop/src/app/pages/product/add-to-cart.html b/fixtures/shop/src/app/pages/product/add-to-cart.html
+index 62ba3c7..91c2dc5 100644
+--- a/fixtures/shop/src/app/pages/product/add-to-cart.html
++++ b/fixtures/shop/src/app/pages/product/add-to-cart.html
+@@ -23,6 +23,7 @@
+             class="size"
+             ngOption
+             [value]="size"
++            [attr.aria-pressed]="order.size().value().includes(size)"
+             [label]="size"
+           >
+             {{ size }}

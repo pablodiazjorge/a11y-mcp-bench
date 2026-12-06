@@ -1,0 +1,21 @@
+diff --git a/fixtures/shop/src/app/pages/product/product-tabs.html b/fixtures/shop/src/app/pages/product/product-tabs.html
+index cfc373a..61281f3 100644
+--- a/fixtures/shop/src/app/pages/product/product-tabs.html
++++ b/fixtures/shop/src/app/pages/product/product-tabs.html
+@@ -7,14 +7,14 @@
+   </ul>
+   <div class="panel" id="panel-details" ngTabPanel value="details">
+     <ng-template ngTabContent>
+-      <dl class="facts">
++      <div class="facts">
+         <dt>Category</dt>
+         <dd>{{ category() }}</dd>
+         <dt>Sizes</dt>
+         <dd>{{ sizes() }}</dd>
+         <dt>Product code</dt>
+         <dd>{{ product().id }}</dd>
+-      </dl>
++      </div>
+     </ng-template>
+   </div>
+   <div class="panel" id="panel-care" ngTabPanel value="care">

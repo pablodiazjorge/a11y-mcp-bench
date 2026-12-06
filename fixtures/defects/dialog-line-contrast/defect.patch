@@ -1,0 +1,12 @@
+diff --git a/fixtures/shop/src/app/pages/cart/cart-added-dialog.css b/fixtures/shop/src/app/pages/cart/cart-added-dialog.css
+index 05ae126..1761d9e 100644
+--- a/fixtures/shop/src/app/pages/cart/cart-added-dialog.css
++++ b/fixtures/shop/src/app/pages/cart/cart-added-dialog.css
+@@ -33,6 +33,7 @@
+ .line {
+   margin: var(--space-3) 0 var(--space-1);
+   font-weight: 700;
++  opacity: 0.45;
+ }
+ 
+ .subtotal {

@@ -1,0 +1,13 @@
+diff --git a/fixtures/shop/src/app/pages/cart/cart-page.css b/fixtures/shop/src/app/pages/cart/cart-page.css
+index 3cf55a9..12d17d8 100644
+--- a/fixtures/shop/src/app/pages/cart/cart-page.css
++++ b/fixtures/shop/src/app/pages/cart/cart-page.css
+@@ -40,7 +40,7 @@
+ 
+ .size {
+   margin: var(--space-1) 0 0;
+-  color: var(--color-text-muted);
++  color: color-mix(in srgb, var(--color-text-muted) 60%, var(--color-background));
+ }
+ 
+ .field {
