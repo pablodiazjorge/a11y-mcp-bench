@@ -1,0 +1,11 @@
+diff --git a/fixtures/shop/src/app/pages/product/add-to-cart.html b/fixtures/shop/src/app/pages/product/add-to-cart.html
+index 62ba3c7..9652a35 100644
+--- a/fixtures/shop/src/app/pages/product/add-to-cart.html
++++ b/fixtures/shop/src/app/pages/product/add-to-cart.html
+@@ -50,5 +50,5 @@
+       <p id="order-quantity-error" class="error">{{ error }}</p>
+     }
+   </div>
+-  <button class="add" type="submit">Add to cart</button>
++  <button class="add" type="submit"><span aria-hidden="true">Add to cart</span></button>
+ </form>

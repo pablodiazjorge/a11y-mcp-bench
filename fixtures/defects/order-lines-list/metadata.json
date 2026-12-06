@@ -1,0 +1,28 @@
+{
+  "id": "order-lines-list",
+  "kind": "study",
+  "stratum": "axe-core",
+  "criteria": ["1.3.1"],
+  "route": "/checkout?mock=cart",
+  "cause": {
+    "component": "app-checkout-page",
+    "file": "fixtures/shop/src/app/pages/checkout/checkout-page.html"
+  },
+  "site": {
+    "criterion": "1.3.1",
+    "mechanism": "list items left without their list",
+    "template": "app-checkout-page",
+    "element": "li"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout",
+    "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout with an order that fails",
+    "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout",
+    "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout with an order that fails"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": true
+  }
+}

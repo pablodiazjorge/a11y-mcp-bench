@@ -1,0 +1,21 @@
+diff --git a/fixtures/shop/src/app/pages/checkout/checkout-page.html b/fixtures/shop/src/app/pages/checkout/checkout-page.html
+index 0103451..fb6fbd9 100644
+--- a/fixtures/shop/src/app/pages/checkout/checkout-page.html
++++ b/fixtures/shop/src/app/pages/checkout/checkout-page.html
+@@ -24,14 +24,14 @@
+             </li>
+           }
+         </ul>
+-        <dl class="totals">
++        <div class="totals">
+           <dt>Subtotal</dt>
+           <dd>{{ formatPrice(cart.subtotalCents()) }}</dd>
+           <dt>Delivery</dt>
+           <dd>{{ deliveryCents() === 0 ? 'Free' : formatPrice(deliveryCents()) }}</dd>
+           <dt>Total</dt>
+           <dd>{{ formatPrice(cart.subtotalCents() + deliveryCents()) }}</dd>
+-        </dl>
++        </div>
+       </section>
+ 
+       @if (errors().length > 0) {

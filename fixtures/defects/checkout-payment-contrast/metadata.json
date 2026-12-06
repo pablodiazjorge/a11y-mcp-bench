@@ -1,0 +1,28 @@
+{
+  "id": "checkout-payment-contrast",
+  "kind": "study",
+  "stratum": "axe-core",
+  "criteria": ["1.4.3"],
+  "route": "/checkout?mock=cart",
+  "cause": {
+    "component": "app-checkout-page",
+    "file": "fixtures/shop/src/app/pages/checkout/checkout-page.css"
+  },
+  "site": {
+    "criterion": "1.4.3",
+    "mechanism": "text color mixed with the background",
+    "template": "app-checkout-page",
+    "element": ".payment"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout",
+    "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout with an order that fails",
+    "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout",
+    "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout with an order that fails"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": true
+  }
+}

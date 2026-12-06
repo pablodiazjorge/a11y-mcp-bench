@@ -1,0 +1,10 @@
+diff --git a/fixtures/shop/src/app/pages/product/product-tabs.css b/fixtures/shop/src/app/pages/product/product-tabs.css
+index d2b1c9a..1342c94 100644
+--- a/fixtures/shop/src/app/pages/product/product-tabs.css
++++ b/fixtures/shop/src/app/pages/product/product-tabs.css
+@@ -55,4 +55,5 @@
+ 
+ .facts dd {
+   margin: 0;
++  opacity: 0.45;
+ }

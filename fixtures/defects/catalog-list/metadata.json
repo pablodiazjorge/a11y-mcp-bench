@@ -1,0 +1,28 @@
+{
+  "id": "catalog-list",
+  "kind": "study",
+  "stratum": "axe-core",
+  "criteria": ["1.3.1"],
+  "route": "/catalog",
+  "cause": {
+    "component": "app-catalog-page",
+    "file": "fixtures/shop/src/app/pages/catalog/catalog-page.html"
+  },
+  "site": {
+    "criterion": "1.3.1",
+    "mechanism": "list items left without their list",
+    "template": "app-catalog-page",
+    "element": ".card"
+  },
+  "expectedFailures": [
+    "fixtures/defects/catalog-list/defect.test.ts > desktop > marks up the products as a list of their cards",
+    "fixtures/defects/catalog-list/defect.test.ts > mobile > marks up the products as a list of their cards",
+    "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+    "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse"
+  ],
+  "ownTest": true,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": true
+  }
+}

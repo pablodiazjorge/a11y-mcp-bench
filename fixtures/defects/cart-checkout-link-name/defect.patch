@@ -1,0 +1,13 @@
+diff --git a/fixtures/shop/src/app/pages/cart/cart-page.html b/fixtures/shop/src/app/pages/cart/cart-page.html
+index 5f3ebfa..723bff9 100644
+--- a/fixtures/shop/src/app/pages/cart/cart-page.html
++++ b/fixtures/shop/src/app/pages/cart/cart-page.html
+@@ -45,7 +45,7 @@
+       Subtotal ({{ cart.count() }} {{ cart.count() === 1 ? 'item' : 'items' }}):
+       <strong>{{ formatPrice(cart.subtotalCents()) }}</strong>
+     </p>
+-    <a class="checkout" routerLink="/checkout">Go to checkout</a>
++    <a class="checkout" routerLink="/checkout"><span aria-hidden="true">Go to checkout</span></a>
+   }
+ }
+ <router-outlet />

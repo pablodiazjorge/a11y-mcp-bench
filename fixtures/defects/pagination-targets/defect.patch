@@ -1,0 +1,42 @@
+diff --git a/fixtures/shop/src/app/pages/catalog/catalog-page.css b/fixtures/shop/src/app/pages/catalog/catalog-page.css
+index 6efb354..afbb5a3 100644
+--- a/fixtures/shop/src/app/pages/catalog/catalog-page.css
++++ b/fixtures/shop/src/app/pages/catalog/catalog-page.css
+@@ -48,8 +48,8 @@
+   cursor: pointer;
+ }
+ 
+-/* Chromium draws a radio button 13 px wide. At 24 px, it meets 2.5.8 by its own size, not only by
+-   the space around it, which a narrower layout could take away. */
++/* Chromium draws a small radio button. Set larger here, it is a big enough target on its own,
++   without relying on the space around it, which a narrower layout could take away. */
+ .choice input {
+   width: 1.5rem;
+   height: 1.5rem;
+@@ -159,20 +159,21 @@
+ .pages {
+   display: flex;
+   flex-wrap: wrap;
+-  gap: var(--space-2);
++  gap: 2px;
+   margin: 0;
+   padding: 0;
+   list-style: none;
+ }
+ 
+-/* Each link is a target of at least 44 by 44 px, well over the 24 px of 2.5.8. */
+ .page-link {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+-  min-width: 2.75rem;
+-  min-height: 2.75rem;
+-  padding: 0 var(--space-3);
++  min-width: 1rem;
++  min-height: 1rem;
++  padding: 0 2px;
++  font-size: var(--font-size-small);
++  line-height: 1;
+   border: 1px solid var(--color-border);
+   border-radius: 4px;
+ }

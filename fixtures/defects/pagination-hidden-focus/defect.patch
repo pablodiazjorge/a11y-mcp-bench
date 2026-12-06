@@ -1,0 +1,13 @@
+diff --git a/fixtures/shop/src/app/pages/catalog/catalog-page.html b/fixtures/shop/src/app/pages/catalog/catalog-page.html
+index 45ff5df..d71c006 100644
+--- a/fixtures/shop/src/app/pages/catalog/catalog-page.html
++++ b/fixtures/shop/src/app/pages/catalog/catalog-page.html
+@@ -78,7 +78,7 @@
+       </ul>
+     }
+     @if (view.pages > 1) {
+-      <nav class="pagination" aria-label="Pagination">
++      <nav class="pagination" aria-label="Pagination" aria-hidden="true">
+         <p class="position">Page {{ view.page }} of {{ view.pages }}</p>
+         <ul class="pages">
+           @if (view.page > 1) {

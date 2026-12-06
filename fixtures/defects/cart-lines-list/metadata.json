@@ -1,0 +1,26 @@
+{
+  "id": "cart-lines-list",
+  "kind": "study",
+  "stratum": "axe-core",
+  "criteria": ["1.3.1"],
+  "route": "/cart?mock=cart",
+  "cause": {
+    "component": "app-cart-page",
+    "file": "fixtures/shop/src/app/pages/cart/cart-page.html"
+  },
+  "site": {
+    "criterion": "1.3.1",
+    "mechanism": "list items left without their list",
+    "template": "app-cart-page",
+    "element": ".line"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+    "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": true
+  }
+}

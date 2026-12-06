@@ -1,0 +1,12 @@
+diff --git a/fixtures/shop/src/app/pages/checkout/checkout-page.css b/fixtures/shop/src/app/pages/checkout/checkout-page.css
+index ebaf036..5c54d18 100644
+--- a/fixtures/shop/src/app/pages/checkout/checkout-page.css
++++ b/fixtures/shop/src/app/pages/checkout/checkout-page.css
+@@ -104,6 +104,7 @@
+ 
+ .payment {
+   margin: 0;
++  color: color-mix(in srgb, var(--color-text) 45%, var(--color-background));
+ }
+ 
+ .send-error {

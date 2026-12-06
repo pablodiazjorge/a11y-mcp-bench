@@ -1,0 +1,26 @@
+{
+  "id": "cart-size-contrast",
+  "kind": "study",
+  "stratum": "axe-core",
+  "criteria": ["1.4.3"],
+  "route": "/cart?mock=cart",
+  "cause": {
+    "component": "app-cart-page",
+    "file": "fixtures/shop/src/app/pages/cart/cart-page.css"
+  },
+  "site": {
+    "criterion": "1.4.3",
+    "mechanism": "muted text color mixed with the background",
+    "template": "app-cart-page",
+    "element": ".size"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+    "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": true
+  }
+}

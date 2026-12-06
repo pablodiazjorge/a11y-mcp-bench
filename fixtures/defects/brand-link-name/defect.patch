@@ -1,0 +1,11 @@
+diff --git a/fixtures/shop/src/app/shell/site-header.html b/fixtures/shop/src/app/shell/site-header.html
+index aaabe88..dcca033 100644
+--- a/fixtures/shop/src/app/shell/site-header.html
++++ b/fixtures/shop/src/app/shell/site-header.html
+@@ -1,5 +1,5 @@
+ <header class="header">
+-  <a class="brand" routerLink="/catalog">Shop</a>
++  <a class="brand" routerLink="/catalog"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" /></svg></a>
+   <nav aria-label="Main">
+     <ul class="links">
+       <li>

@@ -1,0 +1,22 @@
+diff --git a/fixtures/shop/src/app/pages/catalog/catalog-page.html b/fixtures/shop/src/app/pages/catalog/catalog-page.html
+index 45ff5df..96aee33 100644
+--- a/fixtures/shop/src/app/pages/catalog/catalog-page.html
++++ b/fixtures/shop/src/app/pages/catalog/catalog-page.html
+@@ -63,7 +63,7 @@
+     @let view = shown();
+     <p class="count">{{ count() }}</p>
+     @if (view.items.length > 0) {
+-      <ul class="products">
++      <div class="products">
+         @for (product of view.items; track product.id) {
+           <li class="card">
+             <a class="card-link" [routerLink]="['/product', product.id]">
+@@ -75,7 +75,7 @@
+             <p class="price">{{ formatPrice(product.priceCents) }}</p>
+           </li>
+         }
+-      </ul>
++      </div>
+     }
+     @if (view.pages > 1) {
+       <nav class="pagination" aria-label="Pagination">

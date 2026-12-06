@@ -1,0 +1,12 @@
+diff --git a/fixtures/shop/src/app/pages/product/add-to-cart.css b/fixtures/shop/src/app/pages/product/add-to-cart.css
+index 2a78f20..fbba1cf 100644
+--- a/fixtures/shop/src/app/pages/product/add-to-cart.css
++++ b/fixtures/shop/src/app/pages/product/add-to-cart.css
+@@ -17,6 +17,7 @@
+ 
+ .label {
+   font-weight: 700;
++  color: color-mix(in srgb, var(--color-text) 45%, var(--color-background));
+ }
+ 
+ .only-size {
