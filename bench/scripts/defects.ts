@@ -10,7 +10,12 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFECT_FILES, loadCatalog, type Catalog, type Defect } from '../src/defects/catalog.ts';
 import { copyTools, makeCopy, removeCopy } from '../src/defects/copy.ts';
-import { verifyDefect, type CopyTools, type Verdict } from '../src/defects/verify.ts';
+import {
+  verifyDefect,
+  type CopyTools,
+  type StepResult,
+  type Verdict,
+} from '../src/defects/verify.ts';
 
 /** The root of the repository. */
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -48,15 +53,31 @@ function find(catalog: Catalog, id: string): Defect {
   return defect;
 }
 
+/**
+ * Removes a copy after a failure, which stays the error to report: a failure to remove the copy
+ * too is printed, with the copy's folder, and does not hide the first one.
+ */
+function removeAfterFailure(context: Context, copy: string): void {
+  try {
+    context.removeCopy(copy);
+  } catch (removal) {
+    context.print(`the copy in ${copy} could not be removed: ${String(removal)}`);
+  }
+}
+
 /** Verifies one defect on a copy of its own, which is removed afterwards. */
 async function verifyOne(context: Context, defect: Defect): Promise<Verdict> {
   const copy = context.makeCopy(context.root);
+  let verdict: Verdict;
   try {
     const patch = join(context.root, defect.folder, DEFECT_FILES.patch);
-    return await verifyDefect(defect, context.tools(context.root, copy, patch));
-  } finally {
-    context.removeCopy(copy);
+    verdict = await verifyDefect(defect, context.tools(context.root, copy, patch));
+  } catch (error) {
+    removeAfterFailure(context, copy);
+    throw error;
   }
+  context.removeCopy(copy);
+  return verdict;
 }
 
 /** Runs one command; resolves with the exit code. */
@@ -83,9 +104,16 @@ export async function main(args: readonly string[], context: Context = REAL): Pr
     case 'apply': {
       const defect = find(catalog, rest[0] ?? '');
       const copy = context.makeCopy(context.root);
-      const applied = await context
-        .tools(context.root, copy, join(context.root, defect.folder, DEFECT_FILES.patch))
-        .applyPatch();
+      let applied: StepResult;
+      try {
+        applied = await context
+          .tools(context.root, copy, join(context.root, defect.folder, DEFECT_FILES.patch))
+          .applyPatch();
+      } catch (error) {
+        // A failure of the tools, such as a CR in a patched file, leaves no copy behind.
+        removeAfterFailure(context, copy);
+        throw error;
+      }
       if (!applied.ok) {
         context.removeCopy(copy);
         context.print(applied.output);

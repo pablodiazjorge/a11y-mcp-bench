@@ -13,9 +13,10 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, sep } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { copyTools, makeCopy, MARKER, removeCopy, run } from '../../src/defects/copy.ts';
+import { ToolFailure } from '../../src/defects/verify.ts';
 import { APP_FILES, EXAMPLE_PATCH, tree } from './fixtures.ts';
 
 /** A stand-in for a tool: it fails when its working folder holds a file named `FAIL`. */
@@ -44,10 +45,25 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
+/**
+ * Git with no setting of the machine's, and only those of `config`, a git configuration file's
+ * text, as a test needs them, given through a file of its own as the user's settings.
+ */
+function gitSettings(config: string): void {
+  const { root, remove } = tree({ gitconfig: config, 'xdg/.keep': '' });
+  cleanups.push(remove);
+  vi.stubEnv('GIT_CONFIG_NOSYSTEM', '1');
+  vi.stubEnv('GIT_CONFIG_GLOBAL', join(root, 'gitconfig'));
+  vi.stubEnv('XDG_CONFIG_HOME', join(root, 'xdg'));
+}
+
 /** A repository with the app's files, build output to leave out, and stand-in packages. */
-function repository(): string {
+function repository(extra: Readonly<Record<string, string>> = {}): string {
   const { root, remove } = tree({
     ...APP_FILES,
+    ...extra,
+    // A binary file may hold a CR byte: the check for CR leaves it out.
+    'fixtures/shop/src/favicon.ico': '\u0000\r\n',
     'fixtures/shop/dist/shop/browser/index.html': '',
     'fixtures/shop/.angular/cache/entry': '',
     'fixtures/shop-e2e/tests/a.test.ts': '',
@@ -74,6 +90,30 @@ describe('makeCopy and removeCopy', () => {
     removeCopy(copy);
     expect(existsSync(copy)).toBe(false);
     expect(existsSync(join(root, 'node_modules/sentinel'))).toBe(true);
+  });
+
+  it('stop as a failure of the tools when a file of the app has a CR, and leave no copy', () => {
+    const copies = () =>
+      readdirSync(tmpdir()).filter((name) => name.startsWith('a11y-mcp-bench-defect-'));
+    const before = copies();
+    // As an editor may save a file of the working tree, which `git status` does not show.
+    const root = repository({ 'fixtures/shop/src/app/saved.ts': 'export {};\r\n' });
+    const failure: unknown = (() => {
+      try {
+        const copy = makeCopy(root);
+        cleanups.push(() => {
+          removeCopy(copy);
+        });
+        return copy;
+      } catch (error) {
+        return error;
+      }
+    })();
+    expect(failure).toBeInstanceOf(ToolFailure);
+    expect((failure as Error).message).toBe(
+      "the app's files must have LF line endings, but these have CR: fixtures/shop/src/app/saved.ts",
+    );
+    expect(copies()).toEqual(before);
   });
 
   it('leave nothing behind when the copy fails halfway', () => {
@@ -107,9 +147,12 @@ describe('makeCopy and removeCopy', () => {
 
 describe('run', () => {
   it('tells success from failure, and keeps the output', async () => {
-    await expect(run(process.execPath, ['-e', "console.log('hello')"], tmpdir())).resolves.toEqual({
+    await expect(
+      run(process.execPath, ['-e', "console.log('hello'); console.error('warned')"], tmpdir()),
+    ).resolves.toEqual({
       ok: true,
-      output: expect.stringContaining('hello') as string,
+      output: expect.stringMatching(/hello[\s\S]*warned|warned[\s\S]*hello/) as string,
+      stdout: expect.not.stringContaining('warned') as string,
     });
     await expect(run(process.execPath, ['-e', 'process.exit(3)'], tmpdir())).resolves.toMatchObject(
       { ok: false },
@@ -137,6 +180,106 @@ describe('copyTools', () => {
     await expect(tools.applyPatch()).resolves.toMatchObject({ ok: false });
     writeFileSync(patch, 'not a patch\n');
     await expect(tools.applyPatch()).resolves.toMatchObject({ ok: false });
+  });
+
+  it('write the patched files with LF, where git is set to write CRLF', async () => {
+    // The setting that many Windows machines have, as the user's own, with none other of the
+    // machine's: git, on Windows and on Linux alike, then writes CRLF.
+    gitSettings('[core]\n\tautocrlf = true\n');
+    const root = repository();
+    const patch = join(root, 'defect.patch');
+    writeFileSync(patch, EXAMPLE_PATCH);
+    const file = 'fixtures/shop/src/app/pages/product/product-page.css';
+    // A plain `git apply`, with the same setting, shows the problem.
+    const plain = makeCopy(root);
+    cleanups.push(() => {
+      removeCopy(plain);
+    });
+    await expect(
+      run('git', ['apply', patch], plain, { GIT_CEILING_DIRECTORIES: dirname(plain) }),
+    ).resolves.toMatchObject({ ok: true });
+    expect(readFileSync(join(plain, file), 'utf8')).toContain('\r\n');
+    const copy = makeCopy(root);
+    cleanups.push(() => {
+      removeCopy(copy);
+    });
+    await expect(copyTools(root, copy, patch).applyPatch()).resolves.toMatchObject({ ok: true });
+    const text = readFileSync(join(copy, file), 'utf8');
+    expect(text).toContain('opacity: 0.7;');
+    expect(text).not.toContain('\r');
+  });
+
+  it('apply the patch as it is written, where git is set to fix its white space', async () => {
+    gitSettings('[apply]\n\twhitespace = fix\n');
+    // And a trace of each command on git's other stream, which must not read as a listed file.
+    vi.stubEnv('GIT_TRACE', '1');
+    const root = repository();
+    const patch = join(root, 'defect.patch');
+    // An added line that ends in a space, which `apply.whitespace=fix` would take away, with a
+    // warning in the listing that `--numstat` writes.
+    writeFileSync(patch, EXAMPLE_PATCH.replace('opacity: 0.7;', 'opacity: 0.7; '));
+    const file = 'fixtures/shop/src/app/pages/product/product-page.css';
+    const plain = makeCopy(root);
+    cleanups.push(() => {
+      removeCopy(plain);
+    });
+    await expect(
+      run('git', ['apply', patch], plain, { GIT_CEILING_DIRECTORIES: dirname(plain) }),
+    ).resolves.toMatchObject({ ok: true });
+    expect(readFileSync(join(plain, file), 'utf8')).toContain('opacity: 0.7;\n');
+    const copy = makeCopy(root);
+    cleanups.push(() => {
+      removeCopy(copy);
+    });
+    await expect(copyTools(root, copy, patch).applyPatch()).resolves.toMatchObject({ ok: true });
+    expect(readFileSync(join(copy, file), 'utf8')).toContain('opacity: 0.7; \n');
+  });
+
+  it("ignore git's variables that point at a repository, such as a hook's GIT_DIR", async () => {
+    gitSettings('');
+    // A repository whose attributes ask for CRLF, which a GIT_DIR left by a hook would bring in.
+    const other = tree({ 'keep.txt': '' });
+    cleanups.push(other.remove);
+    await expect(run('git', ['init', '--quiet', other.root], other.root)).resolves.toMatchObject({
+      ok: true,
+    });
+    writeFileSync(join(other.root, '.git', 'info', 'attributes'), '* text eol=crlf\n');
+    vi.stubEnv('GIT_DIR', join(other.root, '.git'));
+    const root = repository();
+    const patch = join(root, 'defect.patch');
+    writeFileSync(patch, EXAMPLE_PATCH);
+    const file = 'fixtures/shop/src/app/pages/product/product-page.css';
+    const plain = makeCopy(root);
+    cleanups.push(() => {
+      removeCopy(plain);
+    });
+    await expect(run('git', ['apply', patch], plain)).resolves.toMatchObject({ ok: true });
+    expect(readFileSync(join(plain, file), 'utf8')).toContain('\r\n');
+    const copy = makeCopy(root);
+    cleanups.push(() => {
+      removeCopy(copy);
+    });
+    await expect(copyTools(root, copy, patch).applyPatch()).resolves.toMatchObject({ ok: true });
+    expect(readFileSync(join(copy, file), 'utf8')).not.toContain('\r');
+  });
+
+  it('stop as a failure of the tools when a patched file has a CR', async () => {
+    const root = repository();
+    const copy = makeCopy(root);
+    cleanups.push(() => {
+      removeCopy(copy);
+    });
+    // No patch of the catalog carries a CR (`readPatch` refuses one); this one does, as a git that
+    // converted line endings would leave it.
+    const patch = join(root, 'defect.patch');
+    writeFileSync(patch, EXAMPLE_PATCH.replace('opacity: 0.7;', 'opacity: 0.7;\r'));
+    const failure: unknown = await copyTools(root, copy, patch)
+      .applyPatch()
+      .catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(ToolFailure);
+    expect((failure as Error).message).toContain(
+      'must keep LF line endings, as the rest of the copy, but have CR: fixtures/shop/src/app/pages/product/product-page.css',
+    );
   });
 
   it("refuse a patch that git reads as changing a file outside the app's source", async () => {
@@ -170,7 +313,7 @@ describe('copyTools', () => {
       removeCopy(copy);
     });
     const tools = copyTools(root, copy, join(root, 'defect.patch'));
-    await expect(tools.build()).resolves.toEqual({
+    await expect(tools.build()).resolves.toMatchObject({
       ok: true,
       output: expect.stringContaining('ran build') as string,
     });

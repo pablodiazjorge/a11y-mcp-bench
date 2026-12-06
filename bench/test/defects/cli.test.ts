@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { main, REAL, type Context } from '../../scripts/defects.ts';
 import { loadCatalog } from '../../src/defects/catalog.ts';
-import type { CopyTools, StepResult } from '../../src/defects/verify.ts';
+import { ToolFailure, type CopyTools, type StepResult } from '../../src/defects/verify.ts';
 import { APP_FILES, EXAMPLE_METADATA, ROOT, tree } from './fixtures.ts';
 
 const ID = EXAMPLE_METADATA.id;
@@ -67,6 +67,40 @@ describe('npm run defects', () => {
     const refused = context({ ok: false, output: 'does not apply' });
     await expect(main(['apply', ID], refused.value)).resolves.toBe(1);
     expect(refused.removed).toEqual(['the-copy']);
+  });
+
+  it('removes the copy when applying the defect fails as a failure of the tools', async () => {
+    const { value, removed } = context();
+    const failing: Context = {
+      ...value,
+      tools: (...args) => ({
+        ...value.tools(...args),
+        applyPatch: () => Promise.reject(new ToolFailure('a CR in a patched file')),
+      }),
+    };
+    await expect(main(['apply', ID], failing)).rejects.toThrow('a CR in a patched file');
+    expect(removed).toEqual(['the-copy']);
+  });
+
+  it('reports the first failure when removing the copy fails too, and says so', async () => {
+    const { value, printed } = context();
+    const stuck: Context = {
+      ...value,
+      removeCopy: () => {
+        throw new Error('the copy is in use');
+      },
+      tools: (...args) => ({
+        ...value.tools(...args),
+        applyPatch: () => Promise.reject(new ToolFailure('a CR in a patched file')),
+        build: () => Promise.reject(new ToolFailure('the build tool is missing')),
+      }),
+    };
+    await expect(main(['apply', ID], stuck)).rejects.toThrow('a CR in a patched file');
+    await expect(main(['verify', ID], stuck)).rejects.toThrow('the build tool is missing');
+    expect(printed).toEqual([
+      'the copy in the-copy could not be removed: Error: the copy is in use',
+      'the copy in the-copy could not be removed: Error: the copy is in use',
+    ]);
   });
 
   it('removes a copy', async () => {
