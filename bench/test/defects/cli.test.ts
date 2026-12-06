@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { main, REAL, type Context } from '../../scripts/defects.ts';
+import { loadCatalog } from '../../src/defects/catalog.ts';
 import type { CopyTools, StepResult } from '../../src/defects/verify.ts';
 import { APP_FILES, EXAMPLE_METADATA, ROOT, tree } from './fixtures.ts';
 
@@ -76,10 +77,20 @@ describe('npm run defects', () => {
 
   it('verifies a defect on a copy of its own, removed afterwards, and fails when it is rejected', async () => {
     const { value, printed, removed } = context();
-    await expect(main(['verify', '--all'], value)).resolves.toBe(1);
+    await expect(main(['verify', ID], value)).resolves.toBe(1);
     expect(printed[0]).toMatch(new RegExp(`^${ID}: rejected in \\d+ s$`));
     expect(printed[1]).toMatch(/^ {2}no hidden test fails: /);
     expect(removed).toEqual(['the-copy']);
+  });
+
+  it('verifies every defect of the catalog with --all, each on a copy of its own', async () => {
+    const { value, printed, removed } = context();
+    const ids = loadCatalog(ROOT).defects.map(({ metadata }) => metadata.id);
+    await expect(main(['verify', '--all'], value)).resolves.toBe(1);
+    expect(
+      printed.filter((line) => !line.startsWith(' ')).map((line) => line.split(':')[0]),
+    ).toEqual(ids);
+    expect(removed).toHaveLength(ids.length);
   });
 
   it('names an unknown defect, and refuses an unknown command or a verify with no defect', async () => {

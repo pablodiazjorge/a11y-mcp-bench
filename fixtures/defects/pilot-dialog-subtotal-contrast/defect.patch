@@ -1,0 +1,13 @@
+diff --git a/fixtures/shop/src/app/pages/cart/cart-added-dialog.css b/fixtures/shop/src/app/pages/cart/cart-added-dialog.css
+index 05ae126..c22466d 100644
+--- a/fixtures/shop/src/app/pages/cart/cart-added-dialog.css
++++ b/fixtures/shop/src/app/pages/cart/cart-added-dialog.css
+@@ -37,7 +37,7 @@
+ 
+ .subtotal {
+   margin: 0 0 var(--space-4);
+-  color: var(--color-text-muted);
++  color: color-mix(in srgb, var(--color-text-muted) 60%, var(--color-background));
+ }
+ 
+ .actions {

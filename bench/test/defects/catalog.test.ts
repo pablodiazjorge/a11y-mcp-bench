@@ -13,6 +13,7 @@ import { APP_FILES, defect, EXAMPLE_PATCH, metadata, ROOT, tree } from './fixtur
 
 const PATTERNS = ['/catalog', '/product/:id', '/cart', '/cart/added', '/checkout'];
 const IDS = ['linen-shirt'];
+const MODES = ['cart', 'order-error', 'loading', 'error'];
 
 /**
  * `count` study defects of one stratum and criterion, each with its own id, mechanism and
@@ -47,7 +48,8 @@ describe("the repository's catalog", () => {
 });
 
 describe('the rules of the catalog', () => {
-  const check = (defects: ReturnType<typeof defect>[]) => checkCatalog(defects, PATTERNS, IDS);
+  const check = (defects: ReturnType<typeof defect>[]) =>
+    checkCatalog(defects, PATTERNS, IDS, MODES);
 
   it('caps a criterion at a third of the axe-core and the keyboard strata, counted on no fewer than their targets, and never under 2', () => {
     expect([
@@ -140,6 +142,34 @@ describe('the rules of the catalog', () => {
     ]);
   });
 
+  it('compares the elements of two sites as lists, not as text', () => {
+    const site = (element: string, mechanism: string) => ({
+      criterion: '2.4.7' as const,
+      mechanism,
+      template: 'app-checkout-page',
+      element,
+    });
+    const study = (element: string) =>
+      defect({
+        id: 'study-field',
+        stratum: 'keyboard-and-focus',
+        criteria: ['2.4.7'],
+        cause: { component: 'app-checkout-page', file: metadata().cause.file },
+        site: site(element, 'study'),
+      });
+    const pilot = defect({
+      id: 'pilot-fields',
+      kind: 'pilot',
+      stratum: 'angular-context',
+      criteria: ['2.4.7'],
+      site: site('input, select', 'pilot'),
+    });
+    expect(check([study('input'), pilot])).toEqual([
+      'pilot defect pilot-fields shares its site with a study defect: app-checkout-page input',
+    ]);
+    expect(check([study('textarea,  .notes'), pilot])).toEqual([]);
+  });
+
   it('finds near-duplicates among study and pilot defects, not among examples', () => {
     const one = defect({ id: 'one' });
     expect(
@@ -153,15 +183,24 @@ describe('the rules of the catalog', () => {
     expect(check([one, defect({ id: 'two', kind: 'example' })])).toEqual([]);
   });
 
-  it('accepts a page of the app or every page, and nothing else', () => {
+  it('accepts a page of the app, with a mode of its mock API, or every page, and nothing else', () => {
     expect(
       check([
         defect({ route: '/catalog' }),
         defect({ id: 'b', route: 'every page', site: { ...metadata().site, mechanism: 'other' } }),
+        defect({ id: 'c', route: '/cart?mock=cart', site: { ...metadata().site, mechanism: 'c' } }),
       ]),
     ).toEqual([]);
-    expect(check([defect({ route: '/basket' })])).toEqual([
+    expect(
+      check([
+        defect({ route: '/basket' }),
+        defect({ route: '/cart?mock=nothing' }),
+        defect({ route: '/basket?mock=cart' }),
+      ]).filter((problem) => problem.includes('not a page')),
+    ).toEqual([
       'fixtures/defects/example-description-contrast: /basket is not a page of the app',
+      'fixtures/defects/example-description-contrast: /cart?mock=nothing is not a page of the app',
+      'fixtures/defects/example-description-contrast: /basket?mock=cart is not a page of the app',
     ]);
   });
 });

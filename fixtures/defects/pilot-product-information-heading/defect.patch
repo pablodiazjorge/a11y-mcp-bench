@@ -1,0 +1,22 @@
+diff --git a/fixtures/shop/src/app/pages/product/product-tabs.css b/fixtures/shop/src/app/pages/product/product-tabs.css
+index d2b1c9a..af825d3 100644
+--- a/fixtures/shop/src/app/pages/product/product-tabs.css
++++ b/fixtures/shop/src/app/pages/product/product-tabs.css
+@@ -5,6 +5,7 @@
+ .heading {
+   margin: 0 0 var(--space-2);
+   font-size: var(--font-size-large);
++  font-weight: 700;
+ }
+ 
+ .tab-list {
+diff --git a/fixtures/shop/src/app/pages/product/product-tabs.html b/fixtures/shop/src/app/pages/product/product-tabs.html
+index cfc373a..7f7144f 100644
+--- a/fixtures/shop/src/app/pages/product/product-tabs.html
++++ b/fixtures/shop/src/app/pages/product/product-tabs.html
+@@ -1,4 +1,4 @@
+-<h2 id="product-information" class="heading">Product information</h2>
++<p id="product-information" class="heading">Product information</p>
+ <div class="tabs" ngTabs>
+   <ul class="tab-list" ngTabList selectedTab="details" aria-labelledby="product-information">
+     <li class="tab" id="tab-details" ngTab value="details">Details</li>

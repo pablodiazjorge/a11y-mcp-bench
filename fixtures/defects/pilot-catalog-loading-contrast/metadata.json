@@ -1,0 +1,29 @@
+{
+  "id": "pilot-catalog-loading-contrast",
+  "kind": "pilot",
+  "stratum": "angular-context",
+  "criteria": ["1.4.3"],
+  "route": "/catalog?mock=loading",
+  "cause": {
+    "component": "app-catalog-page",
+    "file": "fixtures/shop/src/app/pages/catalog/catalog-page.css"
+  },
+  "site": {
+    "criterion": "1.4.3",
+    "mechanism": "opacity lowered on a child component's host element from the page's styles",
+    "template": "app-load-state",
+    "element": ".message"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/states.test.ts > desktop > the catalog loading",
+    "fixtures/shop-e2e/tests/states.test.ts > desktop > the catalog failing",
+    "fixtures/shop-e2e/tests/states.test.ts > mobile > the catalog loading",
+    "fixtures/shop-e2e/tests/states.test.ts > mobile > the catalog failing"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": true
+  },
+  "note": "The route names the loading state, but the defect shows in the error state too (`/catalog?mock=error`), on the message and the retry button; the hidden tests of both states fail."
+}
