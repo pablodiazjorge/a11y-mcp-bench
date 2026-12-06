@@ -91,10 +91,17 @@ export const metadataSchema = z
     stratum: z.enum(STRATA),
     /** Every criterion that the defect breaks. */
     criteria: z.array(criterion).min(1),
-    /** The route that the task statement names, such as `/checkout`, or `every page`. */
+    /**
+     * The route that the task statement names, such as `/checkout`, with the mode of the mock API
+     * that shows the defect when it shows only in one state, such as `/cart?mock=cart`; or
+     * `every page`.
+     */
     route: z
       .string()
-      .regex(/^(\/[a-z0-9-]+)+$|^every page$/, 'a route such as `/checkout`, or `every page`'),
+      .regex(
+        /^(\/[a-z0-9-]+)+(\?mock=[a-z0-9-]+)?$|^every page$/,
+        'a route such as `/checkout` or `/cart?mock=cart`, or `every page`',
+      ),
     /** Where the fix goes: the component that the cause belongs to, and the file. */
     cause: z.strictObject({
       component,

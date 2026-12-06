@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { commentsOf, lengthsIn, tellingComments } from '../../src/defects/comments.ts';
 import { outsideTheSource, readPatch } from '../../src/defects/patch.ts';
 import { failedTests, readSuiteReport } from '../../src/defects/results.ts';
-import { isRealRoute, productIds, routePatterns } from '../../src/defects/routes.ts';
+import { isRealRoute, mockModes, productIds, routePatterns } from '../../src/defects/routes.ts';
 import { CRITERIA, metadataSchema } from '../../src/defects/schema.ts';
 import { APP_FILES, EXAMPLE_METADATA, EXAMPLE_PATCH, metadata, ROOT } from './fixtures.ts';
 
@@ -30,14 +30,18 @@ describe('the metadata schema', () => {
     expect(enums).toContainEqual([...CRITERIA]);
   });
 
-  it("accepts the example's metadata", () => {
+  it("accepts the example's metadata, and a route with a mode of the mock API", () => {
     expect(metadataSchema.safeParse(EXAMPLE_METADATA).success).toBe(true);
+    expect(metadataSchema.safeParse(metadata({ route: '/cart?mock=cart' })).success).toBe(true);
   });
 
   it.each([
     ['a criterion outside the twelve', { criteria: ['1.4.11'] }],
     ['a site whose criterion is not among the criteria', { criteria: ['1.3.1'] }],
     ['a route that is not a path', { route: 'product/linen-shirt' }],
+    ['a route with another parameter', { route: '/catalog?page=2' }],
+    ['a route with an empty mode', { route: '/cart?mock=' }],
+    ['a route with a mode and another parameter', { route: '/cart?mock=cart&page=2' }],
     ['a cause outside the app', { cause: { component: 'app-root', file: 'scripts/check.ts' } }],
     [
       'a hidden test with no name',
@@ -183,6 +187,7 @@ describe('comments', () => {
 describe('routes', () => {
   const patterns = routePatterns(APP_FILES['fixtures/shop/src/app/app.routes.ts'] ?? '');
   const ids = productIds(APP_FILES['fixtures/shop/src/app/data/products.ts'] ?? '');
+  const modes = mockModes(APP_FILES['fixtures/shop/src/app/data/mock-api.ts'] ?? '');
 
   it("reads the app's five pages and its products", () => {
     expect(patterns).toEqual(['/catalog', '/product/:id', '/cart', '/cart/added', '/checkout']);
@@ -191,11 +196,22 @@ describe('routes', () => {
   });
 
   it('accepts a page of the app, with a real product for `:id`, and nothing else', () => {
-    expect(isRealRoute('/product/linen-shirt', patterns, ids)).toBe(true);
-    expect(isRealRoute('/cart/added', patterns, ids)).toBe(true);
-    expect(isRealRoute('/product/no-such-thing', patterns, ids)).toBe(false);
-    expect(isRealRoute('/basket', patterns, ids)).toBe(false);
-    expect(isRealRoute('/cart/added/more', patterns, ids)).toBe(false);
+    expect(isRealRoute('/product/linen-shirt', patterns, ids, modes)).toBe(true);
+    expect(isRealRoute('/cart/added', patterns, ids, modes)).toBe(true);
+    expect(isRealRoute('/product/no-such-thing', patterns, ids, modes)).toBe(false);
+    expect(isRealRoute('/basket', patterns, ids, modes)).toBe(false);
+    expect(isRealRoute('/cart/added/more', patterns, ids, modes)).toBe(false);
+  });
+
+  it("reads the mock API's modes, and accepts one of them, and only it, after a page", () => {
+    expect(modes).toEqual(['cart', 'order-error', 'loading', 'error']);
+    expect(isRealRoute('/cart?mock=cart', patterns, ids, modes)).toBe(true);
+    expect(isRealRoute('/catalog?mock=loading', patterns, ids, modes)).toBe(true);
+    expect(isRealRoute('/cart?mock=nothing', patterns, ids, modes)).toBe(false);
+    expect(isRealRoute('/cart?mock=', patterns, ids, modes)).toBe(false);
+    expect(isRealRoute('/cart?page=2', patterns, ids, modes)).toBe(false);
+    expect(isRealRoute('/cart?mock=cart?mock=cart', patterns, ids, modes)).toBe(false);
+    expect(isRealRoute('/basket?mock=cart', patterns, ids, modes)).toBe(false);
   });
 
   it('leaves out a route that only redirects, and one that matches anything', () => {
@@ -207,6 +223,7 @@ describe('routes', () => {
   it('fails when it finds nothing to read', () => {
     expect(() => routePatterns('export const other = [];')).toThrow('no route');
     expect(() => productIds('export const products = [];')).toThrow('no product');
+    expect(() => mockModes('const MODES = [];')).toThrow('no mode');
   });
 });
 

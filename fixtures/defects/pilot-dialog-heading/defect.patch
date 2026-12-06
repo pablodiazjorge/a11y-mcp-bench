@@ -1,0 +1,23 @@
+diff --git a/fixtures/shop/src/app/pages/cart/cart-added-dialog.css b/fixtures/shop/src/app/pages/cart/cart-added-dialog.css
+index 05ae126..3681e31 100644
+--- a/fixtures/shop/src/app/pages/cart/cart-added-dialog.css
++++ b/fixtures/shop/src/app/pages/cart/cart-added-dialog.css
+@@ -16,6 +16,7 @@
+ .heading {
+   margin: 0;
+   font-size: var(--font-size-large);
++  font-weight: 700;
+ }
+ 
+ /* Every control of the dialog is 44 px high, over the 24 px of 2.5.8. */
+diff --git a/fixtures/shop/src/app/pages/cart/cart-added-dialog.html b/fixtures/shop/src/app/pages/cart/cart-added-dialog.html
+index 356b990..58d4d17 100644
+--- a/fixtures/shop/src/app/pages/cart/cart-added-dialog.html
++++ b/fixtures/shop/src/app/pages/cart/cart-added-dialog.html
+@@ -1,5 +1,5 @@
+ <div class="header">
+-  <h2 id="cart-added-heading" class="heading">Added to the cart</h2>
++  <p id="cart-added-heading" class="heading">Added to the cart</p>
+   <!-- "Close", the word that a screen reader user expects of a dialog, though it leads to
+        `/cart`: the dialog lies over the cart, which closing it shows. -->
+   <button class="close" type="button" (click)="close()">Close</button>

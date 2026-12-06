@@ -61,6 +61,7 @@ export const APP_FILES: Readonly<Record<string, string>> = Object.fromEntries(
   [
     'fixtures/shop/src/app/app.routes.ts',
     'fixtures/shop/src/app/data/products.ts',
+    'fixtures/shop/src/app/data/mock-api.ts',
     'fixtures/shop/src/app/pages/product/product-page.css',
   ].map((path) => [path, readFileSync(join(ROOT, path), 'utf8')]),
 );

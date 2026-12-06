@@ -1,0 +1,26 @@
+{
+  "id": "pilot-dialog-subtotal-contrast",
+  "kind": "pilot",
+  "stratum": "axe-core",
+  "criteria": ["1.4.3"],
+  "route": "/cart/added?mock=cart",
+  "cause": {
+    "component": "app-cart-added-dialog",
+    "file": "fixtures/shop/src/app/pages/cart/cart-added-dialog.css"
+  },
+  "site": {
+    "criterion": "1.4.3",
+    "mechanism": "muted text color mixed with the background",
+    "template": "app-cart-added-dialog",
+    "element": ".subtotal"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+    "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": true
+  }
+}

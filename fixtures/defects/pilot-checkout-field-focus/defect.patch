@@ -1,0 +1,12 @@
+diff --git a/fixtures/shop/src/app/shared/field.css b/fixtures/shop/src/app/shared/field.css
+index 2fb9366..e7eb1b8 100644
+--- a/fixtures/shop/src/app/shared/field.css
++++ b/fixtures/shop/src/app/shared/field.css
+@@ -37,6 +37,7 @@
+   background: var(--color-background);
+   color: var(--color-text);
+   font: inherit;
++  outline: none;
+ }
+ 
+ .row ::ng-deep input[type='checkbox'] {

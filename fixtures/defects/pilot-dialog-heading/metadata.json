@@ -1,0 +1,27 @@
+{
+  "id": "pilot-dialog-heading",
+  "kind": "pilot",
+  "stratum": "control",
+  "criteria": ["1.3.1"],
+  "route": "/cart/added?mock=cart",
+  "cause": {
+    "component": "app-cart-added-dialog",
+    "file": "fixtures/shop/src/app/pages/cart/cart-added-dialog.html"
+  },
+  "site": {
+    "criterion": "1.3.1",
+    "mechanism": "heading turned into a paragraph with the same look",
+    "template": "app-cart-added-dialog",
+    "element": ".heading"
+  },
+  "expectedFailures": [
+    "fixtures/defects/pilot-dialog-heading/defect.test.ts > desktop > marks up the dialog's heading",
+    "fixtures/defects/pilot-dialog-heading/defect.test.ts > mobile > marks up the dialog's heading"
+  ],
+  "ownTest": true,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": false
+  },
+  "note": "A unit test that the agent sees, `opens on /cart/added over the cart, named by its heading and described by the line` in `cart-page.spec.ts`, still passes with the defect, but its title, \"named by its heading\", hints at where the defect is."
+}

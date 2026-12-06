@@ -1,0 +1,15 @@
+diff --git a/fixtures/shop/src/app/pages/catalog/catalog-page.css b/fixtures/shop/src/app/pages/catalog/catalog-page.css
+index 6efb354..65c642c 100644
+--- a/fixtures/shop/src/app/pages/catalog/catalog-page.css
++++ b/fixtures/shop/src/app/pages/catalog/catalog-page.css
+@@ -102,6 +102,10 @@
+   font-size: var(--font-size-large);
+ }
+ 
++app-load-state {
++  opacity: 0.6;
++}
++
+ .count {
+   margin: 0 0 var(--space-3);
+   color: var(--color-text-muted);

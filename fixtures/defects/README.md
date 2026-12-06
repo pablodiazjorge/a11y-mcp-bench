@@ -1,8 +1,11 @@
 # Seeded defects
 
-Each folder here is one accessibility defect that a task of a study seeds into a clean copy of the reference app, `fixtures/shop` ([ADR 0011](../../docs/adr/0011-seeding-defects-as-patches.md)). The agent under test never receives this folder, which holds the defects and their hidden tests. The hidden tests decide whether a task is fixed, and the agent never sees them: the end-to-end flows of `fixtures/shop-e2e` (the hidden suite) and, when those do not catch a defect, its own test.
+Each folder here is one accessibility defect that a task of a study or of the pilot seeds into a clean copy of the reference app, `fixtures/shop` ([ADR 0011](../../docs/adr/0011-seeding-defects-as-patches.md)). The agent under test never receives this folder, which holds the defects and their hidden tests. The hidden tests decide whether a task is fixed, and the agent never sees them: the end-to-end flows of `fixtures/shop-e2e` (the hidden suite) and, when those do not catch a defect, its own test.
 
-Today it holds one defect, `example-description-contrast`, of kind `example`: it shows the format and goes through the whole verification, and it never enters the study or the pilot.
+Today it holds nine defects:
+
+- **the pilot's eight,** of kind `pilot`, named `pilot-*`: the pilot is the small trial run before the study ([ADR 0002](../../docs/adr/0002-methodology.md)), and it takes two defects of each stratum, or kind of task ([ADR 0011's decision 8](../../docs/adr/0011-seeding-defects-as-patches.md#8-eight-pilot-defects-two-per-stratum));
+- **`example-description-contrast`,** of kind `example`, which shows the format and never enters the study or the pilot.
 
 ## The format
 
@@ -13,9 +16,9 @@ A defect's folder, named after its id, holds:
   - `id`, the folder's name; `kind`, `study`, `pilot` or `example`;
   - `stratum`, the kind of task: `axe-core`, `keyboard-and-focus`, `angular-context` or `control`, the first that holds in the rule of [ADR 0011's decision 5](../../docs/adr/0011-seeding-defects-as-patches.md#5-the-twelve-criteria-with-quotas-and-a-rule-for-the-stratum);
   - `criteria`, the WCAG criteria that it breaks, among the [twelve that the server covers](../../docs/wcag-2.2-scope.md);
-  - `route`, the page that the task statement names, such as `/product/linen-shirt`, or `every page` for the header, the footer or the skip link;
+  - `route`, the page that the task statement names, such as `/product/linen-shirt`, or `every page` for the header, the footer or the skip link. A defect that shows only in a state of the app's mock API, the fake back end whose states a `?mock=` parameter loads ([ADR 0010, decision 4](../../docs/adr/0010-reference-app-architecture.md#4-a-mock-api-in-an-interceptor)), names the URL of that state, with one `?mock=` value and no other parameter, such as `/cart?mock=cart`, since every state to audit has a URL ([decision 7](../../docs/adr/0010-reference-app-architecture.md#7-every-state-to-audit-has-a-url)). The value must show the defect as the page loads: `?mock=order-error` shows its error only after the order is sent, so it does not qualify;
   - `cause`, the component and the file where the fix goes;
-  - `site`, where the defect sits: its criterion, mechanism, template and element. Two defects with the same criterion, mechanism and template are near-duplicates, and a pilot defect may not sit on the same element of the same template as a study defect;
+  - `site`, where the defect sits: its criterion, mechanism, template and element. The element is the one where the defect shows in the state that the route loads, so the loading state's defect names `.message`. It is written as a CSS selector, so that the catalog's rules compare two defects by the same text: all its classes in the template, such as `.remove` or `.action.primary`, or its tag when it has no class, such as `input`; several elements are joined by a comma, as `input, select`. Two defects with the same criterion, mechanism and template are near-duplicates, and a pilot defect may not sit on the same element of the same template as a study defect;
   - `expectedFailures`, the hidden tests that pass on the clean app and fail with the defect, each named as `file > describe > test` from the root of the repository;
   - `ownTest`, whether the folder holds `defect.test.ts`;
   - `sharedWithServer`, whether a hidden test that catches it shares a definition (`definition`) or the pinned axe-core version (`axeCore`) with this project's server, so that the report can tell the two groups apart, since such a test may favor B, the condition with this project's server ([ADR 0002](../../docs/adr/0002-methodology.md#consequences));
@@ -51,8 +54,8 @@ A copy borrows the repository's installed packages through a link (a junction on
   - at most the split of 60 tasks per stratum (24, 21, 9 and 6), and 2 pilot defects per stratum;
   - in the axe-core and the keyboard and focus strata, at most a third of the stratum per criterion, counted on the stratum's study defects and never on fewer than its target (19 and 17), a cap never under 2; the other two strata are too small for this cap;
   - at most 20% of the catalog per component's template, counted on the study defects and never on fewer than 48;
-  - no near-duplicates, and no pilot defect on the same element of the same template as a study defect.
-- **Every defect** (`check`): an axe-core or a keyboard and focus defect is fixed in the component's template where it sits, since rule 2 of decision 5 makes any other an Angular context defect; and its route is a page of the app, read from its router.
+  - no near-duplicates, and no pilot defect on the same element of the same template as a study defect: two sites of one template clash when they share any element of their lists.
+- **Every defect** (`check`): an axe-core or a keyboard and focus defect is fixed in the component's template where it sits, since rule 2 of decision 5 makes any other an Angular context defect; and its route is a page of the app, read from its router, with at most one `?mock=` value among the modes of the mock API, read from its source.
 - **A defect** (`verify`) is rejected when its patch does not apply cleanly or the app does not build; when the lint or a unit test fails, which would give it away; when no hidden test fails; when the hidden tests that fail are not exactly its `expectedFailures`; and when a comment of a patched file names one of its criteria or a length that the patch takes away.
 
 ## What the checks do not cover
@@ -60,5 +63,6 @@ A copy borrows the repository's installed packages through a link (a junction on
 - **Other comments and names** that point at the defect: the reviewer of the change checks them.
 - **The stratum and the cause:** no check runs axe-core or the server, so they are the author's claim until the pilot or the harness shows them.
 - **Why a hidden test fails:** `verify` checks which tests fail, not why; the author checks each one before listing it.
+- **Whether the route shows the defect as the page loads,** with or without a `?mock=` value: `check` reads only that the page and the value exist, so the author checks it with an audit of the route.
 - **The minimum of 2 defects per criterion with sites:** it needs the final catalog and the list of the criteria that have sites, so the review of the catalog checks it.
 - **The agent's copy** with no trace of the patch (no `.git`, cache, `dist/` or patch, and the same time on every file): the harness that makes that copy ensures it.

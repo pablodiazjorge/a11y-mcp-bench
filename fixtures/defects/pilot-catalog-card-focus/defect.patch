@@ -1,0 +1,15 @@
+diff --git a/fixtures/shop/src/app/pages/catalog/catalog-page.css b/fixtures/shop/src/app/pages/catalog/catalog-page.css
+index 6efb354..fde8cc0 100644
+--- a/fixtures/shop/src/app/pages/catalog/catalog-page.css
++++ b/fixtures/shop/src/app/pages/catalog/catalog-page.css
+@@ -127,6 +127,10 @@
+   color: var(--color-link);
+ }
+ 
++.card-link:focus-visible {
++  outline: none;
++}
++
+ .picture {
+   display: block;
+   width: 100%;

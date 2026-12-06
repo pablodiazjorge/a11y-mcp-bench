@@ -1,0 +1,29 @@
+{
+  "id": "pilot-description-contrast",
+  "kind": "pilot",
+  "stratum": "axe-core",
+  "criteria": ["1.4.3"],
+  "route": "/product/linen-shirt",
+  "cause": {
+    "component": "app-product-page",
+    "file": "fixtures/shop/src/app/pages/product/product-page.css"
+  },
+  "site": {
+    "criterion": "1.4.3",
+    "mechanism": "muted text color with lowered opacity",
+    "template": "app-product-page",
+    "element": ".description"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+    "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse",
+    "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+    "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": true
+  },
+  "note": "The same site as the example, `example-description-contrast`, which never enters the study or the pilot and so leaves its site free for a pilot or study defect."
+}

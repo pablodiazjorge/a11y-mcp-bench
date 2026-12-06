@@ -5,7 +5,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { readPatch, type PatchSummary } from './patch.ts';
-import { isRealRoute, productIds, routePatterns } from './routes.ts';
+import { isRealRoute, mockModes, productIds, routePatterns } from './routes.ts';
 import { EVERY_PAGE, metadataSchema, PLAN, STRATA, type Metadata, type Stratum } from './schema.ts';
 
 /** A defect whose folder is well formed: its metadata and what its patch changes. */
@@ -34,6 +34,7 @@ export const PATHS = {
   defects: 'fixtures/defects',
   routes: 'fixtures/shop/src/app/app.routes.ts',
   products: 'fixtures/shop/src/app/data/products.ts',
+  mockApi: 'fixtures/shop/src/app/data/mock-api.ts',
 } as const;
 
 const ALLOWED = new Set<string>([...Object.values(DEFECT_FILES)]);
@@ -90,6 +91,14 @@ function readDefect(root: string, id: string, problems: string[]): Defect | unde
   return { metadata, folder, patch: reading.summary };
 }
 
+/** The selectors of a site's element, which may list several joined by a comma. */
+function elementsOf(element: string): string[] {
+  return element
+    .split(',')
+    .map((part) => part.trim())
+    .filter((part) => part !== '');
+}
+
 /** How many of `items` share each key. */
 function countBy<T>(items: readonly T[], key: (item: T) => string): Map<string, number> {
   const counts = new Map<string, number>();
@@ -127,17 +136,19 @@ export function componentCap(size: number): number {
  * - no near-duplicates (the same criterion, mechanism and template) among study and pilot defects;
  * - every defect of the axe-core or the keyboard and focus stratum fixed in the component's
  *   template where it sits, since rule 2 of decision 5 makes any other an Angular context defect;
- * - every route a page of the app, or `every page`.
+ * - every route a page of the app, with at most a mode of its mock API (`?mock=cart`), or
+ *   `every page`.
  * Examples are checked as defects, and enter none of the rules of the catalog but the last two.
  */
 export function checkCatalog(
   defects: readonly Defect[],
   patterns: readonly string[],
   ids: readonly string[],
+  modes: readonly string[],
 ): string[] {
   const problems: string[] = [];
   for (const { folder, metadata } of defects) {
-    if (metadata.route !== EVERY_PAGE && !isRealRoute(metadata.route, patterns, ids)) {
+    if (metadata.route !== EVERY_PAGE && !isRealRoute(metadata.route, patterns, ids, modes)) {
       problems.push(`${folder}: ${metadata.route} is not a page of the app`);
     }
     const { stratum, cause, site } = metadata;
@@ -194,11 +205,21 @@ export function checkCatalog(
   )) {
     if (count > 1) problems.push(`${String(count)} defects are near-duplicates: ${site}`);
   }
-  const studySites = new Set(study.map(({ site }) => `${site.template} ${site.element}`));
+  // A site's element may list several selectors, as `input, select`: two sites of one template
+  // clash when they share any of them.
+  const studyElements = new Map<string, Set<string>>();
+  for (const { site } of study) {
+    const known = studyElements.get(site.template) ?? new Set<string>();
+    for (const element of elementsOf(site.element)) known.add(element);
+    studyElements.set(site.template, known);
+  }
   for (const { id, site } of pilot) {
-    if (studySites.has(`${site.template} ${site.element}`)) {
+    const shared = elementsOf(site.element).filter((element) =>
+      studyElements.get(site.template)?.has(element),
+    );
+    if (shared.length > 0) {
       problems.push(
-        `pilot defect ${id} shares its site with a study defect: ${site.template} ${site.element}`,
+        `pilot defect ${id} shares its site with a study defect: ${site.template} ${shared.join(', ')}`,
       );
     }
   }
@@ -217,6 +238,7 @@ export function loadCatalog(root: string): Catalog {
   const defects = ids.flatMap((id) => readDefect(root, id, problems) ?? []);
   const patterns = routePatterns(readFileSync(join(root, PATHS.routes), 'utf8'));
   const products = productIds(readFileSync(join(root, PATHS.products), 'utf8'));
-  problems.push(...checkCatalog(defects, patterns, products));
+  const modes = mockModes(readFileSync(join(root, PATHS.mockApi), 'utf8'));
+  problems.push(...checkCatalog(defects, patterns, products, modes));
   return { defects, problems };
 }

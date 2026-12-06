@@ -1,0 +1,13 @@
+diff --git a/fixtures/shop/src/app/pages/product/product-page.css b/fixtures/shop/src/app/pages/product/product-page.css
+index 231adde..4dbd891 100644
+--- a/fixtures/shop/src/app/pages/product/product-page.css
++++ b/fixtures/shop/src/app/pages/product/product-page.css
+@@ -26,6 +26,8 @@
+ 
+ .description {
+   margin: 0 0 var(--space-4);
++  color: var(--color-text-muted);
++  opacity: 0.7;
+ }
+ 
+ .section {

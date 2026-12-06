@@ -1,0 +1,25 @@
+{
+  "id": "pilot-cart-remove-focus",
+  "kind": "pilot",
+  "stratum": "keyboard-and-focus",
+  "criteria": ["2.4.7"],
+  "route": "/cart?mock=cart",
+  "cause": {
+    "component": "app-cart-page",
+    "file": "fixtures/shop/src/app/pages/cart/cart-page.css"
+  },
+  "site": {
+    "criterion": "2.4.7",
+    "mechanism": "focus width token set to zero on the control",
+    "template": "app-cart-page",
+    "element": ".remove"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the cart, with Tab and Shift+Tab"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": true,
+    "axeCore": false
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "pilot-checkout-field-focus",
+  "kind": "pilot",
+  "stratum": "angular-context",
+  "criteria": ["2.4.7"],
+  "route": "/checkout?mock=cart",
+  "cause": {
+    "component": "app-field",
+    "file": "fixtures/shop/src/app/shared/field.css"
+  },
+  "site": {
+    "criterion": "2.4.7",
+    "mechanism": "outline removed in the shared field's ::ng-deep rule for its projected controls",
+    "template": "app-checkout-page",
+    "element": "input, select"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the checkout, with Tab and Shift+Tab"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": true,
+    "axeCore": false
+  }
+}
