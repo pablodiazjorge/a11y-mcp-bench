@@ -1,12 +1,17 @@
-// What the keyboard flows share: where focus is, by role and accessible name; whether something
-// hides it; whether it shows; and a walk with Tab or Shift+Tab over every stop of a page. Only
-// keys move focus in the page under test. A visibility check compares it with a reference page,
-// the same URL opened beside it, which never receives a key. A page apart, not a capture taken
-// before the first key: the page under test scrolls and changes as the flow goes on, while the
-// reference can scroll each element to the same place, still without focus.
+// What the keyboard flows share: where focus is, by role and accessible name, compared as
+// `names.ts` says; whether something hides it; whether it shows; and a walk with Tab or Shift+Tab
+// over every stop of a page. Only keys move focus in the page under test. A visibility check
+// compares it with a reference page, the same URL opened beside it, which never receives a key. A
+// page apart, not a capture taken before the first key: the page under test scrolls and changes
+// as the flow goes on, while the reference can scroll each element to the same place, still
+// without focus.
 
 import type { Page } from 'playwright-core';
-import { expect } from 'vitest';
+import { assert, expect } from 'vitest';
+import { matchesStop, matchesStops } from './names.ts';
+
+/** What a failed comparison says it wanted, besides the stop itself. */
+const RULE = 'the same role, and a name that contains the expected one';
 
 /**
  * How far around the focused element an indicator may be drawn and still count, in CSS px. The
@@ -189,10 +194,33 @@ export async function expectNotHidden(page: Page, step: string): Promise<void> {
   expect(seen.cover, `${step}: focus is hidden`).toBeNull();
 }
 
-/** Expects focus on `expected` after `step`, and not hidden. It waits for focus that code moves. */
+/**
+ * Expects focus on `expected` after `step` (see `names.ts`), and not hidden. It waits up to 5 s
+ * for focus that code moves.
+ */
 export async function expectFocus(page: Page, expected: string, step: string): Promise<void> {
-  await expect.poll(() => focused(page), { message: step, timeout: 5_000 }).toBe(expected);
+  let found = await focused(page);
+  for (const started = Date.now(); !matchesStop(found, expected) && Date.now() - started < 5_000;) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    found = await focused(page);
+  }
+  if (!matchesStop(found, expected)) {
+    assert.fail(`${step}: focus is on ${found}, not on ${expected} (${RULE})`);
+  }
   await expectNotHidden(page, step);
+}
+
+/** Expects the stops of a walk to be `expected`, in the same number and order (see `names.ts`). */
+export function expectStops(
+  found: readonly string[],
+  expected: readonly string[],
+  label: string,
+): void {
+  if (!matchesStops(found, expected)) {
+    assert.fail(
+      `${label}: the stops are ${JSON.stringify(found)}, not ${JSON.stringify(expected)} (${RULE}, stop by stop)`,
+    );
+  }
 }
 
 /** Presses `key` and expects focus on `expected` after it. */
@@ -397,7 +425,17 @@ export async function walk(
       `${step}: ${key} did not move focus from ${stops.at(-1) ?? 'the start'}`,
     ).not.toBe(previous);
     const stop = await focused(page);
-    if (options.expected !== undefined) expect(stop, step).toBe(options.expected[count - 1]);
+    if (options.expected !== undefined) {
+      const wanted = options.expected[count - 1];
+      if (wanted === undefined) {
+        assert.fail(
+          `${step}: focus is on ${stop}, a stop past the ${String(options.expected.length)} expected ones`,
+        );
+      }
+      if (!matchesStop(stop, wanted)) {
+        assert.fail(`${step}: focus is on ${stop}, not on ${wanted} (${RULE})`);
+      }
+    }
     await expectNotHidden(page, step);
     if (options.reference !== undefined) await expectVisible(page, options.reference, step);
     stops.push(stop);

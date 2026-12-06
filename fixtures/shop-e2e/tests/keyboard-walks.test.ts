@@ -5,7 +5,14 @@
 
 import type { Page } from 'playwright-core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { expectFocus, openReference, pressFor, settle, walk } from '../support/keyboard.ts';
+import {
+  expectFocus,
+  expectStops,
+  openReference,
+  pressFor,
+  settle,
+  walk,
+} from '../support/keyboard.ts';
 import { DESKTOP, onPage, type Shop, startShop, waitForPath } from '../support/shop.ts';
 
 let shop: Shop;
@@ -68,12 +75,14 @@ describe(DESKTOP.name, () => {
         expected: PRODUCT,
         reference,
       });
-      expect(forward).toEqual({ stops: PRODUCT, end: 'left the page' });
+      expect(forward.end).toBe('left the page');
+      expectStops(forward.stops, PRODUCT, 'the product page, with Tab');
 
       const back = await walk(page, 'Shift+Tab', 'the product page', {
         expected: PRODUCT.toReversed(),
       });
-      expect(back).toEqual({ stops: PRODUCT.toReversed(), end: 'left the page' });
+      expect(back.end).toBe('left the page');
+      expectStops(back.stops, PRODUCT.toReversed(), 'the product page, with Shift+Tab');
     });
   });
 
@@ -85,7 +94,7 @@ describe(DESKTOP.name, () => {
 
       const forward = await walk(page, 'Tab', name, { reference });
       expect(forward.end, `${name}: Tab came back to a stop before the end`).toBe('left the page');
-      expect(forward.stops.slice(0, HEADER.length)).toEqual(HEADER);
+      expectStops(forward.stops.slice(0, HEADER.length), HEADER, `${name}: the header`);
 
       // Back from the end, the same stops in the reverse order. Focus shows at each stop on the
       // way forward; on the way back, a field left empty shows its error, which the reference
@@ -106,15 +115,19 @@ describe(DESKTOP.name, () => {
 
       // Focus goes round inside the modal dialog, both ways: a trap that Escape opens.
       const forward = await walk(page, 'Tab', "the cart's dialog", { reference });
-      expect(forward).toEqual({
-        stops: ['link "Continue shopping"', 'link "Go to checkout"', 'button "Close"'],
-        end: 'came back',
-      });
+      expect(forward.end).toBe('came back');
+      expectStops(
+        forward.stops,
+        ['link "Continue shopping"', 'link "Go to checkout"', 'button "Close"'],
+        "the cart's dialog, with Tab",
+      );
       const back = await walk(page, 'Shift+Tab', "the cart's dialog");
-      expect(back).toEqual({
-        stops: ['link "Go to checkout"', 'link "Continue shopping"', 'button "Close"'],
-        end: 'came back',
-      });
+      expect(back.end).toBe('came back');
+      expectStops(
+        back.stops,
+        ['link "Go to checkout"', 'link "Continue shopping"', 'button "Close"'],
+        "the cart's dialog, with Shift+Tab",
+      );
 
       await pressFor(page, 'Escape', 'heading "Cart"', "the cart's dialog");
       await waitForPath(page, '/cart');
