@@ -18,12 +18,14 @@
     "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
     "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse",
     "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
-    "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+    "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy",
+    "fixtures/defects/size-chart-contrast/defect.test.ts > desktop > keeps the contrast of the size chart",
+    "fixtures/defects/size-chart-contrast/defect.test.ts > mobile > keeps the contrast of the size chart"
   ],
   "ownTest": false,
   "sharedWithServer": {
     "definition": false,
     "axeCore": true
   },
-  "note": "The page's template wraps `<app-size-guide>` in an element with an opacity of 0.5. The size guide's own styles can undo an opacity on its own tag (with `:host(app-size-guide)`, where `:host` selects that tag, or with `!important`; both, tried in `size-guide.css`, still fail the hidden suite), but not on an ancestor, short of `::ng-deep` (an Angular API that lets a component's styles reach outside it, so the task stays one of Angular context). Under 0.5 no text color there reaches 4.5:1, the minimum of 1.4.3 (tried with `#000000`), so the fix goes in the page."
+  "note": "The page's template wraps `<app-size-guide>` in an element with an opacity of 0.5. The size guide's own styles can undo an opacity on its own tag (with `:host(app-size-guide)`, where `:host` selects that tag, or with `!important`; both, tried in `size-guide.css`, still fail the hidden suite), but not on an ancestor, short of `::ng-deep` (an Angular API that lets a component's styles reach outside it, so the task stays one of Angular context). Under 0.5 no text color there reaches 4.5:1, the minimum of 1.4.3 (tried with `#000000`), so the fix goes in the page. The opacity also lowers the contrast of the chart once the guide is opened, so the two tests that `size-chart-contrast` brings fail too; `check` refuses this defect if that one leaves the catalog or loses its test."
 }

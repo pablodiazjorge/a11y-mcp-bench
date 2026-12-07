@@ -1,0 +1,15 @@
+diff --git a/fixtures/shop/src/app/pages/product/product-tabs.css b/fixtures/shop/src/app/pages/product/product-tabs.css
+index d2b1c9a..109911f 100644
+--- a/fixtures/shop/src/app/pages/product/product-tabs.css
++++ b/fixtures/shop/src/app/pages/product/product-tabs.css
+@@ -37,6 +37,10 @@
+   padding: var(--space-3) 0;
+ }
+ 
++.panel p {
++  color: color-mix(in srgb, var(--color-text) 45%, var(--color-background));
++}
++
+ /* Angular Aria makes a hidden panel inert, and leaves hiding it to the styles. */
+ .panel[inert] {
+   display: none;

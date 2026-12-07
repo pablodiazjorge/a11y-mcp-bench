@@ -1,0 +1,44 @@
+diff --git a/fixtures/shop/src/app/pages/product/product-tabs.css b/fixtures/shop/src/app/pages/product/product-tabs.css
+index d2b1c9a..8556cf2 100644
+--- a/fixtures/shop/src/app/pages/product/product-tabs.css
++++ b/fixtures/shop/src/app/pages/product/product-tabs.css
+@@ -49,10 +49,10 @@
+   margin: 0;
+ }
+ 
+-.facts dt {
++.facts .name {
+   font-weight: 700;
+ }
+ 
+-.facts dd {
++.facts .value {
+   margin: 0;
+ }
+diff --git a/fixtures/shop/src/app/pages/product/product-tabs.html b/fixtures/shop/src/app/pages/product/product-tabs.html
+index cfc373a..83b4c89 100644
+--- a/fixtures/shop/src/app/pages/product/product-tabs.html
++++ b/fixtures/shop/src/app/pages/product/product-tabs.html
+@@ -7,14 +7,14 @@
+   </ul>
+   <div class="panel" id="panel-details" ngTabPanel value="details">
+     <ng-template ngTabContent>
+-      <dl class="facts">
+-        <dt>Category</dt>
+-        <dd>{{ category() }}</dd>
+-        <dt>Sizes</dt>
+-        <dd>{{ sizes() }}</dd>
+-        <dt>Product code</dt>
+-        <dd>{{ product().id }}</dd>
+-      </dl>
++      <div class="facts">
++        <div class="name">Category</div>
++        <div class="value">{{ category() }}</div>
++        <div class="name">Sizes</div>
++        <div class="value">{{ sizes() }}</div>
++        <div class="name">Product code</div>
++        <div class="value">{{ product().id }}</div>
++      </div>
+     </ng-template>
+   </div>
+   <div class="panel" id="panel-care" ngTabPanel value="care">

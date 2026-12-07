@@ -137,8 +137,10 @@ export function componentCap(size: number): number {
  * - every defect of the axe-core or the keyboard and focus stratum fixed in the component's
  *   template where it sits, since rule 2 of decision 5 makes any other an Angular context defect;
  * - every route a page of the app, with at most a mode of its mock API (`?mock=cart`), or
- *   `every page`.
- * Examples are checked as defects, and enter none of the rules of the catalog but the last two.
+ *   `every page`;
+ * - every expected failure in another defect's folder a test of a defect of the catalog that keeps
+ *   its own test, since a defect may expect a test that another one brings.
+ * Examples are checked as defects, and enter none of the rules of the catalog but the last three.
  */
 export function checkCatalog(
   defects: readonly Defect[],
@@ -159,6 +161,24 @@ export function checkCatalog(
       problems.push(
         `${folder}: its fix goes in ${cause.component}, not in ${site.template} where it sits, so rule 2 of ADR 0011's decision 5 makes it angular-context, not ${stratum}`,
       );
+    }
+  }
+  // A test in another defect's folder runs only while that defect, with its test, stays.
+  const ownTests = new Map(defects.map(({ metadata }) => [metadata.id, metadata.ownTest]));
+  for (const { folder, metadata } of defects) {
+    const others = new Set(
+      metadata.expectedFailures
+        .map((test) => /^fixtures\/defects\/([^/]+)\//.exec(test)?.[1])
+        .filter((id): id is string => id !== undefined && id !== metadata.id),
+    );
+    for (const other of others) {
+      const has = ownTests.get(other);
+      if (has === undefined)
+        problems.push(
+          `${folder}: it expects a test of ${other}, which is not a defect of the catalog`,
+        );
+      else if (!has)
+        problems.push(`${folder}: it expects a test of ${other}, which has no own test`);
     }
   }
   const study = defects

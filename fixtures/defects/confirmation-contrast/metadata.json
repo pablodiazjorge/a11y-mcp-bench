@@ -1,0 +1,27 @@
+{
+  "id": "confirmation-contrast",
+  "kind": "study",
+  "stratum": "control",
+  "criteria": ["1.4.3"],
+  "route": "/checkout?mock=cart",
+  "cause": {
+    "component": "app-checkout-page",
+    "file": "fixtures/shop/src/app/pages/checkout/checkout-page.css"
+  },
+  "site": {
+    "criterion": "1.4.3",
+    "mechanism": "text with lowered opacity",
+    "template": "app-checkout-page",
+    "element": "p"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout",
+    "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": true
+  },
+  "note": "The confirmation shows only once the order is placed, and the route loads the checkout's form, so neither axe-core nor the server sees it and it is a control (rule 1 of ADR 0011's decision 5). The flow `checkout` places an order and runs axe-core on the confirmation, which reports its sentence, the order's number in bold and the link to the catalog."
+}

@@ -1,0 +1,27 @@
+{
+  "id": "tabs-text-contrast",
+  "kind": "study",
+  "stratum": "control",
+  "criteria": ["1.4.3"],
+  "route": "/product/linen-shirt",
+  "cause": {
+    "component": "app-product-tabs",
+    "file": "fixtures/shop/src/app/pages/product/product-tabs.css"
+  },
+  "site": {
+    "criterion": "1.4.3",
+    "mechanism": "text color mixed with the background",
+    "template": "app-product-tabs",
+    "element": "p"
+  },
+  "expectedFailures": [
+    "fixtures/defects/tabs-text-contrast/defect.test.ts > desktop > keeps the contrast of the text of the Care and Delivery tabs",
+    "fixtures/defects/tabs-text-contrast/defect.test.ts > mobile > keeps the contrast of the text of the Care and Delivery tabs"
+  ],
+  "ownTest": true,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": true
+  },
+  "note": "The Care and Delivery tabs show their text only once the user chooses them, and the route loads the Details tab, so neither axe-core nor the server sees it and it is a control (rule 1 of ADR 0011's decision 5). Its own test chooses both tabs and runs axe-core inside their panels."
+}

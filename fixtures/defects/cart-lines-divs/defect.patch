@@ -1,0 +1,30 @@
+diff --git a/fixtures/shop/src/app/pages/cart/cart-page.html b/fixtures/shop/src/app/pages/cart/cart-page.html
+index 5f3ebfa..52677b6 100644
+--- a/fixtures/shop/src/app/pages/cart/cart-page.html
++++ b/fixtures/shop/src/app/pages/cart/cart-page.html
+@@ -4,11 +4,11 @@
+   @if (cart.lines().length === 0) {
+     <p class="empty">Your cart is empty. <a routerLink="/catalog">Go to the catalog</a>.</p>
+   } @else {
+-    <ul class="lines">
++    <div class="lines">
+       @for (line of cart.lines(); track key(line); let index = $index) {
+         @let id = key(line) + '-quantity';
+         @let wrong = invalid().has(key(line));
+-        <li class="line">
++        <div class="line">
+           <div class="product">
+             <a class="name" [routerLink]="['/product', line.productId]">{{ line.name }}</a>
+             <p class="size">{{ sizeText(line) }}</p>
+@@ -38,9 +38,9 @@
+           <button class="remove" type="button" (click)="remove(line, index)">
+             Remove<span class="visually-hidden"> {{ lineName(line) }}</span>
+           </button>
+-        </li>
++        </div>
+       }
+-    </ul>
++    </div>
+     <p class="subtotal">
+       Subtotal ({{ cart.count() }} {{ cart.count() === 1 ? 'item' : 'items' }}):
+       <strong>{{ formatPrice(cart.subtotalCents()) }}</strong>

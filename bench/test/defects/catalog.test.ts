@@ -122,6 +122,27 @@ describe('the rules of the catalog', () => {
     expect(check([defect({ cause: elsewhere, stratum: 'angular-context' })])).toEqual([]);
   });
 
+  it("accepts an expected failure in another defect's folder only when that defect has its own test", () => {
+    const test = 'fixtures/defects/d-other/defect.test.ts > desktop > reads the markup';
+    const other = defect({ id: 'd-other', ownTest: true, expectedFailures: [test] });
+    const control = defect({
+      id: 'd-control',
+      stratum: 'control',
+      ownTest: false,
+      expectedFailures: [test],
+      site: { ...metadata().site, mechanism: 'another mechanism' },
+    });
+    expect(check([other, control])).toEqual([]);
+    expect(check([control])).toEqual([
+      'fixtures/defects/d-control: it expects a test of d-other, which is not a defect of the catalog',
+    ]);
+    const flow = 'fixtures/shop-e2e/tests/browse.test.ts > desktop > browse';
+    const untested = defect({ id: 'd-other', ownTest: false, expectedFailures: [flow] });
+    expect(check([untested, control])).toEqual([
+      'fixtures/defects/d-control: it expects a test of d-other, which has no own test',
+    ]);
+  });
+
   it('allows two pilot defects per stratum, and none on the site of a study defect', () => {
     const study = defect({ id: 'study-one' });
     const pilots = [1, 2, 3].map((index) =>

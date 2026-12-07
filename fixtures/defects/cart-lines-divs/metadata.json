@@ -1,0 +1,27 @@
+{
+  "id": "cart-lines-divs",
+  "kind": "study",
+  "stratum": "control",
+  "criteria": ["1.3.1"],
+  "route": "/cart?mock=cart",
+  "cause": {
+    "component": "app-cart-page",
+    "file": "fixtures/shop/src/app/pages/cart/cart-page.html"
+  },
+  "site": {
+    "criterion": "1.3.1",
+    "mechanism": "a list and its items turned into plain elements with the same look",
+    "template": "app-cart-page",
+    "element": ".lines, .line"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+    "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": false
+  },
+  "note": "Neither axe-core nor the server reports plain elements that only look like a list, so it is a control (rule 1 of ADR 0011's decision 5). The flow `buy` counts the cart's list items, so it catches the defect: `role=\"list\"` and `role=\"listitem\"` on the elements pass it, and a table would not. `cart-lines-list` sits on the same elements by another mechanism, which axe-core reports, so the two are not near-duplicates."
+}

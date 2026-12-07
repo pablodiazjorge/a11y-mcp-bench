@@ -1,0 +1,15 @@
+diff --git a/fixtures/shop/src/app/pages/checkout/checkout-page.css b/fixtures/shop/src/app/pages/checkout/checkout-page.css
+index ebaf036..b650802 100644
+--- a/fixtures/shop/src/app/pages/checkout/checkout-page.css
++++ b/fixtures/shop/src/app/pages/checkout/checkout-page.css
+@@ -2,6 +2,10 @@
+   display: block;
+ }
+ 
++.confirmation p {
++  opacity: 0.45;
++}
++
+ .order {
+   max-width: 36rem;
+   margin-bottom: var(--space-5);
