@@ -1,0 +1,23 @@
+{
+  "id": "cart-name-unreachable",
+  "kind": "study",
+  "stratum": "keyboard-and-focus",
+  "criteria": ["2.1.1"],
+  "route": "/cart?mock=cart",
+  "cause": {
+    "component": "app-cart-page",
+    "file": "fixtures/shop/src/app/pages/cart/cart-page.html"
+  },
+  "site": {
+    "criterion": "2.1.1",
+    "mechanism": "a link taken out of the Tab order with a negative tabindex",
+    "template": "app-cart-page",
+    "element": ".name"
+  },
+  "expectedFailures": ["fixtures/shop-e2e/tests/keyboard-buy.test.ts > desktop > buy"],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": false
+  }
+}

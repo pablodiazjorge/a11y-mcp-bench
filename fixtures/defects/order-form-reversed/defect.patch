@@ -1,0 +1,13 @@
+diff --git a/fixtures/shop/src/app/pages/product/add-to-cart.css b/fixtures/shop/src/app/pages/product/add-to-cart.css
+index 2a78f20..784a6bc 100644
+--- a/fixtures/shop/src/app/pages/product/add-to-cart.css
++++ b/fixtures/shop/src/app/pages/product/add-to-cart.css
+@@ -4,7 +4,7 @@
+ 
+ .order {
+   display: flex;
+-  flex-direction: column;
++  flex-direction: column-reverse;
+   gap: var(--space-3);
+   align-items: flex-start;
+ }

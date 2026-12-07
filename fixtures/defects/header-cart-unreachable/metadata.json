@@ -1,0 +1,28 @@
+{
+  "id": "header-cart-unreachable",
+  "kind": "study",
+  "stratum": "keyboard-and-focus",
+  "criteria": ["2.1.1"],
+  "route": "every page",
+  "cause": {
+    "component": "app-site-header",
+    "file": "fixtures/shop/src/app/shell/site-header.html"
+  },
+  "site": {
+    "criterion": "2.1.1",
+    "mechanism": "a link taken out of the Tab order with a negative tabindex",
+    "template": "app-site-header",
+    "element": "a"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the cart, with Tab and Shift+Tab",
+    "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the catalog, with Tab and Shift+Tab",
+    "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the checkout, with Tab and Shift+Tab",
+    "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the header and the product page, in order"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": false
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "product-quantity-trap",
+  "kind": "study",
+  "stratum": "keyboard-and-focus",
+  "criteria": ["2.1.2"],
+  "route": "/product/linen-shirt",
+  "cause": {
+    "component": "app-add-to-cart",
+    "file": "fixtures/shop/src/app/pages/product/add-to-cart.html"
+  },
+  "site": {
+    "criterion": "2.1.2",
+    "mechanism": "Tab and Shift+Tab cancelled in a field's key handlers",
+    "template": "app-add-to-cart",
+    "element": ".quantity"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/keyboard-buy.test.ts > desktop > buy",
+    "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the header and the product page, in order"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": false
+  },
+  "note": "With the server (B), the agent also sees `click-not-reachable` findings (2.1.1: a control that a click reaches and Tab does not) on the controls that the trap keeps Tab from reaching. They are a side effect of the trap and go away once it is fixed, so they are not defects to fix. A fix that leaves Tab blocked and lets Escape out does not pass the hidden tests, since the flows expect Tab to move on, though the server would count it as fixed; the author decided to note it and keep the tests as they are."
+}

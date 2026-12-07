@@ -8,7 +8,7 @@
 
 import type { Page } from 'playwright-core';
 import { assert, expect } from 'vitest';
-import { matchesStop, matchesStops } from './names.ts';
+import { type Expected, matchesStop, matchesStops, stopChecker } from './names.ts';
 
 /** What a failed comparison says it wanted, besides the stop itself. */
 const RULE = 'the same role, and a name that contains the expected one';
@@ -210,10 +210,13 @@ export async function expectFocus(page: Page, expected: string, step: string): P
   await expectNotHidden(page, step);
 }
 
-/** Expects the stops of a walk to be `expected`, in the same number and order (see `names.ts`). */
+/**
+ * Expects the stops of a walk to be `expected`, in the same number and order, a group of
+ * `anyOrder` in any order (see `names.ts`).
+ */
 export function expectStops(
   found: readonly string[],
-  expected: readonly string[],
+  expected: readonly Expected[],
   label: string,
 ): void {
   if (!matchesStops(found, expected)) {
@@ -232,6 +235,59 @@ export async function pressFor(
 ): Promise<void> {
   await page.keyboard.press(key);
   await expectFocus(page, expected, `${label}: ${key} to ${expected}`);
+}
+
+/**
+ * Presses Tab once for each stop of `group` and expects focus on each of them once, in any order:
+ * where a fix may reorder the markup of a few controls to match what shows (see `names.ts`).
+ * Resolves with the group's stops in the order that focus met them, for `moveWithin`.
+ */
+export async function tabThroughGroup(
+  page: Page,
+  group: readonly string[],
+  label: string,
+): Promise<string[]> {
+  const left = [...group];
+  const met: string[] = [];
+  // Each press meets one stop of the group, or fails.
+  while (left.length > 0) {
+    await page.keyboard.press('Tab');
+    const step = `${label}: Tab to one of ${left.join(', ')}`;
+    let found = await focused(page);
+    const unmet = () => left.findIndex((stop) => matchesStop(found, stop));
+    for (const started = Date.now(); unmet() === -1 && Date.now() - started < 5_000;) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      found = await focused(page);
+    }
+    const index = unmet();
+    if (index === -1) {
+      assert.fail(`${step}: focus is on ${found}, not on any of them, which come in any order`);
+    }
+    met.push(...left.splice(index, 1));
+    await expectNotHidden(page, step);
+  }
+  return met;
+}
+
+/**
+ * Moves focus from `from` to `to` among `order`, the stops of a group in the order that
+ * `tabThroughGroup` met them, with Tab or Shift+Tab, and expects focus on each stop on the way.
+ */
+export async function moveWithin(
+  page: Page,
+  order: readonly string[],
+  from: string,
+  to: string,
+  label: string,
+): Promise<void> {
+  const start = order.indexOf(from);
+  const end = order.indexOf(to);
+  if (start === -1 || end === -1) throw new Error(`${label}: ${from} or ${to} is not in the group`);
+  const key = end > start ? 'Tab' : 'Shift+Tab';
+  for (let index = start; index !== end;) {
+    index += end > start ? 1 : -1;
+    await pressFor(page, key, order[index] ?? '', label);
+  }
 }
 
 /** Waits until the page's images and fonts are loaded, so that two pages paint the same. */
@@ -393,8 +449,11 @@ export interface Walk {
 }
 
 export interface WalkOptions {
-  /** The stops expected, in order: a stop out of place fails at once, with its step. */
-  readonly expected?: readonly string[];
+  /**
+   * The stops expected, in order, a group of `anyOrder` in any order: a stop out of place fails
+   * at once, with its step.
+   */
+  readonly expected?: readonly Expected[];
   /** Checks that each stop shows its focus, against this reference. */
   readonly reference?: Reference;
 }
@@ -413,6 +472,7 @@ export async function walk(
   let previous = await placeOf(page);
   const seen = new Set(previous === null ? [] : [previous]);
   const stops: string[] = [];
+  const check = options.expected === undefined ? undefined : stopChecker(options.expected);
   // 80: more than the stops of any page of the app, so a page that never lets focus go fails here
   // rather than hang.
   for (let count = 1; count <= 80; count += 1) {
@@ -425,17 +485,8 @@ export async function walk(
       `${step}: ${key} did not move focus from ${stops.at(-1) ?? 'the start'}`,
     ).not.toBe(previous);
     const stop = await focused(page);
-    if (options.expected !== undefined) {
-      const wanted = options.expected[count - 1];
-      if (wanted === undefined) {
-        assert.fail(
-          `${step}: focus is on ${stop}, a stop past the ${String(options.expected.length)} expected ones`,
-        );
-      }
-      if (!matchesStop(stop, wanted)) {
-        assert.fail(`${step}: focus is on ${stop}, not on ${wanted} (${RULE})`);
-      }
-    }
+    const wrong = check?.(stop) ?? null;
+    if (wrong !== null) assert.fail(`${step}: focus is on ${stop}, ${wrong} (${RULE})`);
     await expectNotHidden(page, step);
     if (options.reference !== undefined) await expectVisible(page, options.reference, step);
     stops.push(stop);

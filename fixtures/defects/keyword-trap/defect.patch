@@ -1,0 +1,20 @@
+diff --git a/fixtures/shop/src/app/pages/catalog/catalog-page.html b/fixtures/shop/src/app/pages/catalog/catalog-page.html
+index 45ff5df..95192e7 100644
+--- a/fixtures/shop/src/app/pages/catalog/catalog-page.html
++++ b/fixtures/shop/src/app/pages/catalog/catalog-page.html
+@@ -42,7 +42,14 @@
+   </div>
+   <div class="field">
+     <label class="label" for="filter-keyword">Keyword</label>
+-    <input id="filter-keyword" class="control" type="search" [formField]="filters.q" />
++    <input
++      id="filter-keyword"
++      class="control"
++      type="search"
++      [formField]="filters.q"
++      (keydown.tab)="$event.preventDefault()"
++      (keydown.shift.tab)="$event.preventDefault()"
++    />
+   </div>
+   <div class="actions">
+     <button class="apply" type="submit">Apply filters</button>

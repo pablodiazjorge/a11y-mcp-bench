@@ -1,0 +1,18 @@
+diff --git a/fixtures/shop/src/app/pages/product/size-guide.html b/fixtures/shop/src/app/pages/product/size-guide.html
+index 984a735..f84a1f2 100644
+--- a/fixtures/shop/src/app/pages/product/size-guide.html
++++ b/fixtures/shop/src/app/pages/product/size-guide.html
+@@ -1,6 +1,12 @@
+ @if (chart(); as chart) {
+   <details class="guide">
+-    <summary class="summary">Size guide</summary>
++    <summary
++      class="summary"
++      (keydown.tab)="$event.preventDefault()"
++      (keydown.shift.tab)="$event.preventDefault()"
++    >
++      Size guide
++    </summary>
+     <table class="table">
+       <caption class="caption">
+         {{

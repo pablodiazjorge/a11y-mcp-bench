@@ -46,10 +46,59 @@ export function matchesStop(found: string, expected: string): boolean {
   return here.name !== undefined && containsWords(normalize(here.name), normalize(there.name));
 }
 
-/** Whether a list of stops matches the expected list, stop by stop and in the same number. */
-export function matchesStops(found: readonly string[], expected: readonly string[]): boolean {
-  return (
-    found.length === expected.length &&
-    expected.every((stop, index) => matchesStop(found[index] ?? '', stop))
+/**
+ * Stops that a list of expected stops takes in any order, each exactly once. 2.4.3 asks that focus
+ * follow the order that the page shows, not that of the markup, so where a fix may reorder the
+ * markup of a few controls to match what shows, the flows list those controls as a group.
+ */
+export interface AnyOrder {
+  readonly anyOrder: readonly string[];
+}
+
+/** An expected stop, or a group of stops in any order. */
+export type Expected = string | AnyOrder;
+
+/** A group of stops that a list of expected stops takes in any order, each exactly once. */
+export function anyOrder(...stops: readonly string[]): AnyOrder {
+  return { anyOrder: stops };
+}
+
+/** The number of stops that a list of expected stops stands for. */
+export function stopCount(expected: readonly Expected[]): number {
+  return expected.reduce(
+    (sum, item) => sum + (typeof item === 'string' ? 1 : item.anyOrder.length),
+    0,
   );
+}
+
+/**
+ * Checks stops one by one against a list of expected stops: each call takes the next stop found,
+ * and returns `null` when it is where the list expects it, or what went wrong. A group takes its
+ * stops in any order, each once, before the list goes on.
+ */
+export function stopChecker(expected: readonly Expected[]): (found: string) => string | null {
+  let index = 0;
+  let left: string[] = [];
+  return (found) => {
+    if (left.length === 0) {
+      const item = expected[index];
+      if (item === undefined) return `a stop past the ${String(stopCount(expected))} expected ones`;
+      index += 1;
+      left = typeof item === 'string' ? [item] : [...item.anyOrder];
+    }
+    const match = left.findIndex((stop) => matchesStop(found, stop));
+    if (match === -1) {
+      return left.length === 1
+        ? `not on ${left[0] ?? ''}`
+        : `not on any of ${left.join(', ')}, which come in any order`;
+    }
+    left.splice(match, 1);
+    return null;
+  };
+}
+
+/** Whether a list of stops matches the expected list, stop by stop and in the same number. */
+export function matchesStops(found: readonly string[], expected: readonly Expected[]): boolean {
+  const check = stopChecker(expected);
+  return found.length === stopCount(expected) && found.every((stop) => check(stop) === null);
 }

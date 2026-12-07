@@ -1,0 +1,12 @@
+diff --git a/fixtures/shop/src/app/pages/catalog/catalog-page.html b/fixtures/shop/src/app/pages/catalog/catalog-page.html
+index 45ff5df..dba7882 100644
+--- a/fixtures/shop/src/app/pages/catalog/catalog-page.html
++++ b/fixtures/shop/src/app/pages/catalog/catalog-page.html
+@@ -115,6 +115,7 @@
+                 [queryParams]="{ page: pageParam(view.page + 1) }"
+                 queryParamsHandling="merge"
+                 [state]="toResults"
++                tabindex="-1"
+                 >Next</a
+               >
+             </li>

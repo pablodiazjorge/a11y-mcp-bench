@@ -1,0 +1,12 @@
+diff --git a/fixtures/shop/src/app/pages/product/add-to-cart.css b/fixtures/shop/src/app/pages/product/add-to-cart.css
+index 2a78f20..5c72cae 100644
+--- a/fixtures/shop/src/app/pages/product/add-to-cart.css
++++ b/fixtures/shop/src/app/pages/product/add-to-cart.css
+@@ -81,3 +81,7 @@
+   font-weight: 700;
+   cursor: pointer;
+ }
++
++.add:focus-visible {
++  outline: none;
++}

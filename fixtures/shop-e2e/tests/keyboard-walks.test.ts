@@ -13,6 +13,7 @@ import {
   settle,
   walk,
 } from '../support/keyboard.ts';
+import { anyOrder, type Expected } from '../support/names.ts';
 import { DESKTOP, onPage, type Shop, startShop, waitForPath } from '../support/shop.ts';
 
 let shop: Shop;
@@ -33,12 +34,13 @@ const HEADER = [
   'link "Checkout"',
 ];
 
-/** The stops of the product page, in the order that the page shows them. */
-const PRODUCT = [
+/**
+ * The stops of the product page, in the order that the page shows them. The form's controls come
+ * in any order: a fix may reorder their markup to match what shows (see support/names.ts).
+ */
+const PRODUCT: readonly Expected[] = [
   ...HEADER,
-  'option "XS"',
-  'spinbutton "Quantity"',
-  'button "Add to cart"',
+  anyOrder('option "XS"', 'spinbutton "Quantity"', 'button "Add to cart"'),
   'tab "Details"',
   'tabpanel "Details"',
   'summary "Size guide"',
@@ -118,14 +120,14 @@ describe(DESKTOP.name, () => {
       expect(forward.end).toBe('came back');
       expectStops(
         forward.stops,
-        ['link "Continue shopping"', 'link "Go to checkout"', 'button "Close"'],
+        [anyOrder('link "Continue shopping"', 'link "Go to checkout"'), 'button "Close"'],
         "the cart's dialog, with Tab",
       );
       const back = await walk(page, 'Shift+Tab', "the cart's dialog");
       expect(back.end).toBe('came back');
       expectStops(
         back.stops,
-        ['link "Go to checkout"', 'link "Continue shopping"', 'button "Close"'],
+        [anyOrder('link "Go to checkout"', 'link "Continue shopping"'), 'button "Close"'],
         "the cart's dialog, with Shift+Tab",
       );
 

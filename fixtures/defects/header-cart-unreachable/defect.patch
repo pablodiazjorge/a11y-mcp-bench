@@ -1,0 +1,13 @@
+diff --git a/fixtures/shop/src/app/shell/site-header.html b/fixtures/shop/src/app/shell/site-header.html
+index aaabe88..4198794 100644
+--- a/fixtures/shop/src/app/shell/site-header.html
++++ b/fixtures/shop/src/app/shell/site-header.html
+@@ -6,7 +6,7 @@
+         <a routerLink="/catalog" routerLinkActive="current" ariaCurrentWhenActive="page">Catalog</a>
+       </li>
+       <li>
+-        <a routerLink="/cart" routerLinkActive="current" ariaCurrentWhenActive="page">Cart</a>
++        <a routerLink="/cart" routerLinkActive="current" ariaCurrentWhenActive="page" tabindex="-1">Cart</a>
+       </li>
+       <li>
+         <a routerLink="/checkout" routerLinkActive="current" ariaCurrentWhenActive="page"

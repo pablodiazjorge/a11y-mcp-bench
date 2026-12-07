@@ -1,0 +1,26 @@
+{
+  "id": "order-sticky",
+  "kind": "study",
+  "stratum": "keyboard-and-focus",
+  "criteria": ["2.4.11"],
+  "route": "/checkout?mock=cart",
+  "cause": {
+    "component": "app-checkout-page",
+    "file": "fixtures/shop/src/app/pages/checkout/checkout-page.css"
+  },
+  "site": {
+    "criterion": "2.4.11",
+    "mechanism": "a box made sticky at the top, over the controls that scroll beneath it",
+    "template": "app-checkout-page",
+    "element": ".order"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the checkout, with Tab and Shift+Tab"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": true,
+    "axeCore": false
+  },
+  "note": "The only site of 2.4.11 (focus not obscured) that every rule of the catalog allows, so 2.4.11 gets one defect instead of the minimum of 2. The criterion fails only when a stop is hidden entirely: in the catalog, a sticky box never hides a whole card, since the cards are taller than it; the cart and the product page do not scroll far enough for a box to cover a stop; and a sticky header or footer hides stops of other components, so its fix goes in a file other than the one that the finding names, which makes it an Angular context defect (ADR 0011, decision 5, rule 2)."
+}

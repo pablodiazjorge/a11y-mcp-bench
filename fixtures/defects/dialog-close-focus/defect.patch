@@ -1,0 +1,12 @@
+diff --git a/fixtures/shop/src/app/pages/cart/cart-added-dialog.css b/fixtures/shop/src/app/pages/cart/cart-added-dialog.css
+index 05ae126..a6ebb8b 100644
+--- a/fixtures/shop/src/app/pages/cart/cart-added-dialog.css
++++ b/fixtures/shop/src/app/pages/cart/cart-added-dialog.css
+@@ -62,3 +62,7 @@
+   background: var(--color-accent);
+   color: var(--color-on-accent);
+ }
++
++.close:focus-visible {
++  outline-style: none;
++}
