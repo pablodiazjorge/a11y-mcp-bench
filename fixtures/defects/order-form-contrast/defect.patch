@@ -1,0 +1,30 @@
+diff --git a/fixtures/shop/src/app/pages/product/product-page.css b/fixtures/shop/src/app/pages/product/product-page.css
+index 231adde..6f54752 100644
+--- a/fixtures/shop/src/app/pages/product/product-page.css
++++ b/fixtures/shop/src/app/pages/product/product-page.css
+@@ -28,6 +28,10 @@
+   margin: 0 0 var(--space-4);
+ }
+ 
++.purchase {
++  opacity: 0.5;
++}
++
+ .section {
+   margin-bottom: var(--space-5);
+ }
+diff --git a/fixtures/shop/src/app/pages/product/product-page.html b/fixtures/shop/src/app/pages/product/product-page.html
+index a9f2b7d..d684b43 100644
+--- a/fixtures/shop/src/app/pages/product/product-page.html
++++ b/fixtures/shop/src/app/pages/product/product-page.html
+@@ -8,7 +8,9 @@
+     <div class="buy">
+       <p class="price">{{ formatPrice(product.priceCents) }}</p>
+       <p class="description">{{ product.description }}</p>
+-      <app-add-to-cart [product]="product" />
++      <div class="purchase">
++        <app-add-to-cart [product]="product" />
++      </div>
+     </div>
+   </div>
+   <app-product-tabs class="section" [product]="product" />

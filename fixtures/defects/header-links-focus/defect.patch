@@ -1,0 +1,15 @@
+diff --git a/fixtures/shop/src/styles.css b/fixtures/shop/src/styles.css
+index 5e92dae..cdfb569 100644
+--- a/fixtures/shop/src/styles.css
++++ b/fixtures/shop/src/styles.css
+@@ -84,6 +84,10 @@ button {
+   scroll-margin: calc(var(--focus-width) + var(--focus-offset) + var(--space-2));
+ }
+ 
++app-site-header {
++  --focus-width: 0px;
++}
++
+ /* Motion is short, and none at all for those who ask the system for less. */
+ @media (prefers-reduced-motion: reduce) {
+   *,

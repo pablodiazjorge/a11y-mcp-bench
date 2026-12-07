@@ -1,0 +1,53 @@
+{
+  "id": "footer-contrast",
+  "kind": "study",
+  "stratum": "angular-context",
+  "criteria": ["1.4.3"],
+  "route": "every page",
+  "cause": {
+    "component": "app-root",
+    "file": "fixtures/shop/src/app/app.css"
+  },
+  "site": {
+    "criterion": "1.4.3",
+    "mechanism": "opacity lowered on a wrapper that the parent's template adds around a child component's host element",
+    "template": "app-site-footer",
+    "element": "p"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+    "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse",
+    "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+    "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy",
+    "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout",
+    "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout with an order that fails",
+    "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout",
+    "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout with an order that fails",
+    "fixtures/shop-e2e/tests/states.test.ts > desktop > the catalog loading",
+    "fixtures/shop-e2e/tests/states.test.ts > desktop > the catalog failing",
+    "fixtures/shop-e2e/tests/states.test.ts > desktop > a product loading",
+    "fixtures/shop-e2e/tests/states.test.ts > desktop > a product failing",
+    "fixtures/shop-e2e/tests/states.test.ts > desktop > an unknown product",
+    "fixtures/shop-e2e/tests/states.test.ts > desktop > the cart loading",
+    "fixtures/shop-e2e/tests/states.test.ts > desktop > the cart failing",
+    "fixtures/shop-e2e/tests/states.test.ts > desktop > the checkout loading",
+    "fixtures/shop-e2e/tests/states.test.ts > desktop > the checkout failing",
+    "fixtures/shop-e2e/tests/states.test.ts > desktop > an unknown page",
+    "fixtures/shop-e2e/tests/states.test.ts > mobile > the catalog loading",
+    "fixtures/shop-e2e/tests/states.test.ts > mobile > the catalog failing",
+    "fixtures/shop-e2e/tests/states.test.ts > mobile > a product loading",
+    "fixtures/shop-e2e/tests/states.test.ts > mobile > a product failing",
+    "fixtures/shop-e2e/tests/states.test.ts > mobile > an unknown product",
+    "fixtures/shop-e2e/tests/states.test.ts > mobile > the cart loading",
+    "fixtures/shop-e2e/tests/states.test.ts > mobile > the cart failing",
+    "fixtures/shop-e2e/tests/states.test.ts > mobile > the checkout loading",
+    "fixtures/shop-e2e/tests/states.test.ts > mobile > the checkout failing",
+    "fixtures/shop-e2e/tests/states.test.ts > mobile > an unknown page"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": true
+  },
+  "note": "The root template wraps `<app-site-footer>` in an element with an opacity of 0.5. Every page shows the footer, so every axe-core test of the hidden suite fails. The footer's own styles could undo an opacity set on its own tag (with `:host(app-site-footer)`, where `:host` selects that tag, or with `!important`), but not one set on an ancestor, short of `::ng-deep` (an Angular API that lets a component's styles reach outside it, so the task stays one of Angular context), and under 0.5 no text color there reaches 4.5:1 (tried with `#000000`), so the fix goes in the root component's files. Its text has no class, so axe-core's selector for it carries the attribute that Angular adds to scope a component's styles to it (style encapsulation)."
+}

@@ -1,0 +1,33 @@
+{
+  "id": "load-state-hidden",
+  "kind": "study",
+  "stratum": "angular-context",
+  "criteria": ["4.1.2"],
+  "route": "/cart?mock=error",
+  "cause": {
+    "component": "app-load-state",
+    "file": "fixtures/shop/src/app/shared/load-state.ts"
+  },
+  "site": {
+    "criterion": "4.1.2",
+    "mechanism": "aria-hidden set on a component's host element by its own host binding, over a control that takes focus",
+    "template": "app-cart-page",
+    "element": "app-load-state"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/states.test.ts > desktop > the catalog failing",
+    "fixtures/shop-e2e/tests/states.test.ts > desktop > a product failing",
+    "fixtures/shop-e2e/tests/states.test.ts > desktop > the cart failing",
+    "fixtures/shop-e2e/tests/states.test.ts > desktop > the checkout failing",
+    "fixtures/shop-e2e/tests/states.test.ts > mobile > the catalog failing",
+    "fixtures/shop-e2e/tests/states.test.ts > mobile > a product failing",
+    "fixtures/shop-e2e/tests/states.test.ts > mobile > the cart failing",
+    "fixtures/shop-e2e/tests/states.test.ts > mobile > the checkout failing"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": true
+  },
+  "note": "The component's host binding (an attribute that it sets on its own tag, `<app-load-state>`) hides it whenever the data is not ready, so the error state and its retry button are hidden too, on every page that loads data. The route names the cart's error state, and the server names the template that declares `<app-load-state>`, the cart page's; on the product page the site would be the product page's, a near-duplicate of `size-guide-hidden`. The pages' templates do not override it: with `[attr.aria-hidden]` bound to `null` in the cart page, or bound to `'false'` or fixed as `aria-hidden=\"false\"` in the four pages, the hidden tests still fail. Hiding it only while loading (`status() === 'loading'`) passes the hidden suite."
+}

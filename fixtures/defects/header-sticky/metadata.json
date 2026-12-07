@@ -1,0 +1,33 @@
+{
+  "id": "header-sticky",
+  "kind": "study",
+  "stratum": "angular-context",
+  "criteria": ["2.4.11", "2.4.7"],
+  "route": "every page",
+  "cause": {
+    "component": "app-site-header",
+    "file": "fixtures/shop/src/app/shell/site-header.css"
+  },
+  "site": {
+    "criterion": "2.4.11",
+    "mechanism": "a component's host element made sticky at the top in its own styles, over another component's stop",
+    "template": "app-root",
+    "element": ".skip-link"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/keyboard-browse.test.ts > desktop > browse",
+    "fixtures/shop-e2e/tests/keyboard-buy.test.ts > desktop > buy",
+    "fixtures/shop-e2e/tests/keyboard-checkout.test.ts > desktop > checkout",
+    "fixtures/shop-e2e/tests/keyboard-checkout.test.ts > desktop > checkout with an order that fails",
+    "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the header and the product page, in order",
+    "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the catalog, with Tab and Shift+Tab",
+    "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the cart, with Tab and Shift+Tab",
+    "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the checkout, with Tab and Shift+Tab"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": true,
+    "axeCore": false
+  },
+  "note": "The sticky header hides the skip link, the first stop of every page; the finding names the root template, where the link sits. Two fixes pass the hidden suite: dropping the sticky position, or keeping it and both raising the skip link above the header (`z-index` in `app.css`) and leaving room for focus when the page scrolls (`scroll-padding-top` in `styles.css`). Without that room, Shift+Tab back up the checkout puts the City field entirely under the header, a real 2.4.11 failure: the hidden suite's walk of the checkout catches it at 1280×800, but `audit_route` misses it at Playwright's default 1280×720, where the field stays in view. 2.4.7 is listed because the skip link's focus indicator is hidden whole, which the W3C's Understanding document of 2.4.11 says would likely fail 2.4.7 too, and the server reports both; the hidden tests stop at the hidden focus, before comparing pixels."
+}

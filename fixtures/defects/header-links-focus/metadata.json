@@ -1,0 +1,29 @@
+{
+  "id": "header-links-focus",
+  "kind": "study",
+  "stratum": "angular-context",
+  "criteria": ["2.4.7"],
+  "route": "every page",
+  "cause": {
+    "component": "app-root",
+    "file": "fixtures/shop/src/styles.css"
+  },
+  "site": {
+    "criterion": "2.4.7",
+    "mechanism": "the focus indicator's width token set to zero on a component's host element from the global stylesheet",
+    "template": "app-site-header",
+    "element": ".brand, a"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the header and the product page, in order",
+    "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the catalog, with Tab and Shift+Tab",
+    "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the cart, with Tab and Shift+Tab",
+    "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the checkout, with Tab and Shift+Tab"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": true,
+    "axeCore": false
+  },
+  "note": "The global stylesheet sets to zero, on the header's host element, the design token (a CSS variable of the app's design) for the width of the focus indicator. It counts as Angular context because its cause is in a file other than the header's (rule 2 of ADR 0011's decision 5), although the header's own styles can also undo it, by setting the token or an outline on its links; the author kept it as the stratum's only study defect of 2.4.7, and its only token that reaches a component through its host element. The global stylesheet belongs to no component, so `cause.component` names the root, `app-root`, the component of every page. The rule is not in `app.css`, the root's own styles, since a comment there names 2.4.7 and `verify` rejects a patched file whose comments name the defect's criteria."
+}

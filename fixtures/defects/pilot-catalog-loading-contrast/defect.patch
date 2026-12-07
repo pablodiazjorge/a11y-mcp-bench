@@ -1,15 +1,42 @@
 diff --git a/fixtures/shop/src/app/pages/catalog/catalog-page.css b/fixtures/shop/src/app/pages/catalog/catalog-page.css
-index 6efb354..65c642c 100644
+index 6efb354..3b08d43 100644
 --- a/fixtures/shop/src/app/pages/catalog/catalog-page.css
 +++ b/fixtures/shop/src/app/pages/catalog/catalog-page.css
 @@ -102,6 +102,10 @@
    font-size: var(--font-size-large);
  }
  
-+app-load-state {
-+  opacity: 0.6;
++.state {
++  opacity: 0.5;
 +}
 +
  .count {
    margin: 0 0 var(--space-3);
    color: var(--color-text-muted);
+diff --git a/fixtures/shop/src/app/pages/catalog/catalog-page.html b/fixtures/shop/src/app/pages/catalog/catalog-page.html
+index 45ff5df..a1bbfa5 100644
+--- a/fixtures/shop/src/app/pages/catalog/catalog-page.html
++++ b/fixtures/shop/src/app/pages/catalog/catalog-page.html
+@@ -52,13 +52,15 @@
+ 
+ <section class="results">
+   <h2 #results id="results" class="results-heading" tabindex="-1">{{ heading() }}</h2>
+-  <app-load-state
+-    [status]="status()"
+-    what="products"
+-    [done]="count()"
+-    [data]="list()"
+-    (retry)="products.reload()"
+-  />
++  <div class="state">
++    <app-load-state
++      [status]="status()"
++      what="products"
++      [done]="count()"
++      [data]="list()"
++      (retry)="products.reload()"
++    />
++  </div>
+   @if (list() !== undefined) {
+     @let view = shown();
+     <p class="count">{{ count() }}</p>

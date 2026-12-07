@@ -1,0 +1,29 @@
+{
+  "id": "size-guide-hidden",
+  "kind": "study",
+  "stratum": "angular-context",
+  "criteria": ["4.1.2"],
+  "route": "/product/linen-shirt",
+  "cause": {
+    "component": "app-size-guide",
+    "file": "fixtures/shop/src/app/pages/product/size-guide.ts"
+  },
+  "site": {
+    "criterion": "4.1.2",
+    "mechanism": "aria-hidden set on a component's host element by its own host binding, over a control that takes focus",
+    "template": "app-product-page",
+    "element": "app-size-guide"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+    "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse",
+    "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+    "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": true
+  },
+  "note": "The size guide sets `aria-hidden` on its own tag, its host element, through a host binding (an attribute that a component puts on its host element from its own code). axe-core names that element, `<app-size-guide>`; the server names the template that declares it, the product page's. The page's template does not override it: with `[attr.aria-hidden]` bound to `null` or to `'false'`, or with a fixed `aria-hidden=\"false\"`, on `<app-size-guide>`, the hidden tests still fail. Angular's guide says that a dynamic binding wins over a fixed attribute, and that two dynamic bindings of one attribute end in an order that it does not define; in this app, the host binding wins."
+}
