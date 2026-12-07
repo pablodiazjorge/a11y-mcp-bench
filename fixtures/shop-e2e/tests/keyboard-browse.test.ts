@@ -7,7 +7,7 @@
 // flows cover, not keys.
 
 import { afterAll, beforeAll, describe, it } from 'vitest';
-import { pressFor } from '../support/keyboard.ts';
+import { moveWithin, pressFor, tabThroughGroup } from '../support/keyboard.ts';
 import {
   DESKTOP,
   onPage,
@@ -56,16 +56,23 @@ describe(DESKTOP.name, () => {
       await step('Tab', 'combobox "Size"');
       await step('Tab', 'spinbutton "Maximum price, in euros"');
       await step('Tab', 'searchbox "Keyword"');
-      await step('Tab', 'button "Apply filters"');
+      // The two buttons come in any order: a fix may reorder their markup to match what shows
+      // (see support/names.ts).
+      const APPLY = 'button "Apply filters"';
+      const CLEAR = 'button "Clear filters"';
+      const buttons = await tabThroughGroup(page, [APPLY, CLEAR], 'browse');
+      await moveWithin(page, buttons, buttons.at(-1) ?? APPLY, APPLY, 'browse');
       // The filters apply in the URL, and focus stays on the button.
-      await step('Enter', 'button "Apply filters"');
+      await step('Enter', APPLY);
       await waitForPath(page, '/catalog?category=shoes');
       await waitForStatus(page, '4 products');
 
-      await step('Tab', 'button "Clear filters"');
-      await step('Enter', 'button "Clear filters"');
+      await moveWithin(page, buttons, APPLY, CLEAR, 'browse');
+      await step('Enter', CLEAR);
       await waitForPath(page, '/catalog');
       await waitForStatus(page, '16 products');
+      // On to the group's last button, so that Tab leaves the group.
+      await moveWithin(page, buttons, CLEAR, buttons.at(-1) ?? CLEAR, 'browse');
 
       for (const name of FIRST_PAGE) await step('Tab', `link "${name}"`);
       await step('Tab', 'link "Page 1"');

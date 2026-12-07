@@ -1,0 +1,14 @@
+diff --git a/fixtures/shop/src/app/pages/cart/cart-added-dialog.css b/fixtures/shop/src/app/pages/cart/cart-added-dialog.css
+index 05ae126..d30eab6 100644
+--- a/fixtures/shop/src/app/pages/cart/cart-added-dialog.css
++++ b/fixtures/shop/src/app/pages/cart/cart-added-dialog.css
+@@ -42,7 +42,9 @@
+ 
+ .actions {
+   display: flex;
++  flex-direction: row-reverse;
+   flex-wrap: wrap;
++  justify-content: flex-end;
+   gap: var(--space-2);
+ }
+ 

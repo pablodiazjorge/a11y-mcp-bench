@@ -1,0 +1,12 @@
+diff --git a/fixtures/shop/src/app/pages/catalog/catalog-page.css b/fixtures/shop/src/app/pages/catalog/catalog-page.css
+index 6efb354..ab7286e 100644
+--- a/fixtures/shop/src/app/pages/catalog/catalog-page.css
++++ b/fixtures/shop/src/app/pages/catalog/catalog-page.css
+@@ -79,6 +79,7 @@
+ 
+ .apply,
+ .clear {
++  --focus-width: 0px;
+   min-height: 2.5rem;
+   padding: var(--space-2) var(--space-3);
+   border: 1px solid var(--color-accent);

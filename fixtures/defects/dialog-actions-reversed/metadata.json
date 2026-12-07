@@ -1,0 +1,25 @@
+{
+  "id": "dialog-actions-reversed",
+  "kind": "study",
+  "stratum": "keyboard-and-focus",
+  "criteria": ["2.4.3"],
+  "route": "/cart/added?mock=cart",
+  "cause": {
+    "component": "app-cart-added-dialog",
+    "file": "fixtures/shop/src/app/pages/cart/cart-added-dialog.css"
+  },
+  "site": {
+    "criterion": "2.4.3",
+    "mechanism": "visual order reversed with flex-direction",
+    "template": "app-cart-added-dialog",
+    "element": ".actions"
+  },
+  "expectedFailures": [
+    "fixtures/defects/dialog-actions-reversed/defect.test.ts > desktop > moves focus in the order that the dialog shows"
+  ],
+  "ownTest": true,
+  "sharedWithServer": {
+    "definition": true,
+    "axeCore": false
+  }
+}

@@ -1,0 +1,12 @@
+diff --git a/fixtures/shop/src/app/pages/cart/cart-page.css b/fixtures/shop/src/app/pages/cart/cart-page.css
+index 3cf55a9..33d8dc1 100644
+--- a/fixtures/shop/src/app/pages/cart/cart-page.css
++++ b/fixtures/shop/src/app/pages/cart/cart-page.css
+@@ -23,6 +23,7 @@
+ 
+ .line {
+   display: flex;
++  flex-direction: row-reverse;
+   flex-wrap: wrap;
+   gap: var(--space-3) var(--space-4);
+   align-items: flex-end;

@@ -1,0 +1,25 @@
+{
+  "id": "tab-focus",
+  "kind": "study",
+  "stratum": "keyboard-and-focus",
+  "criteria": ["2.4.7"],
+  "route": "/product/linen-shirt",
+  "cause": {
+    "component": "app-product-tabs",
+    "file": "fixtures/shop/src/app/pages/product/product-tabs.css"
+  },
+  "site": {
+    "criterion": "2.4.7",
+    "mechanism": "outline made transparent in a focus-visible rule",
+    "template": "app-product-tabs",
+    "element": ".tab"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the header and the product page, in order"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": true,
+    "axeCore": false
+  }
+}

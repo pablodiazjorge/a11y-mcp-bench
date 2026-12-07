@@ -1,0 +1,13 @@
+diff --git a/fixtures/shop/src/app/pages/product/add-to-cart.html b/fixtures/shop/src/app/pages/product/add-to-cart.html
+index 62ba3c7..be5eb97 100644
+--- a/fixtures/shop/src/app/pages/product/add-to-cart.html
++++ b/fixtures/shop/src/app/pages/product/add-to-cart.html
+@@ -40,6 +40,8 @@
+       id="order-quantity"
+       class="quantity"
+       type="number"
++      (keydown.tab)="$event.preventDefault()"
++      (keydown.shift.tab)="$event.preventDefault()"
+       step="1"
+       inputmode="numeric"
+       [attr.aria-invalid]="quantityError() ? 'true' : null"

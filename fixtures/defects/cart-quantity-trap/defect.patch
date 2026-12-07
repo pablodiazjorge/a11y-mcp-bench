@@ -1,0 +1,13 @@
+diff --git a/fixtures/shop/src/app/pages/cart/cart-page.html b/fixtures/shop/src/app/pages/cart/cart-page.html
+index 5f3ebfa..2b9db16 100644
+--- a/fixtures/shop/src/app/pages/cart/cart-page.html
++++ b/fixtures/shop/src/app/pages/cart/cart-page.html
+@@ -20,6 +20,8 @@
+             <input
+               class="quantity"
+               type="number"
++              (keydown.tab)="$event.preventDefault()"
++              (keydown.shift.tab)="$event.preventDefault()"
+               min="1"
+               step="1"
+               inputmode="numeric"

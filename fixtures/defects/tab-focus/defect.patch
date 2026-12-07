@@ -1,0 +1,12 @@
+diff --git a/fixtures/shop/src/app/pages/product/product-tabs.css b/fixtures/shop/src/app/pages/product/product-tabs.css
+index d2b1c9a..2fa85c1 100644
+--- a/fixtures/shop/src/app/pages/product/product-tabs.css
++++ b/fixtures/shop/src/app/pages/product/product-tabs.css
+@@ -56,3 +56,7 @@
+ .facts dd {
+   margin: 0;
+ }
++
++.tab:focus-visible {
++  outline-color: transparent;
++}

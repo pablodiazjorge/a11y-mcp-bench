@@ -2,9 +2,9 @@
 
 Each folder here is one accessibility defect that a task of a study or of the pilot seeds into a clean copy of the reference app, `fixtures/shop` ([ADR 0011](../../docs/adr/0011-seeding-defects-as-patches.md)). The agent under test never receives this folder, which holds the defects and their hidden tests. The hidden tests decide whether a task is fixed, and the agent never sees them: the end-to-end flows of `fixtures/shop-e2e` (the hidden suite) and, when those do not catch a defect, its own test.
 
-Today it holds 28 defects:
+Today it holds 45 defects:
 
-- **the study's first 19,** of kind `study`: the axe-core stratum, defects that axe-core reports, at its target of 19 ([ADR 0011's decision 1](../../docs/adr/0011-seeding-defects-as-patches.md#1-48-tasks-as-the-target-up-to-60-with-5-runs-per-task-and-condition));
+- **the study's first 36,** of kind `study`, from two of its four strata, each at its target ([ADR 0011's decision 1](../../docs/adr/0011-seeding-defects-as-patches.md#1-48-tasks-as-the-target-up-to-60-with-5-runs-per-task-and-condition)): 19 of the axe-core stratum, defects that axe-core reports, and 17 of the keyboard and focus stratum, defects that only the server's keyboard check reports;
 - **the pilot's eight,** of kind `pilot`, named `pilot-*`: the pilot is the small trial run before the study ([ADR 0002](../../docs/adr/0002-methodology.md)), and it takes two defects of each stratum, or kind of task ([ADR 0011's decision 8](../../docs/adr/0011-seeding-defects-as-patches.md#8-eight-pilot-defects-two-per-stratum));
 - **`example-description-contrast`,** of kind `example`, which shows the format and never enters the study or the pilot.
 

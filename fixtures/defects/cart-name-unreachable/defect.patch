@@ -1,0 +1,13 @@
+diff --git a/fixtures/shop/src/app/pages/cart/cart-page.html b/fixtures/shop/src/app/pages/cart/cart-page.html
+index 5f3ebfa..5150d09 100644
+--- a/fixtures/shop/src/app/pages/cart/cart-page.html
++++ b/fixtures/shop/src/app/pages/cart/cart-page.html
+@@ -10,7 +10,7 @@
+         @let wrong = invalid().has(key(line));
+         <li class="line">
+           <div class="product">
+-            <a class="name" [routerLink]="['/product', line.productId]">{{ line.name }}</a>
++            <a class="name" tabindex="-1" [routerLink]="['/product', line.productId]">{{ line.name }}</a>
+             <p class="size">{{ sizeText(line) }}</p>
+           </div>
+           <div class="field">

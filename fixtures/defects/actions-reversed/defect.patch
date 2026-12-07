@@ -1,0 +1,14 @@
+diff --git a/fixtures/shop/src/app/pages/catalog/catalog-page.css b/fixtures/shop/src/app/pages/catalog/catalog-page.css
+index 6efb354..2730ac5 100644
+--- a/fixtures/shop/src/app/pages/catalog/catalog-page.css
++++ b/fixtures/shop/src/app/pages/catalog/catalog-page.css
+@@ -73,7 +73,9 @@
+ 
+ .actions {
+   display: flex;
++  flex-direction: row-reverse;
+   flex-wrap: wrap;
++  justify-content: flex-end;
+   gap: var(--space-2);
+ }
+ 
