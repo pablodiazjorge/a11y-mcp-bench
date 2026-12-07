@@ -1,0 +1,12 @@
+diff --git a/fixtures/shop/src/app/pages/product/size-guide.ts b/fixtures/shop/src/app/pages/product/size-guide.ts
+index 37d3bc8..0064e01 100644
+--- a/fixtures/shop/src/app/pages/product/size-guide.ts
++++ b/fixtures/shop/src/app/pages/product/size-guide.ts
+@@ -12,6 +12,7 @@ import { sizeChart } from '../../data/size-charts';
+   selector: 'app-size-guide',
+   templateUrl: './size-guide.html',
+   styleUrl: './size-guide.css',
++  host: { '[attr.aria-hidden]': "chart() ? 'true' : null" },
+ })
+ export class SizeGuide {
+   readonly product = input.required<Product>();

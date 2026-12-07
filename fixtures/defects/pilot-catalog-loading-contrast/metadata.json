@@ -10,7 +10,7 @@
   },
   "site": {
     "criterion": "1.4.3",
-    "mechanism": "opacity lowered on a child component's host element from the page's styles",
+    "mechanism": "opacity lowered on a wrapper that the parent's template adds around a child component's host element",
     "template": "app-load-state",
     "element": ".message"
   },
@@ -25,5 +25,5 @@
     "definition": false,
     "axeCore": true
   },
-  "note": "The route names the loading state, but the defect shows in the error state too (`/catalog?mock=error`), on the message and the retry button; the hidden tests of both states fail."
+  "note": "The catalog page's template wraps `<app-load-state>` in an element with an opacity of 0.5. The route names the loading state, but the defect shows in the error state too (`/catalog?mock=error`), on the message and the retry button; the hidden tests of both states fail. The component's own styles could undo an opacity set on its own tag, but not one set on an ancestor, short of `::ng-deep` (an Angular API that lets a component's styles reach outside it, so the task stays one of Angular context), and under 0.5 its colors cannot bring its texts to 4.5:1 (tried with `--color-text`, the palette's darkest color, on the texts and the button's background), so the fix goes in the page. The first patch set the opacity on `<app-load-state>` itself, at 0.6: `:host(app-load-state) { opacity: 1; }` (`:host` selects the component's own tag) or `!important` in `load-state.css` undid it, and darker texts and a darker button there passed the whole hidden suite, while a darker loading message alone passed `audit_route` on the route but not the tests of the error state."
 }

@@ -1,0 +1,13 @@
+diff --git a/fixtures/shop/src/app/shell/site-header.css b/fixtures/shop/src/app/shell/site-header.css
+index fc0d3d7..5a07b9d 100644
+--- a/fixtures/shop/src/app/shell/site-header.css
++++ b/fixtures/shop/src/app/shell/site-header.css
+@@ -1,5 +1,8 @@
+ :host {
+   display: block;
++  position: sticky;
++  top: 0;
++  z-index: 1;
+   border-bottom: 1px solid var(--color-border);
+   background: var(--color-surface);
+ }

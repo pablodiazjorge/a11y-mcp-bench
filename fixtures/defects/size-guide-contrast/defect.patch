@@ -1,0 +1,27 @@
+diff --git a/fixtures/shop/src/app/pages/product/product-page.css b/fixtures/shop/src/app/pages/product/product-page.css
+index 231adde..9080b7a 100644
+--- a/fixtures/shop/src/app/pages/product/product-page.css
++++ b/fixtures/shop/src/app/pages/product/product-page.css
+@@ -31,3 +31,7 @@
+ .section {
+   margin-bottom: var(--space-5);
+ }
++
++.more {
++  opacity: 0.5;
++}
+diff --git a/fixtures/shop/src/app/pages/product/product-page.html b/fixtures/shop/src/app/pages/product/product-page.html
+index a9f2b7d..631d339 100644
+--- a/fixtures/shop/src/app/pages/product/product-page.html
++++ b/fixtures/shop/src/app/pages/product/product-page.html
+@@ -12,7 +12,9 @@
+     </div>
+   </div>
+   <app-product-tabs class="section" [product]="product" />
+-  <app-size-guide class="section" [product]="product" />
++  <div class="more">
++    <app-size-guide class="section" [product]="product" />
++  </div>
+ } @else if (notFound()) {
+   <p>The shop has no product at this address. <a routerLink="/catalog">Go to the catalog</a>.</p>
+ }

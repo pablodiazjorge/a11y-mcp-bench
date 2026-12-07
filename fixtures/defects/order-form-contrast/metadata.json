@@ -1,0 +1,29 @@
+{
+  "id": "order-form-contrast",
+  "kind": "study",
+  "stratum": "angular-context",
+  "criteria": ["1.4.3"],
+  "route": "/product/linen-shirt",
+  "cause": {
+    "component": "app-product-page",
+    "file": "fixtures/shop/src/app/pages/product/product-page.css"
+  },
+  "site": {
+    "criterion": "1.4.3",
+    "mechanism": "opacity lowered on a wrapper that the parent's template adds around a child component's host element",
+    "template": "app-add-to-cart",
+    "element": ".label, .size, .quantity, .add"
+  },
+  "expectedFailures": [
+    "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+    "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse",
+    "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+    "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+  ],
+  "ownTest": false,
+  "sharedWithServer": {
+    "definition": false,
+    "axeCore": true
+  },
+  "note": "The page's template wraps `<app-add-to-cart>` in an element with an opacity of 0.5, which lowers the contrast of the whole order form: the two labels, the two-letter sizes (axe-core leaves the one-letter sizes as \"needs review\"), the quantity field and the button. The form's own styles could undo an opacity set on its own tag (with `:host(app-add-to-cart)`, where `:host` selects that tag, or with `!important`), but not one set on an ancestor, short of `::ng-deep` (an Angular API that lets a component's styles reach outside it, so the task stays one of Angular context), and under 0.5 no text color there reaches 4.5:1 (tried with `#000000`), so the fix goes in the page. It shares `.label` and 1.4.3 with `size-label-contrast` by another mechanism, so the two are not near-duplicates."
+}

@@ -1,0 +1,12 @@
+diff --git a/fixtures/shop/src/app/shared/load-state.ts b/fixtures/shop/src/app/shared/load-state.ts
+index e110c19..7f83a8e 100644
+--- a/fixtures/shop/src/app/shared/load-state.ts
++++ b/fixtures/shop/src/app/shared/load-state.ts
+@@ -15,6 +15,7 @@ export type LoadStatus = 'loading' | 'error' | 'done';
+   selector: 'app-load-state',
+   templateUrl: './load-state.html',
+   styleUrl: './load-state.css',
++  host: { '[attr.aria-hidden]': "status() === 'done' ? null : 'true'" },
+ })
+ export class LoadState {
+   readonly status = input.required<LoadStatus>();

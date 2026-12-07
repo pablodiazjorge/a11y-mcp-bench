@@ -1,0 +1,27 @@
+diff --git a/fixtures/shop/src/app/app.css b/fixtures/shop/src/app/app.css
+index 30a3685..c82e4dd 100644
+--- a/fixtures/shop/src/app/app.css
++++ b/fixtures/shop/src/app/app.css
+@@ -47,6 +47,10 @@
+   outline: none;
+ }
+ 
++.end {
++  opacity: 0.5;
++}
++
+ /* The status region is for screen readers; the pages show their own state. */
+ .status {
+   position: absolute;
+diff --git a/fixtures/shop/src/app/app.html b/fixtures/shop/src/app/app.html
+index 845ff5d..57daffb 100644
+--- a/fixtures/shop/src/app/app.html
++++ b/fixtures/shop/src/app/app.html
+@@ -4,4 +4,6 @@
+   <router-outlet />
+   <p class="status" role="status">{{ announcer.message() }}</p>
+ </main>
+-<app-site-footer />
++<div class="end">
++  <app-site-footer />
++</div>
