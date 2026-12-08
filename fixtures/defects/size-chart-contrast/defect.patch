@@ -1,0 +1,12 @@
+diff --git a/fixtures/shop/src/app/pages/product/size-guide.css b/fixtures/shop/src/app/pages/product/size-guide.css
+index 0de46ef..cf8056a 100644
+--- a/fixtures/shop/src/app/pages/product/size-guide.css
++++ b/fixtures/shop/src/app/pages/product/size-guide.css
+@@ -31,3 +31,7 @@
+   border-bottom: 1px solid var(--color-border);
+   text-align: start;
+ }
++
++.table td {
++  color: color-mix(in srgb, var(--color-text) 45%, var(--color-background));
++}

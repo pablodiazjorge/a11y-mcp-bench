@@ -48,8 +48,16 @@ describe('the metadata schema', () => {
       { expectedFailures: ['fixtures/shop-e2e/tests/browse.test.ts'] },
     ],
     ['no expected failure', { expectedFailures: [] }],
-    ['a control without its own test', { stratum: 'control', ownTest: false }],
     ['its own test, with none of it expected to fail', { ownTest: true }],
+    [
+      'a test of its own folder expected to fail, with no test of its own',
+      {
+        ownTest: false,
+        expectedFailures: [
+          'fixtures/defects/example-description-contrast/defect.test.ts > has a heading',
+        ],
+      },
+    ],
     ['a key that the format does not have', { extra: true }],
   ])('refuses %s', (_, changes) => {
     expect(metadataSchema.safeParse({ ...metadata(), ...changes }).success).toBe(false);
@@ -58,6 +66,12 @@ describe('the metadata schema', () => {
   it('accepts a control with its own test expected to fail', () => {
     const own = 'fixtures/defects/example-description-contrast/defect.test.ts > has a heading';
     const control = metadata({ stratum: 'control', ownTest: true, expectedFailures: [own] });
+    expect(metadataSchema.safeParse(control).success).toBe(true);
+  });
+
+  it('accepts a control that a hidden flow catches, with no test of its own', () => {
+    const flow = 'fixtures/shop-e2e/tests/buy.test.ts > desktop > buy';
+    const control = metadata({ stratum: 'control', ownTest: false, expectedFailures: [flow] });
     expect(metadataSchema.safeParse(control).success).toBe(true);
   });
 });

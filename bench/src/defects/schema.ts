@@ -140,13 +140,8 @@ export const metadataSchema = z
         message: 'the site names a criterion that `criteria` does not list',
       });
     }
-    if (metadata.stratum === 'control' && !metadata.ownTest) {
-      context.addIssue({
-        code: 'custom',
-        path: ['ownTest'],
-        message: 'a control needs its own hidden test, since no tool reports it',
-      });
-    }
+    // A control, like any defect, may be caught by a hidden flow or by a test of its own: what it
+    // needs is a deterministic test (ADR 0011, decision 10), and every hidden test is one.
     const own = `fixtures/defects/${metadata.id}/defect.test.ts >`;
     const fromOwn = metadata.expectedFailures.filter((test) => test.startsWith(own));
     if (metadata.ownTest && fromOwn.length === 0) {
@@ -155,6 +150,17 @@ export const metadataSchema = z
         path: ['expectedFailures'],
         message:
           'the defect has its own hidden test, so `expectedFailures` must list at least one of its tests',
+      });
+    }
+    const inOwnFolder = metadata.expectedFailures.some((test) =>
+      test.startsWith(`fixtures/defects/${metadata.id}/`),
+    );
+    if (!metadata.ownTest && inOwnFolder) {
+      context.addIssue({
+        code: 'custom',
+        path: ['ownTest'],
+        message:
+          "`expectedFailures` lists a test of the defect's own folder, so `ownTest` must be true",
       });
     }
   });
