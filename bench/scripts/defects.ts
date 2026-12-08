@@ -4,14 +4,17 @@
 // - `check`: every metadata file and the rules of the catalog that need no build;
 // - `apply <id>`: a clean copy of the app outside the repository, with the defect applied;
 // - `remove <folder>`: removes a copy that `apply` made;
-// - `verify <id>…`, or `verify --all`: the validator, on a clean copy of the app per defect.
+// - `verify <id>…`, or `verify --all`, or one part of it with `--shard k/n`: the validator, on a
+//   clean copy of the app per defect, compared with one run of the hidden suite on the clean app.
 
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFECT_FILES, loadCatalog, type Catalog, type Defect } from '../src/defects/catalog.ts';
 import { copyTools, makeCopy, removeCopy } from '../src/defects/copy.ts';
 import {
+  cleanBaseline,
   verifyDefect,
+  type Baseline,
   type CopyTools,
   type StepResult,
   type Verdict,
@@ -40,7 +43,7 @@ export const REAL: Context = {
 };
 
 const USAGE =
-  'usage: npm run defects -- list | check | apply <id> | remove <folder> | verify <id>… | verify --all';
+  'usage: npm run defects -- list | check | apply <id> | remove <folder> | verify <id>… | verify --all [--shard k/n]';
 
 /** The defect named `id`, or an error that lists the catalog's problems, which may hide it. */
 function find(catalog: Catalog, id: string): Defect {
@@ -65,19 +68,67 @@ function removeAfterFailure(context: Context, copy: string): void {
   }
 }
 
+/**
+ * The hidden suite on a clean copy of the app, made once for every defect that one command
+ * verifies, on a copy of its own that is removed afterwards. Each defect's copy is checked to hold
+ * the same app (`verifyDefect`).
+ */
+async function baselineOnce(context: Context): Promise<Baseline> {
+  const copy = context.makeCopy(context.root);
+  let baseline: Baseline;
+  try {
+    // The clean copy gets no patch, so its tools are given none.
+    baseline = await cleanBaseline(context.tools(context.root, copy, ''));
+  } catch (error) {
+    removeAfterFailure(context, copy);
+    throw error;
+  }
+  context.removeCopy(copy);
+  return baseline;
+}
+
 /** Verifies one defect on a copy of its own, which is removed afterwards. */
-async function verifyOne(context: Context, defect: Defect): Promise<Verdict> {
+async function verifyOne(context: Context, defect: Defect, baseline: Baseline): Promise<Verdict> {
   const copy = context.makeCopy(context.root);
   let verdict: Verdict;
   try {
     const patch = join(context.root, defect.folder, DEFECT_FILES.patch);
-    verdict = await verifyDefect(defect, context.tools(context.root, copy, patch));
+    verdict = await verifyDefect(defect, context.tools(context.root, copy, patch), baseline);
   } catch (error) {
     removeAfterFailure(context, copy);
     throw error;
   }
   context.removeCopy(copy);
   return verdict;
+}
+
+/**
+ * The `k`-th of `n` parts of `ids`, as `--shard k/n` asks, so that CI can verify the catalog in
+ * parallel jobs: the ids at positions k, k + n, k + 2n…, counted from 1, which spreads the defects
+ * evenly whatever their order. Every id falls in exactly one part.
+ */
+export function shard(ids: readonly string[], value: string): string[] {
+  const match = /^(\d+)\/(\d+)$/.exec(value);
+  const k = Number(match?.[1]);
+  const n = Number(match?.[2]);
+  if (match === null || n < 1 || k < 1 || k > n)
+    throw new Error(`--shard takes k/n, with n at least 1 and k from 1 to n, not "${value}"`);
+  return ids.filter((_, index) => index % n === k - 1);
+}
+
+/**
+ * The defects that `verify` names: its ids, or the catalog's with `--all`, in one part of it with
+ * `--shard k/n`.
+ */
+function idsToVerify(catalog: Catalog, args: readonly string[]): string[] {
+  if (args[0] !== '--all') {
+    if (args.length === 0 || args.includes('--shard')) throw new Error(USAGE);
+    return [...args];
+  }
+  const all = catalog.defects.map(({ metadata }) => metadata.id);
+  if (args.length === 1) return all;
+  if (args.length !== 3 || args[1] !== '--shard') throw new Error(USAGE);
+  return shard(all, args[2] ?? '');
 }
 
 /** Runs one command; resolves with the exit code. */
@@ -127,12 +178,19 @@ export async function main(args: readonly string[], context: Context = REAL): Pr
       context.removeCopy(rest[0] ?? '');
       return 0;
     case 'verify': {
-      const ids = rest[0] === '--all' ? catalog.defects.map(({ metadata }) => metadata.id) : rest;
-      if (ids.length === 0) throw new Error(USAGE);
+      const ids = idsToVerify(catalog, rest);
+      const defects = ids.map((id) => find(catalog, id));
+      const cleanStarted = Date.now();
+      const baseline = await baselineOnce(context);
+      const cleanSeconds = Math.round((Date.now() - cleanStarted) / 1000);
+      context.print(
+        `the clean app passes its ${String(baseline.tests.size)} hidden tests, in ${String(cleanSeconds)} s`,
+      );
       let rejected = 0;
-      for (const id of ids) {
+      for (const defect of defects) {
+        const id = defect.metadata.id;
         const started = Date.now();
-        const verdict = await verifyOne(context, find(catalog, id));
+        const verdict = await verifyOne(context, defect, baseline);
         const seconds = Math.round((Date.now() - started) / 1000);
         context.print(
           `${id}: ${verdict.accepted ? 'accepted' : 'rejected'} in ${String(seconds)} s`,

@@ -24,7 +24,7 @@
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json && tsc -p packages/wcag-evidence-mcp/tsconfig.json && tsc -p fixtures/shop-e2e/tsconfig.json && tsc -p bench/tsconfig.json",
     "build": "npm run build --workspace wcag-evidence-mcp",
-    "gen": "npm run gen --workspace wcag-evidence-mcp && prettier --write packages/wcag-evidence-mcp/src/core/axe-rules.json && vitest run packages/wcag-evidence-mcp/test/contract.test.ts --update && npm run power --workspace bench",
+    "gen": "npm run gen --workspace wcag-evidence-mcp && prettier --write packages/wcag-evidence-mcp/src/core/axe-rules.json && vitest run packages/wcag-evidence-mcp/test/contract.test.ts --update && npm run ground-truth --workspace bench && prettier --write fixtures/defects/ground-truth.json && npm run power --workspace bench",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "npm run test --workspace shop-e2e",

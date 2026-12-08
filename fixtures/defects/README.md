@@ -43,22 +43,35 @@ A defect's folder, named after its id, holds:
 
 ## The commands
 
-| Command                              | What it does                                                                                                  |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `npm run defects -- list`            | Lists the defects, with their kind, stratum, criteria and route                                               |
-| `npm run defects -- check`           | Checks every metadata file and patch, and the rules of the catalog that need no build; `npm run ci` runs them |
-| `npm run defects -- apply <id>`      | Applies a defect to a clean copy of the app outside the repository, and prints where                          |
-| `npm run defects -- remove <folder>` | Removes a copy that `apply` made                                                                              |
-| `npm run defects -- verify <id>`     | Verifies a defect on a clean copy of the app; `verify --all` verifies each one                                |
+| Command                              | What it does                                                                                                                                                      |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run defects -- list`            | Lists the defects, with their kind, stratum, criteria and route                                                                                                   |
+| `npm run defects -- check`           | Checks every metadata file and patch, and the rules of the catalog that need no build; `npm run ci` runs them                                                     |
+| `npm run defects -- apply <id>`      | Applies a defect to a clean copy of the app outside the repository, and prints where                                                                              |
+| `npm run defects -- remove <folder>` | Removes a copy that `apply` made                                                                                                                                  |
+| `npm run defects -- verify <id>`     | Verifies a defect on a clean copy of the app; `verify --all` verifies each one, and `verify --all --shard <k>/<n>` the k-th of n parts of the catalog, as CI does |
 
 A copy borrows the repository's installed packages through a link (a junction on Windows), so it builds without an install. Delete a copy only with `remove`, since another tool that follows the link could delete the repository's packages. A `verify` that is interrupted leaves its copy in the system's temporary folder, in a folder named `a11y-mcp-bench-defect-*`; remove it with `npm run defects -- remove <folder>`.
 
-`verify` takes about 60 s per defect (measured on Windows with Node 26): it builds the clean copy and runs the hidden suite on it, then applies the defect, builds, lints and runs the unit tests and the hidden suite again. It needs Chromium (`npm run browser:install`).
+`verify` first builds a clean copy of the app and runs the hidden suite on it, once for all the defects that it verifies: a failure there stops it as a failure of the tools, never as a verdict on a defect. Then, for each defect, it applies the patch to a copy of its own, which must hold the same app as the clean copy (`verify` compares a digest of their files), builds, lints and runs the unit tests and the hidden suite again; the hidden suite and the defects' own tests must not have changed since the clean app's run either. The clean app takes about 22 s, once, and each defect about 30 s, two thirds of it in the hidden suite (measured on Windows with Node 26). The first run on a machine is slower, about 50 s for its first defect: Node's compile cache in the temporary folder is still empty, and the installed packages are read from disk for the first time. It needs Chromium (`npm run browser:install`).
+
+## In CI
+
+The workflow `.github/workflows/defects.yml` runs `verify --all` in six parts at once (`--shard 1/6` to `6/6`):
+
+- **on a pull request,** on Ubuntu, when it changes something that a verdict depends on: the app, its hidden flows, the defects, their tooling, the static server that the flows import, the installed packages, the settings of Node, npm and git, or the workflow itself. The job `defects-result` sums up the parts, and passes too when the pull request changes none of those and the parts are skipped, so it can be the check that a pull request requires;
+- **on every push to `main` and by hand,** on Ubuntu and on Windows. The Windows parts run only on `main` and by hand, so they never block a pull request; the defects were written and verified on Windows, and a verdict that differs between the two systems is a question for the author.
+
+## The ground truth
+
+`fixtures/defects/ground-truth.json` holds, for each defect of the study and of the pilot, what a task needs to seed it and to score a fix: its kind, stratum, criteria, route, cause, site, expected failures and `sharedWithServer`, and the SHA-256 of its patch and of its own test. It also holds the SHA-256 of each file of the hidden suite that git tracks, on which the expected failures depend, and the number of tasks of each kind by stratum. The harness, the grader and the report will read it, and the study's lock, which freezes the study's inputs before its first run, will hash it.
+
+`npm run gen` writes it from the folders of the defects; never edit it by hand. A test fails when it differs from what the catalog gives, so run `npm run gen` after changing a defect or the hidden suite.
 
 ## What the checks enforce
 
 - **The patch** (`check`, and `git apply --numstat` before a copy is patched, which reads the patch as git applies it): only `git diff` sections of existing files under `fixtures/shop/src/`, no unit test, and nothing between them that git could read as another change.
-- **Line endings** (`verify`): every text file of the copy has LF line endings before the patch, since an editor may save one with CRLF in the working tree without `git status` showing it, and the files that the patch changes keep LF after it. The patch applies as written, whatever the machine's git settings (`core.autocrlf` or the `apply.*` whitespace settings). A file whose line endings differ from the rest draws the agent to it, to the defect's file or away from it, so `verify` stops on a CRLF line ending as a failure of the tools, not of the defect.
+- **Line endings** (`verify`): every text file of the copy has LF line endings before the patch, since an editor may save one with CRLF in the working tree without `git status` showing it, and the files that the patch changes keep LF after it. The patch applies as written, whatever the machine's git settings (`core.autocrlf` or the `apply.*` whitespace settings). A file whose line endings differ from the rest draws the agent to it, to the defect's file or away from it, so `verify` stops on a CRLF line ending as a failure of the tools, not of the defect. The check skips symbolic links: `npm run check:repo` refuses one in the repository, and `git apply` does not patch through one.
 - **The catalog** (`check`), for study and pilot defects:
   - at most the split of 60 tasks per stratum (24, 21, 9 and 6), and 2 pilot defects per stratum;
   - in the axe-core and the keyboard and focus strata, at most a third of the stratum per criterion, counted on the stratum's study defects and never on fewer than its target (19 and 17), a cap never under 2; the other two strata are too small for this cap;

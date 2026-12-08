@@ -26,6 +26,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { filesOfNumstat, outsideTheSource } from './patch.ts';
 import { failedTests, readSuiteReport, type SuiteRun } from './results.ts';
+import { withoutLocalGit } from './git-env.ts';
+import { digestOf, suiteDigest } from './suite.ts';
 import { ToolFailure, type CopyTools, type StepResult } from './verify.ts';
 
 /** The file that marks a folder as a copy that this tool made, and may remove. */
@@ -53,29 +55,6 @@ const AS_WRITTEN = [
   'apply.whitespace=nowarn',
   '-c',
   'apply.ignoreWhitespace=no',
-] as const;
-
-/**
- * The variables that point git at a repository, as `git rev-parse --local-env-vars` lists them.
- * One left by a git hook, such as `GIT_DIR`, would make `git apply` read that repository's
- * attributes and settings; `GIT_CONFIG_COUNT` and `GIT_CONFIG_PARAMETERS` carry settings too.
- */
-const LOCAL_GIT_VARIABLES = [
-  'GIT_ALTERNATE_OBJECT_DIRECTORIES',
-  'GIT_CONFIG',
-  'GIT_CONFIG_PARAMETERS',
-  'GIT_CONFIG_COUNT',
-  'GIT_OBJECT_DIRECTORY',
-  'GIT_DIR',
-  'GIT_WORK_TREE',
-  'GIT_IMPLICIT_WORK_TREE',
-  'GIT_GRAFT_FILE',
-  'GIT_INDEX_FILE',
-  'GIT_NO_REPLACE_OBJECTS',
-  'GIT_REPLACE_REF_BASE',
-  'GIT_PREFIX',
-  'GIT_SHALLOW_FILE',
-  'GIT_COMMON_DIR',
 ] as const;
 
 /** Folders of the app that a copy leaves out: build output, caches and installed packages. */
@@ -115,10 +94,30 @@ export function makeCopy(root: string): string {
     symlinkSync(join(root, 'node_modules'), join(copy, 'node_modules'), 'junction');
   } catch (error) {
     // A copy that failed halfway would stay in the temporary folder.
-    removeCopy(copy);
-    throw error;
+    discardCopy(copy, error);
   }
   return copy;
+}
+
+/**
+ * Removes a copy that failed halfway and throws `error`, which stays the one to report: when the
+ * copy cannot be removed either, the failure says so after it, with the copy's folder, and keeps
+ * `error` as its cause.
+ */
+export function discardCopy(
+  copy: string,
+  error: unknown,
+  remove: (copy: string) => void = removeCopy,
+): never {
+  try {
+    remove(copy);
+  } catch (removal) {
+    throw new ToolFailure(
+      `${error instanceof Error ? error.message : String(error)}; the copy in ${copy} could not be removed either: ${String(removal)}`,
+      { cause: error },
+    );
+  }
+  throw error;
 }
 
 /**
@@ -135,7 +134,9 @@ export function removeCopy(copy: string): void {
 
 /**
  * The text files under `folder` that hold a CR. A file with a NUL byte in its first 8,000 bytes,
- * such as an icon, is binary, as git reads it, and is left out.
+ * such as an icon, is binary, as git reads it, and is left out. So is a symbolic link, which this
+ * does not follow: `check:repo` refuses one in the repository, and `git apply` does not patch
+ * through one.
  */
 export function filesWithCr(folder: string): string[] {
   const found: string[] = [];
@@ -208,7 +209,7 @@ export function copyTools(root: string, copy: string, patch: string): CopyTools 
   // are left out too.
   const git = (args: readonly string[]) =>
     run('git', [...AS_WRITTEN, 'apply', ...args, patch], copy, {
-      ...Object.fromEntries(LOCAL_GIT_VARIABLES.map((name) => [name, undefined])),
+      ...withoutLocalGit(),
       GIT_CEILING_DIRECTORIES: dirname(copy),
       GIT_ATTR_NOSYSTEM: '1',
     });
@@ -268,5 +269,20 @@ export function copyTools(root: string, copy: string, patch: string): CopyTools 
       return suite;
     },
     readFile: (path) => readFileSync(join(copy, path), 'utf8'),
+    appDigest: () => appDigest(app),
+    suiteDigest: () => suiteDigest(root),
   };
+}
+
+/**
+ * A digest of the app's files under `app`, by their paths and contents, with the folders that a
+ * copy leaves out (build output, caches and installed packages) left out here too.
+ */
+export function appDigest(app: string): string {
+  const files = readdirSync(app, { withFileTypes: true, recursive: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(app, join(entry.parentPath, entry.name)).split(sep).join('/'))
+    .filter((path) => !path.split('/').some((part) => LEFT_OUT.has(part)))
+    .sort();
+  return digestOf(app, files);
 }
