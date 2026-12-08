@@ -10,7 +10,7 @@ The reasons are in seven ADRs (architecture decision records):
 - [ADR 0004](adr/0004-server-architecture.md): the server's SDK, the parts inside it and what its tools return.
 - [ADR 0005](adr/0005-url-policy.md): which URLs the server may open.
 - [ADR 0006](adr/0006-untrusted-page-text.md): which text from the page reaches the agent, and how.
-- [ADR 0007](adr/0007-keyboard-checks.md): what the keyboard checks measure, how they walk the page and what they cannot see.
+- [ADR 0007](adr/0007-keyboard-checks.md): what the keyboard checks measure, how they walk the page and what they cannot see, amended by [ADR 0012](adr/0012-keyboard-checks-amended.md).
 
 ## A study
 
