@@ -1,0 +1,1781 @@
+{
+  "format": 1,
+  "counts": {
+    "study": {
+      "axe-core": 19,
+      "keyboard-and-focus": 17,
+      "angular-context": 7,
+      "control": 5
+    },
+    "pilot": {
+      "axe-core": 2,
+      "keyboard-and-focus": 2,
+      "angular-context": 2,
+      "control": 2
+    }
+  },
+  "hiddenSuite": {
+    "fixtures/shop-e2e/package.json": "9781f32bedaf9f278202e2bb2068a4b6ec76b9076fffcf453c89bf323b5d7d64",
+    "fixtures/shop-e2e/support/keyboard.ts": "adb87bde66daa0be799411a2a1cd26cd56facf2096b2cbabd16af56b0f0eff15",
+    "fixtures/shop-e2e/support/names.test.ts": "0252deef748c6a0a67de2cba64ec004e6cf2f686e490a834f157e919a8ec3beb",
+    "fixtures/shop-e2e/support/names.ts": "1a12ea08d8d6b7c7a3877ad8f05b8b32630ae38c6a1ca7c5bb01d04dee267a49",
+    "fixtures/shop-e2e/support/shop.ts": "3de228f136094ac4d254763a67ebe8e797eecf2985c44a04b47cdf94022099fe",
+    "fixtures/shop-e2e/tests/browse.test.ts": "61f1ea53d45705eb16f480e14588bb4168ee91794b32c3b4d7bc76e5dbc9749f",
+    "fixtures/shop-e2e/tests/buy.test.ts": "5ba43924525ba0f768701874e795999a0e38420192c05fd675c58dfacc0cf4c8",
+    "fixtures/shop-e2e/tests/checkout.test.ts": "ea81c4e45f577a626251a082aebe46cefae92d274261f4d50f677961e79e6bf9",
+    "fixtures/shop-e2e/tests/keyboard-browse.test.ts": "2fbf373fab71af2de35836d1454ea7fba7336c004c09015c1037c964abbc2a69",
+    "fixtures/shop-e2e/tests/keyboard-buy.test.ts": "ce82a90d7df4145def97cfb082a41341b4a07c1f713b6a24e80fcf408ed4996a",
+    "fixtures/shop-e2e/tests/keyboard-checkout.test.ts": "25dd46124e8ceb3838cd49c6e30be7666b986b3a21c1570e917c70303959a5b9",
+    "fixtures/shop-e2e/tests/keyboard-checks.test.ts": "c6158eb2ae4b694fe36585765fd76bf2979e94a81d34d8e19b39df557fddb341",
+    "fixtures/shop-e2e/tests/keyboard-walks.test.ts": "ecaa3a6efc7d22d1aec1368034c5c596ec0665a894aea14ed589cc4e2701b062",
+    "fixtures/shop-e2e/tests/states.test.ts": "a0bea8bbc51242b07913cffc391d86405c91ed387fcb1c6fb794c3950a9d8bad",
+    "fixtures/shop-e2e/tsconfig.json": "678a6a428d59809f0a5e5ce379e4315a6b53b5102a88125b390c1b3a93a45d7a",
+    "fixtures/shop-e2e/vitest.config.ts": "b7bf8f354bee5de07736f3cbbba8669ff80b52f2d6ef6a90c510e68feb5d197e",
+    "scripts/static-server.ts": "7bf083e4731a347edb53d22b10328ec32f387cda2775802a4f3b08b64cd1cbe4"
+  },
+  "tasks": [
+    {
+      "id": "actions-reversed",
+      "kind": "study",
+      "stratum": "keyboard-and-focus",
+      "criteria": ["2.4.3"],
+      "route": "/catalog",
+      "cause": {
+        "component": "app-catalog-page",
+        "file": "fixtures/shop/src/app/pages/catalog/catalog-page.css"
+      },
+      "site": {
+        "criterion": "2.4.3",
+        "mechanism": "visual order reversed with flex-direction",
+        "template": "app-catalog-page",
+        "element": ".actions"
+      },
+      "expectedFailures": [
+        "fixtures/defects/actions-reversed/defect.test.ts > desktop > moves focus in the order that the page shows"
+      ],
+      "sharedWithServer": {
+        "definition": true,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "cdb158e477133b1586053a95eae1f28ffcd59204ad374e552cf5432448896b23",
+        "ownTest": "768ed35952b1489b2b2371b2395634981a15efd52f8f3f2dc0546c95de1b438d"
+      }
+    },
+    {
+      "id": "add-button-focus",
+      "kind": "study",
+      "stratum": "keyboard-and-focus",
+      "criteria": ["2.4.7"],
+      "route": "/product/linen-shirt",
+      "cause": {
+        "component": "app-add-to-cart",
+        "file": "fixtures/shop/src/app/pages/product/add-to-cart.css"
+      },
+      "site": {
+        "criterion": "2.4.7",
+        "mechanism": "outline removed in a focus-visible rule",
+        "template": "app-add-to-cart",
+        "element": ".add"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the header and the product page, in order"
+      ],
+      "sharedWithServer": {
+        "definition": true,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "4a90d269bbf6bab2c41e2da0764780876257934c3b83004ce207fe94effb15ed",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "add-button-name",
+      "kind": "study",
+      "stratum": "axe-core",
+      "criteria": ["4.1.2"],
+      "route": "/product/linen-shirt",
+      "cause": {
+        "component": "app-add-to-cart",
+        "file": "fixtures/shop/src/app/pages/product/add-to-cart.html"
+      },
+      "site": {
+        "criterion": "4.1.2",
+        "mechanism": "visible text hidden with aria-hidden",
+        "template": "app-add-to-cart",
+        "element": ".add"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+        "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse",
+        "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy",
+        "fixtures/shop-e2e/tests/keyboard-buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the header and the product page, in order"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "9e694b77874b238467eb8e4985cb71e685aa3735af06f03144de309c6dc18d96",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "brand-link-name",
+      "kind": "study",
+      "stratum": "axe-core",
+      "criteria": ["2.4.4", "4.1.2"],
+      "route": "every page",
+      "cause": {
+        "component": "app-site-header",
+        "file": "fixtures/shop/src/app/shell/site-header.html"
+      },
+      "site": {
+        "criterion": "2.4.4",
+        "mechanism": "link text replaced by an image hidden with aria-hidden",
+        "template": "app-site-header",
+        "element": ".brand"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+        "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse",
+        "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy",
+        "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout",
+        "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout with an order that fails",
+        "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout",
+        "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout with an order that fails",
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the cart, with Tab and Shift+Tab",
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the catalog, with Tab and Shift+Tab",
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the checkout, with Tab and Shift+Tab",
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the header and the product page, in order",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > a product failing",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > a product loading",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > an unknown page",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > an unknown product",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the cart failing",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the cart loading",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the catalog failing",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the catalog loading",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the checkout failing",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the checkout loading",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > a product failing",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > a product loading",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > an unknown page",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > an unknown product",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the cart failing",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the cart loading",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the catalog failing",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the catalog loading",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the checkout failing",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the checkout loading"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "b7a8677f4d40be359c6367ddc7f18073efe9da6416ecd32027c2c5fe7ce052a2",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "cart-checkout-link-name",
+      "kind": "study",
+      "stratum": "axe-core",
+      "criteria": ["2.4.4", "4.1.2"],
+      "route": "/cart?mock=cart",
+      "cause": {
+        "component": "app-cart-page",
+        "file": "fixtures/shop/src/app/pages/cart/cart-page.html"
+      },
+      "site": {
+        "criterion": "2.4.4",
+        "mechanism": "visible text hidden with aria-hidden",
+        "template": "app-cart-page",
+        "element": ".checkout"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "7ab547478020a431ab9797f6c07656b55e432464c20ce97931147a5c96979f38",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "cart-line-reversed",
+      "kind": "study",
+      "stratum": "keyboard-and-focus",
+      "criteria": ["2.4.3"],
+      "route": "/cart?mock=cart",
+      "cause": {
+        "component": "app-cart-page",
+        "file": "fixtures/shop/src/app/pages/cart/cart-page.css"
+      },
+      "site": {
+        "criterion": "2.4.3",
+        "mechanism": "visual order reversed with flex-direction",
+        "template": "app-cart-page",
+        "element": ".line"
+      },
+      "expectedFailures": [
+        "fixtures/defects/cart-line-reversed/defect.test.ts > desktop > moves focus in the order that the page shows"
+      ],
+      "sharedWithServer": {
+        "definition": true,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "3de725b2dfaa6eb7f23e8af4e07409a24b3fefb7d794582e0cad306491d39c96",
+        "ownTest": "0fd5b8a3272903ed7e2d4978331dba98a96f471ee080d143df05f363d08cad68"
+      }
+    },
+    {
+      "id": "cart-lines-divs",
+      "kind": "study",
+      "stratum": "control",
+      "criteria": ["1.3.1"],
+      "route": "/cart?mock=cart",
+      "cause": {
+        "component": "app-cart-page",
+        "file": "fixtures/shop/src/app/pages/cart/cart-page.html"
+      },
+      "site": {
+        "criterion": "1.3.1",
+        "mechanism": "a list and its items turned into plain elements with the same look",
+        "template": "app-cart-page",
+        "element": ".lines, .line"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "d7d63c4eee2cdd3b5d28552ad781164ecb5ca87d460a0640c64c5545b4b12fd4",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "cart-lines-list",
+      "kind": "study",
+      "stratum": "axe-core",
+      "criteria": ["1.3.1"],
+      "route": "/cart?mock=cart",
+      "cause": {
+        "component": "app-cart-page",
+        "file": "fixtures/shop/src/app/pages/cart/cart-page.html"
+      },
+      "site": {
+        "criterion": "1.3.1",
+        "mechanism": "list items left without their list",
+        "template": "app-cart-page",
+        "element": ".line"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "99bbbc4a19905e74610ed8d9d84acd653f47a3b189b622e387f52f3a9563db0d",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "cart-name-unreachable",
+      "kind": "study",
+      "stratum": "keyboard-and-focus",
+      "criteria": ["2.1.1"],
+      "route": "/cart?mock=cart",
+      "cause": {
+        "component": "app-cart-page",
+        "file": "fixtures/shop/src/app/pages/cart/cart-page.html"
+      },
+      "site": {
+        "criterion": "2.1.1",
+        "mechanism": "a link taken out of the Tab order with a negative tabindex",
+        "template": "app-cart-page",
+        "element": ".name"
+      },
+      "expectedFailures": ["fixtures/shop-e2e/tests/keyboard-buy.test.ts > desktop > buy"],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "700060b7b557535be578398b2fe96147e920177b92a1a0e665c2ef04e4cae150",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "cart-quantity-trap",
+      "kind": "study",
+      "stratum": "keyboard-and-focus",
+      "criteria": ["2.1.2"],
+      "route": "/cart?mock=cart",
+      "cause": {
+        "component": "app-cart-page",
+        "file": "fixtures/shop/src/app/pages/cart/cart-page.html"
+      },
+      "site": {
+        "criterion": "2.1.2",
+        "mechanism": "Tab and Shift+Tab cancelled in a field's key handlers",
+        "template": "app-cart-page",
+        "element": ".quantity"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/keyboard-buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the cart, with Tab and Shift+Tab"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "5cb1ba2ee31646026d66b0aa90bdb92eb118dbf9e05c7514017ea83507aca690",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "cart-size-contrast",
+      "kind": "study",
+      "stratum": "axe-core",
+      "criteria": ["1.4.3"],
+      "route": "/cart?mock=cart",
+      "cause": {
+        "component": "app-cart-page",
+        "file": "fixtures/shop/src/app/pages/cart/cart-page.css"
+      },
+      "site": {
+        "criterion": "1.4.3",
+        "mechanism": "muted text color mixed with the background",
+        "template": "app-cart-page",
+        "element": ".size"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "ffe0ebc138a791e1da38f8ce2723577a63c04c6627d4e6cc6ecbb8c00c5bc381",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "catalog-count-contrast",
+      "kind": "study",
+      "stratum": "axe-core",
+      "criteria": ["1.4.3"],
+      "route": "/catalog",
+      "cause": {
+        "component": "app-catalog-page",
+        "file": "fixtures/shop/src/app/pages/catalog/catalog-page.css"
+      },
+      "site": {
+        "criterion": "1.4.3",
+        "mechanism": "muted text color mixed with the background",
+        "template": "app-catalog-page",
+        "element": ".count"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+        "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "ad937c23c1c15b489c458415e78a8d5e42bb8a64fa8bc9a963fad3e28881f7ef",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "catalog-list",
+      "kind": "study",
+      "stratum": "axe-core",
+      "criteria": ["1.3.1"],
+      "route": "/catalog",
+      "cause": {
+        "component": "app-catalog-page",
+        "file": "fixtures/shop/src/app/pages/catalog/catalog-page.html"
+      },
+      "site": {
+        "criterion": "1.3.1",
+        "mechanism": "list items left without their list",
+        "template": "app-catalog-page",
+        "element": ".card"
+      },
+      "expectedFailures": [
+        "fixtures/defects/catalog-list/defect.test.ts > desktop > marks up the products as a list of their cards",
+        "fixtures/defects/catalog-list/defect.test.ts > mobile > marks up the products as a list of their cards",
+        "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+        "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "5270cf004a35dfd39074c22681023f94415ad18d65df6c98bd0d50ba9dfd8ebf",
+        "ownTest": "c0acd22d3b385cad195b7242d2510dd75073ea2db238ebe4cd9d4eaf97d88ed7"
+      }
+    },
+    {
+      "id": "checkout-payment-contrast",
+      "kind": "study",
+      "stratum": "axe-core",
+      "criteria": ["1.4.3"],
+      "route": "/checkout?mock=cart",
+      "cause": {
+        "component": "app-checkout-page",
+        "file": "fixtures/shop/src/app/pages/checkout/checkout-page.css"
+      },
+      "site": {
+        "criterion": "1.4.3",
+        "mechanism": "text color mixed with the background",
+        "template": "app-checkout-page",
+        "element": ".payment"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout",
+        "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout with an order that fails",
+        "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout",
+        "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout with an order that fails"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "ea93b162e95b693662cdec0848ebfb4e488e0a6f8029b87c17b52f7330b3d394",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "confirmation-contrast",
+      "kind": "study",
+      "stratum": "control",
+      "criteria": ["1.4.3"],
+      "route": "/checkout?mock=cart",
+      "cause": {
+        "component": "app-checkout-page",
+        "file": "fixtures/shop/src/app/pages/checkout/checkout-page.css"
+      },
+      "site": {
+        "criterion": "1.4.3",
+        "mechanism": "text with lowered opacity",
+        "template": "app-checkout-page",
+        "element": "p"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout",
+        "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "ce28fc6756edffc5a775b8a169de3c2d977042ac456a658c81b072cdc2216e4a",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "dialog-actions-reversed",
+      "kind": "study",
+      "stratum": "keyboard-and-focus",
+      "criteria": ["2.4.3"],
+      "route": "/cart/added?mock=cart",
+      "cause": {
+        "component": "app-cart-added-dialog",
+        "file": "fixtures/shop/src/app/pages/cart/cart-added-dialog.css"
+      },
+      "site": {
+        "criterion": "2.4.3",
+        "mechanism": "visual order reversed with flex-direction",
+        "template": "app-cart-added-dialog",
+        "element": ".actions"
+      },
+      "expectedFailures": [
+        "fixtures/defects/dialog-actions-reversed/defect.test.ts > desktop > moves focus in the order that the dialog shows"
+      ],
+      "sharedWithServer": {
+        "definition": true,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "29dca728cdcdca3b8817547a5fb193271397c0bd74d9d49065db7faa61285f75",
+        "ownTest": "22d765e97321bd8a9c8ecb0ff6c1e7ce20460913c0d4821af99a360998a39437"
+      }
+    },
+    {
+      "id": "dialog-checkout-link-name",
+      "kind": "study",
+      "stratum": "axe-core",
+      "criteria": ["2.4.4", "4.1.2"],
+      "route": "/cart/added?mock=cart",
+      "cause": {
+        "component": "app-cart-added-dialog",
+        "file": "fixtures/shop/src/app/pages/cart/cart-added-dialog.html"
+      },
+      "site": {
+        "criterion": "2.4.4",
+        "mechanism": "visible text hidden with aria-hidden",
+        "template": "app-cart-added-dialog",
+        "element": ".action.primary"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy",
+        "fixtures/shop-e2e/tests/keyboard-buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the cart's dialog, with Tab and Shift+Tab"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "1a0726268de24e2a71086d65d9b4ae13622f7224b573975dfcb8194798d6fd75",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "dialog-close-focus",
+      "kind": "study",
+      "stratum": "keyboard-and-focus",
+      "criteria": ["2.4.7"],
+      "route": "/cart/added?mock=cart",
+      "cause": {
+        "component": "app-cart-added-dialog",
+        "file": "fixtures/shop/src/app/pages/cart/cart-added-dialog.css"
+      },
+      "site": {
+        "criterion": "2.4.7",
+        "mechanism": "outline style set to none in a focus-visible rule",
+        "template": "app-cart-added-dialog",
+        "element": ".close"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the cart's dialog, with Tab and Shift+Tab"
+      ],
+      "sharedWithServer": {
+        "definition": true,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "7912209c5d3994d442b11851f28de9128700a08c1e3e3d8077180b8b27a4459c",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "dialog-line-contrast",
+      "kind": "study",
+      "stratum": "axe-core",
+      "criteria": ["1.4.3"],
+      "route": "/cart/added?mock=cart",
+      "cause": {
+        "component": "app-cart-added-dialog",
+        "file": "fixtures/shop/src/app/pages/cart/cart-added-dialog.css"
+      },
+      "site": {
+        "criterion": "1.4.3",
+        "mechanism": "text with lowered opacity",
+        "template": "app-cart-added-dialog",
+        "element": ".line"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "2cf1b9307f9de985dfb75d5ae13e24f5198ffe8bc5b2379ceacdefd8fe5c2d76",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "facts-contrast",
+      "kind": "study",
+      "stratum": "axe-core",
+      "criteria": ["1.4.3"],
+      "route": "/product/linen-shirt",
+      "cause": {
+        "component": "app-product-tabs",
+        "file": "fixtures/shop/src/app/pages/product/product-tabs.css"
+      },
+      "site": {
+        "criterion": "1.4.3",
+        "mechanism": "text with lowered opacity",
+        "template": "app-product-tabs",
+        "element": "dd"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+        "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse",
+        "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "8e9c7ba8c7aeb03a75be0f3975d62ad08be22dc555956eaa7987e22236a03591",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "facts-description-list",
+      "kind": "study",
+      "stratum": "axe-core",
+      "criteria": ["1.3.1"],
+      "route": "/product/linen-shirt",
+      "cause": {
+        "component": "app-product-tabs",
+        "file": "fixtures/shop/src/app/pages/product/product-tabs.html"
+      },
+      "site": {
+        "criterion": "1.3.1",
+        "mechanism": "terms and definitions left without their description list",
+        "template": "app-product-tabs",
+        "element": "dt, dd"
+      },
+      "expectedFailures": [
+        "fixtures/defects/facts-description-list/defect.test.ts > desktop > marks up the product's facts as terms and their values",
+        "fixtures/defects/facts-description-list/defect.test.ts > mobile > marks up the product's facts as terms and their values",
+        "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+        "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse",
+        "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "e32ae727ea626ba35964af28b8e3edb57ca72e13b8d3f92bd0c6dbe93524bfaf",
+        "ownTest": "b99aecc09ca91d2abd67536955b9b0ed0e33fcaeeaba350fab4640511934b0ce"
+      }
+    },
+    {
+      "id": "filter-buttons-focus",
+      "kind": "study",
+      "stratum": "keyboard-and-focus",
+      "criteria": ["2.4.7"],
+      "route": "/catalog",
+      "cause": {
+        "component": "app-catalog-page",
+        "file": "fixtures/shop/src/app/pages/catalog/catalog-page.css"
+      },
+      "site": {
+        "criterion": "2.4.7",
+        "mechanism": "focus width token set to zero on the controls",
+        "template": "app-catalog-page",
+        "element": ".apply, .clear"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the catalog, with Tab and Shift+Tab"
+      ],
+      "sharedWithServer": {
+        "definition": true,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "cfc6461a128f6197766cbc9cc2663348f0a0f530cdcc62834053ab49f185ef86",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "footer-contrast",
+      "kind": "study",
+      "stratum": "angular-context",
+      "criteria": ["1.4.3"],
+      "route": "every page",
+      "cause": {
+        "component": "app-root",
+        "file": "fixtures/shop/src/app/app.css"
+      },
+      "site": {
+        "criterion": "1.4.3",
+        "mechanism": "opacity lowered on a wrapper that the parent's template adds around a child component's host element",
+        "template": "app-site-footer",
+        "element": "p"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+        "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse",
+        "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy",
+        "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout",
+        "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout with an order that fails",
+        "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout",
+        "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout with an order that fails",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the catalog loading",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the catalog failing",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > a product loading",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > a product failing",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > an unknown product",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the cart loading",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the cart failing",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the checkout loading",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the checkout failing",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > an unknown page",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the catalog loading",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the catalog failing",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > a product loading",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > a product failing",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > an unknown product",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the cart loading",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the cart failing",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the checkout loading",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the checkout failing",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > an unknown page"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "e3e8b9de3d47ecd62a185d4470767c0ecaf379bd7c05c10f91ee476d31a984c2",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "header-cart-unreachable",
+      "kind": "study",
+      "stratum": "keyboard-and-focus",
+      "criteria": ["2.1.1"],
+      "route": "every page",
+      "cause": {
+        "component": "app-site-header",
+        "file": "fixtures/shop/src/app/shell/site-header.html"
+      },
+      "site": {
+        "criterion": "2.1.1",
+        "mechanism": "a link taken out of the Tab order with a negative tabindex",
+        "template": "app-site-header",
+        "element": "a"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the cart, with Tab and Shift+Tab",
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the catalog, with Tab and Shift+Tab",
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the checkout, with Tab and Shift+Tab",
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the header and the product page, in order"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "f64e871eeae956d5181ce5d3227768265bbf8d13004c65b870453bfd0e28eea4",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "header-links-focus",
+      "kind": "study",
+      "stratum": "angular-context",
+      "criteria": ["2.4.7"],
+      "route": "every page",
+      "cause": {
+        "component": "app-root",
+        "file": "fixtures/shop/src/styles.css"
+      },
+      "site": {
+        "criterion": "2.4.7",
+        "mechanism": "the focus indicator's width token set to zero on a component's host element from the global stylesheet",
+        "template": "app-site-header",
+        "element": ".brand, a"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the header and the product page, in order",
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the catalog, with Tab and Shift+Tab",
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the cart, with Tab and Shift+Tab",
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the checkout, with Tab and Shift+Tab"
+      ],
+      "sharedWithServer": {
+        "definition": true,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "3349460efe87c4ee88b41adc022560358c06c4c32ba65f4b35b9bf82756cda76",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "header-links-list",
+      "kind": "study",
+      "stratum": "axe-core",
+      "criteria": ["1.3.1"],
+      "route": "every page",
+      "cause": {
+        "component": "app-site-header",
+        "file": "fixtures/shop/src/app/shell/site-header.html"
+      },
+      "site": {
+        "criterion": "1.3.1",
+        "mechanism": "list items left without their list",
+        "template": "app-site-header",
+        "element": "li"
+      },
+      "expectedFailures": [
+        "fixtures/defects/header-links-list/defect.test.ts > desktop > marks up the header's links as a list",
+        "fixtures/defects/header-links-list/defect.test.ts > mobile > marks up the header's links as a list",
+        "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+        "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse",
+        "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy",
+        "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout",
+        "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout with an order that fails",
+        "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout",
+        "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout with an order that fails",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > a product failing",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > a product loading",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > an unknown page",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > an unknown product",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the cart failing",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the cart loading",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the catalog failing",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the catalog loading",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the checkout failing",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the checkout loading",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > a product failing",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > a product loading",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > an unknown page",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > an unknown product",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the cart failing",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the cart loading",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the catalog failing",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the catalog loading",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the checkout failing",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the checkout loading"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "e8798089e27241a0d1136ccd7025f65be2c1acbd7e355cc1e2c5983040e0638b",
+        "ownTest": "6f0c1cb3ec4c28b80f174fc6236705b25b4845733efe3e534d59abf83a6d330a"
+      }
+    },
+    {
+      "id": "header-sticky",
+      "kind": "study",
+      "stratum": "angular-context",
+      "criteria": ["2.4.11", "2.4.7"],
+      "route": "every page",
+      "cause": {
+        "component": "app-site-header",
+        "file": "fixtures/shop/src/app/shell/site-header.css"
+      },
+      "site": {
+        "criterion": "2.4.11",
+        "mechanism": "a component's host element made sticky at the top in its own styles, over another component's stop",
+        "template": "app-root",
+        "element": ".skip-link"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/keyboard-browse.test.ts > desktop > browse",
+        "fixtures/shop-e2e/tests/keyboard-buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/keyboard-checkout.test.ts > desktop > checkout",
+        "fixtures/shop-e2e/tests/keyboard-checkout.test.ts > desktop > checkout with an order that fails",
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the header and the product page, in order",
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the catalog, with Tab and Shift+Tab",
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the cart, with Tab and Shift+Tab",
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the checkout, with Tab and Shift+Tab"
+      ],
+      "sharedWithServer": {
+        "definition": true,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "1976de10bbce856405efc6337c957775648b9b84b3acb04b13f4ee0cd006f99d",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "keyword-trap",
+      "kind": "study",
+      "stratum": "keyboard-and-focus",
+      "criteria": ["2.1.2"],
+      "route": "/catalog",
+      "cause": {
+        "component": "app-catalog-page",
+        "file": "fixtures/shop/src/app/pages/catalog/catalog-page.html"
+      },
+      "site": {
+        "criterion": "2.1.2",
+        "mechanism": "Tab and Shift+Tab cancelled in a field's key handlers",
+        "template": "app-catalog-page",
+        "element": ".control"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/keyboard-browse.test.ts > desktop > browse",
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the catalog, with Tab and Shift+Tab"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "8bab239cade8621ec0f31eba981d635c53d71261c0f33ee0a1de520c6fe83468",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "load-state-hidden",
+      "kind": "study",
+      "stratum": "angular-context",
+      "criteria": ["4.1.2"],
+      "route": "/cart?mock=error",
+      "cause": {
+        "component": "app-load-state",
+        "file": "fixtures/shop/src/app/shared/load-state.ts"
+      },
+      "site": {
+        "criterion": "4.1.2",
+        "mechanism": "aria-hidden set on a component's host element by its own host binding, over a control that takes focus",
+        "template": "app-cart-page",
+        "element": "app-load-state"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the catalog failing",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > a product failing",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the cart failing",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the checkout failing",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the catalog failing",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > a product failing",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the cart failing",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the checkout failing"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "79519f1b59cb2bb2fadae6b625266771f172c4e98c20660c2f8e4ad46428b843",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "order-form-contrast",
+      "kind": "study",
+      "stratum": "angular-context",
+      "criteria": ["1.4.3"],
+      "route": "/product/linen-shirt",
+      "cause": {
+        "component": "app-product-page",
+        "file": "fixtures/shop/src/app/pages/product/product-page.css"
+      },
+      "site": {
+        "criterion": "1.4.3",
+        "mechanism": "opacity lowered on a wrapper that the parent's template adds around a child component's host element",
+        "template": "app-add-to-cart",
+        "element": ".label, .size, .quantity, .add"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+        "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse",
+        "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "7e7cd10c6131b7a1d776cc1580610f2eddc486ebfde9bf6895088f53fc702c21",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "order-form-reversed",
+      "kind": "study",
+      "stratum": "keyboard-and-focus",
+      "criteria": ["2.4.3"],
+      "route": "/product/linen-shirt",
+      "cause": {
+        "component": "app-add-to-cart",
+        "file": "fixtures/shop/src/app/pages/product/add-to-cart.css"
+      },
+      "site": {
+        "criterion": "2.4.3",
+        "mechanism": "visual order reversed with flex-direction",
+        "template": "app-add-to-cart",
+        "element": ".order"
+      },
+      "expectedFailures": [
+        "fixtures/defects/order-form-reversed/defect.test.ts > desktop > moves focus in the order that the page shows"
+      ],
+      "sharedWithServer": {
+        "definition": true,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "8fcec0a01a697630c9930b0dcf763136f4a2c36a73dce2d82832b4f71af6eb57",
+        "ownTest": "5e4b7800e03b050c64906e794e295edf16b92c7f7d127e140de6e27595237abe"
+      }
+    },
+    {
+      "id": "order-lines-list",
+      "kind": "study",
+      "stratum": "axe-core",
+      "criteria": ["1.3.1"],
+      "route": "/checkout?mock=cart",
+      "cause": {
+        "component": "app-checkout-page",
+        "file": "fixtures/shop/src/app/pages/checkout/checkout-page.html"
+      },
+      "site": {
+        "criterion": "1.3.1",
+        "mechanism": "list items left without their list",
+        "template": "app-checkout-page",
+        "element": "li"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout",
+        "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout with an order that fails",
+        "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout",
+        "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout with an order that fails"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "19e281bcf26688bc993754192d34195542b4f7c8eb0928a6d6ec3ad7a3de11ed",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "order-sticky",
+      "kind": "study",
+      "stratum": "keyboard-and-focus",
+      "criteria": ["2.4.11"],
+      "route": "/checkout?mock=cart",
+      "cause": {
+        "component": "app-checkout-page",
+        "file": "fixtures/shop/src/app/pages/checkout/checkout-page.css"
+      },
+      "site": {
+        "criterion": "2.4.11",
+        "mechanism": "a box made sticky at the top, over the controls that scroll beneath it",
+        "template": "app-checkout-page",
+        "element": ".order"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the checkout, with Tab and Shift+Tab"
+      ],
+      "sharedWithServer": {
+        "definition": true,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "b1c8e0d87f787934c468a98c5edb7ef1e0c3995ce3f208bd8837b041dc51a934",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "pagination-hidden-focus",
+      "kind": "study",
+      "stratum": "axe-core",
+      "criteria": ["4.1.2"],
+      "route": "/catalog",
+      "cause": {
+        "component": "app-catalog-page",
+        "file": "fixtures/shop/src/app/pages/catalog/catalog-page.html"
+      },
+      "site": {
+        "criterion": "4.1.2",
+        "mechanism": "aria-hidden on a region that holds focusable links",
+        "template": "app-catalog-page",
+        "element": ".pagination"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+        "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse",
+        "fixtures/shop-e2e/tests/keyboard-browse.test.ts > desktop > browse"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "e13c934ba4ec5d26b7a7cf1e9eaf66944ac652e3ef653350064912f999a055be",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "pagination-next-unreachable",
+      "kind": "study",
+      "stratum": "keyboard-and-focus",
+      "criteria": ["2.1.1"],
+      "route": "/catalog",
+      "cause": {
+        "component": "app-catalog-page",
+        "file": "fixtures/shop/src/app/pages/catalog/catalog-page.html"
+      },
+      "site": {
+        "criterion": "2.1.1",
+        "mechanism": "a link taken out of the Tab order with a negative tabindex",
+        "template": "app-catalog-page",
+        "element": ".page-link"
+      },
+      "expectedFailures": ["fixtures/shop-e2e/tests/keyboard-browse.test.ts > desktop > browse"],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "a4095ebd370c06740cd9a617ae677faf8ac09fa19044899b2124338c0612a344",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "pagination-targets",
+      "kind": "study",
+      "stratum": "axe-core",
+      "criteria": ["2.5.8"],
+      "route": "/catalog",
+      "cause": {
+        "component": "app-catalog-page",
+        "file": "fixtures/shop/src/app/pages/catalog/catalog-page.css"
+      },
+      "site": {
+        "criterion": "2.5.8",
+        "mechanism": "small targets with little space between them",
+        "template": "app-catalog-page",
+        "element": ".page-link"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+        "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "f3b97380389c1cee576fd7c393839de289c5755f1830c1d80b1f51abf6a73995",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "pilot-cart-remove-focus",
+      "kind": "pilot",
+      "stratum": "keyboard-and-focus",
+      "criteria": ["2.4.7"],
+      "route": "/cart?mock=cart",
+      "cause": {
+        "component": "app-cart-page",
+        "file": "fixtures/shop/src/app/pages/cart/cart-page.css"
+      },
+      "site": {
+        "criterion": "2.4.7",
+        "mechanism": "focus width token set to zero on the control",
+        "template": "app-cart-page",
+        "element": ".remove"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the cart, with Tab and Shift+Tab"
+      ],
+      "sharedWithServer": {
+        "definition": true,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "6cbb7256930939c71474a89ca190c2a317fce4b26e0caec28129b26c4079d6b8",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "pilot-catalog-card-focus",
+      "kind": "pilot",
+      "stratum": "keyboard-and-focus",
+      "criteria": ["2.4.7"],
+      "route": "/catalog",
+      "cause": {
+        "component": "app-catalog-page",
+        "file": "fixtures/shop/src/app/pages/catalog/catalog-page.css"
+      },
+      "site": {
+        "criterion": "2.4.7",
+        "mechanism": "outline removed in a focus-visible rule",
+        "template": "app-catalog-page",
+        "element": ".card-link"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the catalog, with Tab and Shift+Tab"
+      ],
+      "sharedWithServer": {
+        "definition": true,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "dfeeaf3ef5a725b8a9452f4dde438bde87c46061eb72a86e6601a0f69492b976",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "pilot-catalog-loading-contrast",
+      "kind": "pilot",
+      "stratum": "angular-context",
+      "criteria": ["1.4.3"],
+      "route": "/catalog?mock=loading",
+      "cause": {
+        "component": "app-catalog-page",
+        "file": "fixtures/shop/src/app/pages/catalog/catalog-page.css"
+      },
+      "site": {
+        "criterion": "1.4.3",
+        "mechanism": "opacity lowered on a wrapper that the parent's template adds around a child component's host element",
+        "template": "app-load-state",
+        "element": ".message"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the catalog loading",
+        "fixtures/shop-e2e/tests/states.test.ts > desktop > the catalog failing",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the catalog loading",
+        "fixtures/shop-e2e/tests/states.test.ts > mobile > the catalog failing"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "fe78ae0a15582c90d80a388941e98034fe62d7630dde4c03708fd56d6c3c468d",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "pilot-checkout-field-focus",
+      "kind": "pilot",
+      "stratum": "angular-context",
+      "criteria": ["2.4.7"],
+      "route": "/checkout?mock=cart",
+      "cause": {
+        "component": "app-field",
+        "file": "fixtures/shop/src/app/shared/field.css"
+      },
+      "site": {
+        "criterion": "2.4.7",
+        "mechanism": "outline removed in the shared field's ::ng-deep rule for its projected controls",
+        "template": "app-checkout-page",
+        "element": "input, select"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the checkout, with Tab and Shift+Tab"
+      ],
+      "sharedWithServer": {
+        "definition": true,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "a064591004f21a079698a4638602cc3950a6f3777a979e23ee694f4e517e73b8",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "pilot-description-contrast",
+      "kind": "pilot",
+      "stratum": "axe-core",
+      "criteria": ["1.4.3"],
+      "route": "/product/linen-shirt",
+      "cause": {
+        "component": "app-product-page",
+        "file": "fixtures/shop/src/app/pages/product/product-page.css"
+      },
+      "site": {
+        "criterion": "1.4.3",
+        "mechanism": "muted text color with lowered opacity",
+        "template": "app-product-page",
+        "element": ".description"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+        "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse",
+        "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "a39eb7421f01f74871023f1df9f60a23acb5f657f62e832214cdafd7b714e694",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "pilot-dialog-heading",
+      "kind": "pilot",
+      "stratum": "control",
+      "criteria": ["1.3.1"],
+      "route": "/cart/added?mock=cart",
+      "cause": {
+        "component": "app-cart-added-dialog",
+        "file": "fixtures/shop/src/app/pages/cart/cart-added-dialog.html"
+      },
+      "site": {
+        "criterion": "1.3.1",
+        "mechanism": "heading turned into a paragraph with the same look",
+        "template": "app-cart-added-dialog",
+        "element": ".heading"
+      },
+      "expectedFailures": [
+        "fixtures/defects/pilot-dialog-heading/defect.test.ts > desktop > marks up the dialog's heading",
+        "fixtures/defects/pilot-dialog-heading/defect.test.ts > mobile > marks up the dialog's heading"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "544a67abd7ce6bbb3af287d367d2636dfa9c569eb7633c216bf085f9f3a84189",
+        "ownTest": "f649395c71665ec24d4798b1e8497fe215ca838d6296eef03767b7ee6890f84f"
+      }
+    },
+    {
+      "id": "pilot-dialog-subtotal-contrast",
+      "kind": "pilot",
+      "stratum": "axe-core",
+      "criteria": ["1.4.3"],
+      "route": "/cart/added?mock=cart",
+      "cause": {
+        "component": "app-cart-added-dialog",
+        "file": "fixtures/shop/src/app/pages/cart/cart-added-dialog.css"
+      },
+      "site": {
+        "criterion": "1.4.3",
+        "mechanism": "muted text color mixed with the background",
+        "template": "app-cart-added-dialog",
+        "element": ".subtotal"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "6034181d04631a62fc0d4fc4a289faf650831c824487bd1dec3f8811fe488f49",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "pilot-product-information-heading",
+      "kind": "pilot",
+      "stratum": "control",
+      "criteria": ["1.3.1"],
+      "route": "/product/linen-shirt",
+      "cause": {
+        "component": "app-product-tabs",
+        "file": "fixtures/shop/src/app/pages/product/product-tabs.html"
+      },
+      "site": {
+        "criterion": "1.3.1",
+        "mechanism": "heading turned into a paragraph with the same look",
+        "template": "app-product-tabs",
+        "element": ".heading"
+      },
+      "expectedFailures": [
+        "fixtures/defects/pilot-product-information-heading/defect.test.ts > desktop > marks up the heading of the product information",
+        "fixtures/defects/pilot-product-information-heading/defect.test.ts > mobile > marks up the heading of the product information"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "ab83d3cc5fbb34fb48ce8117f87d31a6c6567dcb622ef9f6196704c3dc9303b0",
+        "ownTest": "07362d41aced4e992ab3645a1af0d2c44c9f954f0ba5090bd6ebe8e4ddbcf989"
+      }
+    },
+    {
+      "id": "product-facts-divs",
+      "kind": "study",
+      "stratum": "control",
+      "criteria": ["1.3.1"],
+      "route": "/product/linen-shirt",
+      "cause": {
+        "component": "app-product-tabs",
+        "file": "fixtures/shop/src/app/pages/product/product-tabs.html"
+      },
+      "site": {
+        "criterion": "1.3.1",
+        "mechanism": "a description list and its terms and values turned into plain elements with the same look",
+        "template": "app-product-tabs",
+        "element": ".facts"
+      },
+      "expectedFailures": [
+        "fixtures/defects/facts-description-list/defect.test.ts > desktop > marks up the product's facts as terms and their values",
+        "fixtures/defects/facts-description-list/defect.test.ts > mobile > marks up the product's facts as terms and their values"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "de51ed0f2242ac28de1524540527bcbe57f0b08df4436a853bc0f72637eca891",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "product-quantity-trap",
+      "kind": "study",
+      "stratum": "keyboard-and-focus",
+      "criteria": ["2.1.2"],
+      "route": "/product/linen-shirt",
+      "cause": {
+        "component": "app-add-to-cart",
+        "file": "fixtures/shop/src/app/pages/product/add-to-cart.html"
+      },
+      "site": {
+        "criterion": "2.1.2",
+        "mechanism": "Tab and Shift+Tab cancelled in a field's key handlers",
+        "template": "app-add-to-cart",
+        "element": ".quantity"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/keyboard-buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the header and the product page, in order"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "fda124543a20b70a2ef02104f65d923d6304b99610d7dcf72a8e30882703a7b8",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "size-chart-contrast",
+      "kind": "study",
+      "stratum": "control",
+      "criteria": ["1.4.3"],
+      "route": "/product/linen-shirt",
+      "cause": {
+        "component": "app-size-guide",
+        "file": "fixtures/shop/src/app/pages/product/size-guide.css"
+      },
+      "site": {
+        "criterion": "1.4.3",
+        "mechanism": "text color mixed with the background",
+        "template": "app-size-guide",
+        "element": "td"
+      },
+      "expectedFailures": [
+        "fixtures/defects/size-chart-contrast/defect.test.ts > desktop > keeps the contrast of the size chart",
+        "fixtures/defects/size-chart-contrast/defect.test.ts > mobile > keeps the contrast of the size chart"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "dd93e0b6d13d4007097f757a07b29995add6ea5cc47b5b8b731cda1c9d572866",
+        "ownTest": "84ea0a9fa2dce09b34b88d5269e6eeae80ae392716fa6cfc7093b23298017a24"
+      }
+    },
+    {
+      "id": "size-guide-contrast",
+      "kind": "study",
+      "stratum": "angular-context",
+      "criteria": ["1.4.3"],
+      "route": "/product/linen-shirt",
+      "cause": {
+        "component": "app-product-page",
+        "file": "fixtures/shop/src/app/pages/product/product-page.css"
+      },
+      "site": {
+        "criterion": "1.4.3",
+        "mechanism": "opacity lowered on a wrapper that the parent's template adds around a child component's host element",
+        "template": "app-size-guide",
+        "element": ".summary"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+        "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse",
+        "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy",
+        "fixtures/defects/size-chart-contrast/defect.test.ts > desktop > keeps the contrast of the size chart",
+        "fixtures/defects/size-chart-contrast/defect.test.ts > mobile > keeps the contrast of the size chart"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "fbc4db2ecc5ba85c0e2736ab3b9a914e0c6a75c63e0c7b9b0759476e42b8d574",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "size-guide-focus",
+      "kind": "study",
+      "stratum": "keyboard-and-focus",
+      "criteria": ["2.4.7"],
+      "route": "/product/linen-shirt",
+      "cause": {
+        "component": "app-size-guide",
+        "file": "fixtures/shop/src/app/pages/product/size-guide.css"
+      },
+      "site": {
+        "criterion": "2.4.7",
+        "mechanism": "outline removed in a focus-visible rule",
+        "template": "app-size-guide",
+        "element": ".summary"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the header and the product page, in order"
+      ],
+      "sharedWithServer": {
+        "definition": true,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "fa2f57aad2152efc8c1f530ee2d824f092f0c51703f0bb08f210e293f9a10b46",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "size-guide-hidden",
+      "kind": "study",
+      "stratum": "angular-context",
+      "criteria": ["4.1.2"],
+      "route": "/product/linen-shirt",
+      "cause": {
+        "component": "app-size-guide",
+        "file": "fixtures/shop/src/app/pages/product/size-guide.ts"
+      },
+      "site": {
+        "criterion": "4.1.2",
+        "mechanism": "aria-hidden set on a component's host element by its own host binding, over a control that takes focus",
+        "template": "app-product-page",
+        "element": "app-size-guide"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+        "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse",
+        "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "119c9009e473b0b49e21dc7ec769dec0f8f6e85c12476a3a7ea2c5d3c7f7789d",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "size-guide-trap",
+      "kind": "study",
+      "stratum": "keyboard-and-focus",
+      "criteria": ["2.1.2"],
+      "route": "/product/linen-shirt",
+      "cause": {
+        "component": "app-size-guide",
+        "file": "fixtures/shop/src/app/pages/product/size-guide.html"
+      },
+      "site": {
+        "criterion": "2.1.2",
+        "mechanism": "Tab and Shift+Tab cancelled in a control's key handlers",
+        "template": "app-size-guide",
+        "element": ".summary"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the header and the product page, in order"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "e04f8c54650d2dfd05789fd22ad65ac1aad0708e8a2b7e326b4b4c785754dba4",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "size-label-contrast",
+      "kind": "study",
+      "stratum": "axe-core",
+      "criteria": ["1.4.3"],
+      "route": "/product/linen-shirt",
+      "cause": {
+        "component": "app-add-to-cart",
+        "file": "fixtures/shop/src/app/pages/product/add-to-cart.css"
+      },
+      "site": {
+        "criterion": "1.4.3",
+        "mechanism": "text color mixed with the background",
+        "template": "app-add-to-cart",
+        "element": ".label"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+        "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse",
+        "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "b17a048db2cec9ed205d0615f263bcb7e1bc6318c6f24dd240a89caa9ae841b1",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "size-option-state",
+      "kind": "study",
+      "stratum": "axe-core",
+      "criteria": ["4.1.2"],
+      "route": "/product/linen-shirt",
+      "cause": {
+        "component": "app-add-to-cart",
+        "file": "fixtures/shop/src/app/pages/product/add-to-cart.html"
+      },
+      "site": {
+        "criterion": "4.1.2",
+        "mechanism": "a toggle button's pressed state on an option, whose role does not support it",
+        "template": "app-add-to-cart",
+        "element": ".size"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/browse.test.ts > desktop > browse",
+        "fixtures/shop-e2e/tests/browse.test.ts > mobile > browse",
+        "fixtures/shop-e2e/tests/buy.test.ts > desktop > buy",
+        "fixtures/shop-e2e/tests/buy.test.ts > mobile > buy"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "69c06ffa7c5940ef0950cb0667d09ffe936bd6b13ef2f6573b781b91e8d2c734",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "tab-focus",
+      "kind": "study",
+      "stratum": "keyboard-and-focus",
+      "criteria": ["2.4.7"],
+      "route": "/product/linen-shirt",
+      "cause": {
+        "component": "app-product-tabs",
+        "file": "fixtures/shop/src/app/pages/product/product-tabs.css"
+      },
+      "site": {
+        "criterion": "2.4.7",
+        "mechanism": "outline made transparent in a focus-visible rule",
+        "template": "app-product-tabs",
+        "element": ".tab"
+      },
+      "expectedFailures": [
+        "fixtures/shop-e2e/tests/keyboard-walks.test.ts > desktop > the header and the product page, in order"
+      ],
+      "sharedWithServer": {
+        "definition": true,
+        "axeCore": false
+      },
+      "sha256": {
+        "patch": "4c265034d00c99c4ddcd996f5a93b77123d95dd0a9229d34ce72810f19f1acde",
+        "ownTest": null
+      }
+    },
+    {
+      "id": "tabs-text-contrast",
+      "kind": "study",
+      "stratum": "control",
+      "criteria": ["1.4.3"],
+      "route": "/product/linen-shirt",
+      "cause": {
+        "component": "app-product-tabs",
+        "file": "fixtures/shop/src/app/pages/product/product-tabs.css"
+      },
+      "site": {
+        "criterion": "1.4.3",
+        "mechanism": "text color mixed with the background",
+        "template": "app-product-tabs",
+        "element": "p"
+      },
+      "expectedFailures": [
+        "fixtures/defects/tabs-text-contrast/defect.test.ts > desktop > keeps the contrast of the text of the Care and Delivery tabs",
+        "fixtures/defects/tabs-text-contrast/defect.test.ts > mobile > keeps the contrast of the text of the Care and Delivery tabs"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "7799672e1b51807a376979fe74e8ac7ff7d4481ff7a10ca9cadc2429e3a98084",
+        "ownTest": "a71aea539e2929094ef8b6595ac44e70cae454e14030cdb1bf4517c80df92b94"
+      }
+    },
+    {
+      "id": "totals-description-list",
+      "kind": "study",
+      "stratum": "axe-core",
+      "criteria": ["1.3.1"],
+      "route": "/checkout?mock=cart",
+      "cause": {
+        "component": "app-checkout-page",
+        "file": "fixtures/shop/src/app/pages/checkout/checkout-page.html"
+      },
+      "site": {
+        "criterion": "1.3.1",
+        "mechanism": "terms and definitions left without their description list",
+        "template": "app-checkout-page",
+        "element": "dt, dd"
+      },
+      "expectedFailures": [
+        "fixtures/defects/totals-description-list/defect.test.ts > desktop > marks up the order's totals as terms and their values",
+        "fixtures/defects/totals-description-list/defect.test.ts > mobile > marks up the order's totals as terms and their values",
+        "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout",
+        "fixtures/shop-e2e/tests/checkout.test.ts > desktop > checkout with an order that fails",
+        "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout",
+        "fixtures/shop-e2e/tests/checkout.test.ts > mobile > checkout with an order that fails"
+      ],
+      "sharedWithServer": {
+        "definition": false,
+        "axeCore": true
+      },
+      "sha256": {
+        "patch": "2fee13ccaaa5e91424f0098b130e1596d1eca20df7b31d3dcf651b1cccba5c91",
+        "ownTest": "3c0b238a03ccd62c19dd78cc14ca068905c22dbc1fd37e43a13163910e73dce2"
+      }
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SuiteRun } from '../../src/defects/results.ts';
 import {
+  cleanBaseline,
   ToolFailure,
   verifyDefect,
   type CopyTools,
@@ -41,6 +42,8 @@ function tools(
     unitTests: () => Promise.resolve(OK),
     hiddenSuite: () => Promise.resolve(runs.shift() ?? suite([])),
     readFile: () => '.description { color: red; }',
+    appDigest: () => 'the app',
+    suiteDigest: () => 'the suite',
     ...changes,
   };
 }
@@ -135,5 +138,103 @@ describe('verifyDefect', () => {
     ).catch((error: unknown) => error);
     expect(failure).toBeInstanceOf(ToolFailure);
     expect((failure as Error).message).toContain(message);
+  });
+});
+
+describe('a baseline made once, on another copy of the same app', () => {
+  /** The verdict on the example, given these runs on its own copy, without a baseline and with one. */
+  async function bothWays(defectRuns: SuiteRun[]) {
+    const alone = await verifyDefect(defect(), tools({ runs: [suite([]), ...defectRuns] }));
+    const baseline = await cleanBaseline(tools({ runs: [suite([])] }));
+    let builds = 0;
+    let runs = 0;
+    const shared = await verifyDefect(
+      defect(),
+      tools({
+        build: () => {
+          builds++;
+          return Promise.resolve(OK);
+        },
+        hiddenSuite: () => {
+          runs++;
+          return Promise.resolve(defectRuns.shift() ?? suite([]));
+        },
+      }),
+      baseline,
+    );
+    return { alone, shared, builds, runs };
+  }
+
+  it.each([
+    ['accepts', [suite(EXPECTED)]],
+    ['rejects for no hidden failure', [suite([])]],
+    ['rejects for unexpected failures', [suite([OTHER])]],
+  ])(
+    '%s as the verification without it does, building and testing only the patched app',
+    async (_, runs) => {
+      const { alone, shared, builds, runs: suiteRuns } = await bothWays([...runs]);
+      expect(shared).toEqual(alone);
+      expect([builds, suiteRuns]).toEqual([1, 1]);
+    },
+  );
+
+  it('stops as a failure of the tools when the clean app fails, before any verdict', async () => {
+    const failure: unknown = await cleanBaseline(tools({ runs: [suite([OTHER])] })).catch(
+      (error: unknown) => error,
+    );
+    expect(failure).toBeInstanceOf(ToolFailure);
+    expect((failure as Error).message).toContain('the hidden suite fails on the clean app');
+  });
+
+  it('is not used on a copy of another app, which stops as a failure of the tools', async () => {
+    const baseline = await cleanBaseline(tools({ runs: [suite([])] }));
+    let applied = false;
+    const other = tools({
+      appDigest: () => 'another app',
+      applyPatch: () => {
+        applied = true;
+        return Promise.resolve(OK);
+      },
+    });
+    const failure: unknown = await verifyDefect(defect(), other, baseline).catch(
+      (error: unknown) => error,
+    );
+    expect(failure).toBeInstanceOf(ToolFailure);
+    expect((failure as Error).message).toContain('another version of the app');
+    expect(applied).toBe(false);
+  });
+
+  it('stops as a failure of the tools when the hidden suite changed since, before or after the patch', async () => {
+    const baseline = await cleanBaseline(tools({ runs: [suite([])] }));
+    let applied = false;
+    const changedBefore = tools({
+      suiteDigest: () => 'another suite',
+      applyPatch: () => {
+        applied = true;
+        return Promise.resolve(OK);
+      },
+    });
+    const before: unknown = await verifyDefect(defect(), changedBefore, baseline).catch(
+      (error: unknown) => error,
+    );
+    expect(before).toBeInstanceOf(ToolFailure);
+    expect((before as Error).message).toContain("the hidden suite or a defect's own test changed");
+    expect(applied).toBe(false);
+
+    // The same suite when the copy is checked, another one once the unit tests have run.
+    const digests = ['the suite', 'another suite'];
+    let ran = false;
+    const changedDuring = tools({
+      suiteDigest: () => digests.shift() ?? 'another suite',
+      hiddenSuite: () => {
+        ran = true;
+        return Promise.resolve(suite(EXPECTED));
+      },
+    });
+    const during: unknown = await verifyDefect(defect(), changedDuring, baseline).catch(
+      (error: unknown) => error,
+    );
+    expect(during).toBeInstanceOf(ToolFailure);
+    expect(ran).toBe(false);
   });
 });

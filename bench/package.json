@@ -7,7 +7,8 @@
   "type": "module",
   "scripts": {
     "power": "node scripts/power.ts",
-    "defects": "node scripts/defects.ts"
+    "defects": "node scripts/defects.ts",
+    "ground-truth": "node scripts/ground-truth.ts"
   },
   "dependencies": {
     "zod": "4.6.7"

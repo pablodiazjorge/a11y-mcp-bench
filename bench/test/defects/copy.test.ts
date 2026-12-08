@@ -15,7 +15,15 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join, sep } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { copyTools, makeCopy, MARKER, removeCopy, run } from '../../src/defects/copy.ts';
+import {
+  copyTools,
+  discardCopy,
+  makeCopy,
+  MARKER,
+  removeCopy,
+  run,
+} from '../../src/defects/copy.ts';
+import { withoutLocalGit } from '../../src/defects/git-env.ts';
 import { ToolFailure } from '../../src/defects/verify.ts';
 import { APP_FILES, EXAMPLE_PATCH, tree } from './fixtures.ts';
 
@@ -127,6 +135,28 @@ describe('makeCopy and removeCopy', () => {
     expect(copies()).toEqual(before);
   });
 
+  it('report the first failure of a copy that failed halfway, and say when it could not be removed either', () => {
+    const first = new ToolFailure('a CR in a file of the app');
+    expect(() =>
+      discardCopy('the-copy', first, () => {
+        // Removed.
+      }),
+    ).toThrow(first);
+    let failure: unknown;
+    try {
+      discardCopy('the-copy', first, () => {
+        throw new Error('the copy is in use');
+      });
+    } catch (error) {
+      failure = error;
+    }
+    expect(failure).toBeInstanceOf(ToolFailure);
+    expect((failure as Error).message).toBe(
+      'a CR in a file of the app; the copy in the-copy could not be removed either: Error: the copy is in use',
+    );
+    expect((failure as Error).cause).toBe(first);
+  });
+
   it('refuse a folder that this tool did not make, and a copy whose packages are not a link', () => {
     const plain = mkdtempSync(join(tmpdir(), 'not-a-copy-'));
     cleanups.push(() => {
@@ -196,7 +226,10 @@ describe('copyTools', () => {
       removeCopy(plain);
     });
     await expect(
-      run('git', ['apply', patch], plain, { GIT_CEILING_DIRECTORIES: dirname(plain) }),
+      run('git', ['apply', patch], plain, {
+        ...withoutLocalGit(),
+        GIT_CEILING_DIRECTORIES: dirname(plain),
+      }),
     ).resolves.toMatchObject({ ok: true });
     expect(readFileSync(join(plain, file), 'utf8')).toContain('\r\n');
     const copy = makeCopy(root);
@@ -224,7 +257,10 @@ describe('copyTools', () => {
       removeCopy(plain);
     });
     await expect(
-      run('git', ['apply', patch], plain, { GIT_CEILING_DIRECTORIES: dirname(plain) }),
+      run('git', ['apply', patch], plain, {
+        ...withoutLocalGit(),
+        GIT_CEILING_DIRECTORIES: dirname(plain),
+      }),
     ).resolves.toMatchObject({ ok: true });
     expect(readFileSync(join(plain, file), 'utf8')).toContain('opacity: 0.7;\n');
     const copy = makeCopy(root);
@@ -240,9 +276,9 @@ describe('copyTools', () => {
     // A repository whose attributes ask for CRLF, which a GIT_DIR left by a hook would bring in.
     const other = tree({ 'keep.txt': '' });
     cleanups.push(other.remove);
-    await expect(run('git', ['init', '--quiet', other.root], other.root)).resolves.toMatchObject({
-      ok: true,
-    });
+    await expect(
+      run('git', ['init', '--quiet', other.root], other.root, withoutLocalGit()),
+    ).resolves.toMatchObject({ ok: true });
     writeFileSync(join(other.root, '.git', 'info', 'attributes'), '* text eol=crlf\n');
     vi.stubEnv('GIT_DIR', join(other.root, '.git'));
     const root = repository();
@@ -253,7 +289,13 @@ describe('copyTools', () => {
     cleanups.push(() => {
       removeCopy(plain);
     });
-    await expect(run('git', ['apply', patch], plain)).resolves.toMatchObject({ ok: true });
+    // Only the GIT_DIR that this test sets, and none that the test itself may have inherited.
+    await expect(
+      run('git', ['apply', patch], plain, {
+        ...withoutLocalGit(),
+        GIT_DIR: join(other.root, '.git'),
+      }),
+    ).resolves.toMatchObject({ ok: true });
     expect(readFileSync(join(plain, file), 'utf8')).toContain('\r\n');
     const copy = makeCopy(root);
     cleanups.push(() => {
@@ -261,6 +303,44 @@ describe('copyTools', () => {
     });
     await expect(copyTools(root, copy, patch).applyPatch()).resolves.toMatchObject({ ok: true });
     expect(readFileSync(join(copy, file), 'utf8')).not.toContain('\r');
+  });
+
+  it('ignore a GIT_ATTR_SOURCE left by a hook or a CI step, with which git refuses to run outside a repository', async () => {
+    gitSettings('');
+    vi.stubEnv('GIT_ATTR_SOURCE', 'HEAD');
+    const root = repository();
+    const patch = join(root, 'defect.patch');
+    writeFileSync(patch, EXAMPLE_PATCH);
+    const copy = makeCopy(root);
+    cleanups.push(() => {
+      removeCopy(copy);
+    });
+    await expect(
+      run('git', ['apply', '--check', patch], copy, {
+        ...withoutLocalGit(),
+        GIT_ATTR_SOURCE: 'HEAD',
+        GIT_CEILING_DIRECTORIES: dirname(copy),
+      }),
+    ).resolves.toMatchObject({ ok: false });
+    await expect(copyTools(root, copy, patch).applyPatch()).resolves.toMatchObject({ ok: true });
+  });
+
+  it('give the same digest to two copies of one app, and another once a patch changes it', async () => {
+    const root = repository();
+    const patch = join(root, 'defect.patch');
+    writeFileSync(patch, EXAMPLE_PATCH);
+    const [one, two] = [makeCopy(root), makeCopy(root)];
+    cleanups.push(() => {
+      removeCopy(one);
+      removeCopy(two);
+    });
+    const tools = copyTools(root, two, patch);
+    // Build output is left out, as a copy leaves it out of the app it copies.
+    mkdirSync(join(two, 'fixtures', 'shop', 'dist'));
+    writeFileSync(join(two, 'fixtures', 'shop', 'dist', 'main.js'), 'built');
+    expect(tools.appDigest()).toBe(copyTools(root, one, patch).appDigest());
+    await expect(tools.applyPatch()).resolves.toMatchObject({ ok: true });
+    expect(tools.appDigest()).not.toBe(copyTools(root, one, patch).appDigest());
   });
 
   it('stop as a failure of the tools when a patched file has a CR', async () => {
