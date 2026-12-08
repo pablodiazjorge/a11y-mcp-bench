@@ -105,12 +105,13 @@ axe-core decides the first six criteria. The rules listed for each are those tha
 
 - **Requires:** a control that receives keyboard focus is not entirely hidden by content of the page, such as a sticky header.
 - **Own check:** whether the focused element is entirely hidden: no point of a grid of 5 by 5 over its part in the viewport shows it, or the rectangles of positioned layers that paint cover it (for an element that draws nothing, only the layers outside its parent), tabbing forward and backward ([ADR 0007](adr/0007-keyboard-checks.md)).
-- **Manual:** whether the user opened what hides the element, and whether a covering layer is semi-transparent, which does not hide it entirely.
+- **Manual:** whether the user opened what hides the element, and whether a covering layer is semi-transparent, which does not hide it entirely. A strip visible narrower than about a tenth of the element's height falls between the points, and the element counts as entirely hidden.
 
 ## Rules for all twelve
 
 - **One finding per rule and element.** An axe-core rule that carries two of the twelve criteria gives one finding per element, listing both, as `link-name` does for 2.4.4 and 4.1.2.
 - **No best-practice rules.** axe-core 4.14.0 has 30 rules that carry no WCAG criterion, such as `aria-dialog-name` and `heading-order`. They are left out of the output: they are not WCAG failures, and the study scores defects tied to a criterion.
+- **One window.** `audit_route` opens every page at 1280 by 800 CSS pixels. What shows when the page loads, and what a fixed layer such as a sticky header can hide, depend on that size, and with them the findings of 2.4.7 and 2.4.11. A person who checks another size checks those two criteria again.
 - **Read-only tools.** The keyboard checks press keys such as Tab, but no tool activates a control, submits a form or stores anything. What a key changes in the page stays in the browser of that call, which is closed when the call ends.
 - **The study's defects.** The catalog of seeded defects for a study keeps to these twelve criteria, or says which defects fall outside them. A third-party server can see defects outside the twelve: `mcp-accessibility-scanner` 5.0.0, for example, runs every axe-core rule tagged with a WCAG criterion (read in its package on 2026-11-14). A study that compared the two servers on such a defect would favor that server.
 

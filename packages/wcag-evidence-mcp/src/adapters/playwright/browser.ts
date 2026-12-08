@@ -235,7 +235,11 @@ export function createPlaywrightBrowser(options: PlaywrightBrowserOptions): Brow
       try {
         running = await browser();
         deadline = (since ?? Date.now()) + visitTimeoutMs;
-        context = await running.newContext({ serviceWorkers: 'block', acceptDownloads: false });
+        context = await running.newContext({
+          serviceWorkers: 'block',
+          acceptDownloads: false,
+          viewport: { ...VIEWPORT },
+        });
       } catch (error) {
         // Chromium's own line says why the sandbox failed, and Playwright's says only that it did;
         // the first line of the error says neither.
@@ -335,6 +339,14 @@ export function createPlaywrightBrowser(options: PlaywrightBrowserOptions): Brow
     },
   };
 }
+
+/**
+ * The window of every page, in CSS pixels: 1280 by 800. What a page shows when it loads, and what a
+ * fixed layer can hide, depend on it, and with them the findings of 2.4.7 and 2.4.11, so it is fixed
+ * rather than left to Playwright's default of 1280 by 720. It is the size at which the reference
+ * app's end-to-end flows run.
+ */
+export const VIEWPORT = { width: 1280, height: 800 } as const;
 
 const WORLD_NAME = 'wcag-evidence-mcp';
 

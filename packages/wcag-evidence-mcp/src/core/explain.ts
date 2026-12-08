@@ -6,7 +6,7 @@
 import * as z from 'zod';
 import { auditedRules } from './audit.ts';
 import { CRITERIA, criterionIdSchema, criterionResource, type Criterion } from './criteria.ts';
-import { KEYBOARD_RULES } from './keyboard.ts';
+import { KEYBOARD_RULES, type KeyboardRule } from './keyboard.ts';
 
 // The descriptions below are what the agent reads of the output, in the tool's output schema.
 export const explanationSchema = z.strictObject({
@@ -40,8 +40,11 @@ export const explanationSchema = z.strictObject({
     .describe(
       "The server's own check of the criterion, beyond axe-core: a check, or a heuristic, which gives candidates, some of them wrong, that a person confirms. The keyboard checks walk the page with Tab and Shift+Tab, and never activate anything",
     ),
+  // One of the rules of the server's own checks rather than any string. Its JSON Schema is then an
+  // anyOf of the names and null, which every client reads; a nullable string becomes the type list
+  // `["string", "null"]`, which MCP Inspector reports as not portable.
   ownRule: z
-    .string()
+    .enum(Object.keys(KEYBOARD_RULES) as [KeyboardRule, ...KeyboardRule[]])
     .nullable()
     .describe(
       "The rule that names the findings of the server's own check, or null when the criterion has none",

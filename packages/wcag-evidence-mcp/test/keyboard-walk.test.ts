@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createAxeRuleEngine } from '../src/adapters/axe/rule-engine.ts';
-import { createPlaywrightBrowser } from '../src/adapters/playwright/browser.ts';
+import { createPlaywrightBrowser, VIEWPORT } from '../src/adapters/playwright/browser.ts';
 import { auditRoute, CRITERION_IDS, type AuditOutput, type AuditPorts } from '../src/core/audit.ts';
 import type { BrowserPort } from '../src/core/browser.ts';
 import { startSite, type LocalSite } from './local-site.ts';
@@ -326,8 +326,10 @@ describe('2.4.3 Focus Order', { timeout: TIMEOUT_MS }, () => {
   });
 });
 
-// The cases of the trial of ADR 0007 give the same elements here; each walk takes a few seconds, so
-// they run at once, each in a context of its own.
+// The cases of the trial of ADR 0007, resized for the server's window of 1280 by 800 (see the
+// comment of obscured.html), so the hidden elements differ from those of the trial: which ones end
+// up hidden follows from where the browser scrolls each one. Each walk takes a few seconds, so they
+// run at once, each in a context of its own.
 describe.concurrent('2.4.11 Focus Not Obscured (Minimum)', { timeout: TIMEOUT_MS }, () => {
   type Obscured = Extract<
     AuditOutput['findings'][number]['measurement'],
@@ -361,14 +363,14 @@ describe.concurrent('2.4.11 Focus Not Obscured (Minimum)', { timeout: TIMEOUT_MS
     const output = await audited(`/obscured.html?case=${kind}`, ['2.4.11']);
 
     expect(output.notChecked).toStrictEqual([]);
-    expect(hidden(output)).toStrictEqual(links([6, 7, 18, 19, 20], 'backward', layer));
+    expect(hidden(output)).toStrictEqual(links([3, 4, 16, 17], 'backward', layer));
   });
 
   it('reports the links that a fixed footer hides when Tab goes forward, with its rectangle then', async () => {
     const output = await audited('/obscured.html?case=fixed-footer', ['2.4.11']);
 
     expect(hidden(output)).toStrictEqual([
-      ...links([21, 22, 23, 34, 35], 'forward', 'footer'),
+      ...links([24, 25, 37, 38], 'forward', 'footer'),
       ...links([39, 40], 'forward backward', 'footer'),
     ]);
     // The footer is fixed: where it is in the page depends on the scroll, read while it hid the link.
@@ -384,7 +386,7 @@ describe.concurrent('2.4.11 Focus Not Obscured (Minimum)', { timeout: TIMEOUT_MS
     const output = await audited('/obscured.html?case=banner', ['2.4.11']);
 
     expect(hidden(output)).toStrictEqual([
-      ...links([21, 22, 23, 33, 34, 35], 'forward', '#cookies'),
+      ...links([23, 24, 25, 36, 37], 'forward', '#cookies'),
       ...links([38, 39, 40], 'forward backward', '#cookies'),
     ]);
   });
@@ -413,7 +415,7 @@ describe.concurrent('2.4.11 Focus Not Obscured (Minimum)', { timeout: TIMEOUT_MS
     // The link in the shadow root and the button in the frame both sit under the bar.
     expect(hidden(output)).toStrictEqual([
       ['#box >>> #inside', 'forward', '#bar >>> .bar'],
-      ...links([21, 31, 32, 33], 'forward', '#bar >>> .bar'),
+      ...links([23, 24, 35, 36, 37], 'forward', '#bar >>> .bar'),
       ...links([38, 39, 40], 'forward backward', '#bar >>> .bar'),
     ]);
   });
@@ -432,11 +434,29 @@ describe.concurrent('2.4.11 Focus Not Obscured (Minimum)', { timeout: TIMEOUT_MS
     expect(hidden(output)).toStrictEqual([['#under', 'forward backward', '#wrap']]);
   });
 
+  // Today's behavior, a limit that docs/wcag-2.2-scope.md names: the rows of points sit at a tenth,
+  // three tenths and so on of the height, 4 px from the edges of a button 40 px tall, so a strip of
+  // 1 px that shows below the header falls between them, and a strip of 5 px holds the last row.
+  it('counts as entirely hidden a button that shows a strip of 1 px between the points, and not one that shows 5 px', async () => {
+    const button = (id: string, top: number, left: number) =>
+      `<button id="${id}" style="position: absolute; top: ${String(top)}px; left: ${String(left)}px; width: 120px; height: 40px">${id}</button>`;
+    site.page(
+      '/strips',
+      `<!doctype html><html lang="en"><title>Strips</title><body style="margin: 0">
+      <div id="top" style="position: fixed; top: 0; left: 0; right: 0; height: 80px; background: #234; z-index: 10"></div>
+      ${button('sliver', 41, 16)}${button('strip', 45, 200)}</body></html>`,
+    );
+
+    const output = await audited('/strips', ['2.4.11']);
+
+    expect(hidden(output)).toStrictEqual([['#sliver', 'forward backward', '#top']]);
+  });
+
   it('sees the checkboxes of Material that a fixed header hides, whose inputs draw nothing', async () => {
     const output = await audited('/obscured.html?case=checkboxes', ['2.4.11']);
 
     expect(hidden(output)).toStrictEqual(
-      ['#c4', '#c11', '#c18', '#c19'].map((id) => [id, 'backward', 'header']),
+      ['#c2', '#c3', '#c10', '#c11', '#c18'].map((id) => [id, 'backward', 'header']),
     );
   });
 
@@ -451,7 +471,7 @@ describe.concurrent('2.4.11 Focus Not Obscured (Minimum)', { timeout: TIMEOUT_MS
     const output = await audited('/obscured.html?case=material', ['2.4.11']);
 
     expect(hidden(output)).toStrictEqual([
-      ...links([19, 20, 21, 31, 32, 33], 'forward', '.notice'),
+      ...links([22, 23, 24, 36, 37], 'forward', '.notice'),
       ...links([39, 40], 'forward backward', '.notice'),
     ]);
   });
@@ -609,10 +629,10 @@ describe('the walk', { timeout: TIMEOUT_MS }, () => {
       ...data.subarray((y * width + x) * 4, (y * width + x) * 4 + 4),
     ];
 
-    expect([width, height]).toStrictEqual([1280, 720]);
+    expect([width, height]).toStrictEqual([VIEWPORT.width, VIEWPORT.height]);
     expect(pixel(5, 5)).toStrictEqual([200, 100, 50, 255]);
     expect(pixel(39, 29)).toStrictEqual([200, 100, 50, 255]);
     expect(pixel(40, 30)).toStrictEqual([10, 20, 30, 255]);
-    expect(pixel(1279, 719)).toStrictEqual([10, 20, 30, 255]);
+    expect(pixel(VIEWPORT.width - 1, VIEWPORT.height - 1)).toStrictEqual([10, 20, 30, 255]);
   });
 });
