@@ -328,10 +328,14 @@ describe('what the adapter asks of Playwright', { timeout: TIMEOUT_MS }, () => {
 
   afterAll(() => browser.close(), TIMEOUT_MS);
 
+  // THREAT_MODEL.md cites this title, so it stays as it is, although the test also checks the fixed
+  // window, which goes in the same options.
   it('blocks service workers and refuses downloads in every context, and fails without an address', async () => {
     const visit = await title(browser);
 
-    expect(contexts).toStrictEqual([{ serviceWorkers: 'block', acceptDownloads: false }]);
+    expect(contexts).toStrictEqual([
+      { serviceWorkers: 'block', acceptDownloads: false, viewport: { width: 1280, height: 800 } },
+    ]);
     expect(visit).toStrictEqual({ ok: false, failure: { reason: 'not-local', address: 'none' } });
   });
 });
