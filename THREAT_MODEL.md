@@ -240,7 +240,10 @@ DNS rebinding, a name that resolves first to this machine and then elsewhere, do
 - `packages/wcag-evidence-mcp/test/smoke.test.ts > serves a whole session from the built binary to the SDK client, and leaves no process behind`
 - `packages/wcag-evidence-mcp/test/playwright-lifecycle.test.ts > starts on the first visit only, with the resolver rule and no proxy, and closes`, where the browser is disconnected once closed
 
-**What remains.** In a container with no init process, an orphaned child of Chromium stays as a zombie.
+**What remains:**
+
+- In a container with no init process, an orphaned child of Chromium stays as a zombie.
+- A client that stops the server before it exits leaves Chromium's temporary profile in the system's temporary folder. The server has Playwright delete the profile before it exits, which took 7 to 13 s with every core busy (observed on Windows), and the SDK's client sends SIGTERM 2 s after it ends stdin, then SIGKILL 2 s later. On SIGTERM, Playwright starts closing Chromium, which SIGKILL cuts short; on Windows, SIGTERM ends the server at once. Chromium still ends with its pipe to the server.
 
 ### Chromium's sandbox
 
