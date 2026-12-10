@@ -1,17 +1,39 @@
-// The verdict of 2.4.11 (ADR 0007): whether the focused element is entirely hidden, from what the
-// driver read over it. Either of two methods decides, as the trial of ADR 0007 inferred: each one
-// missed a case that the other saw.
+// The verdict of 2.4.11 (ADR 0007, as ADR 0013 amends it): whether the focused element is entirely
+// hidden, from what the driver read over it. Either of two methods decides, as the trial of ADR 0007
+// inferred: each one missed a case that the other saw.
 
 import type { Box, Coverage } from './browser.ts';
 import type { ElementKey } from './element-key.ts';
 
-/** The points of the grid on each side: 5 by 5 over the element's part in the viewport. */
+/** The points of the grid of points between the edges, on each side: 5, as in the trial of ADR 0007. */
 export const GRID = 5;
 
 // The cells on each side of the element's part in the viewport that the rectangles of the layers
 // must cover: 10 by 10, as the trial of ADR 0007 measured them, finer than the grid of points, so
 // that a gap between two layers shows.
 const CELLS = 10;
+
+/** How many points the grid of points reads: those of `GRID` and one line at each edge. */
+export const GRID_POINTS = (GRID + 2) ** 2;
+
+/**
+ * Where a grid puts its points along one side of the element's part in the viewport, from `start`
+ * to `end`: `count` at the centers of equal steps, as the trial of ADR 0007 measured them, and one
+ * on the outermost whole line of pixels at each edge, so that an element that shows a strip along
+ * an edge holds a point (ADR 0013). Chromium tests the square of one pixel whose top left corner
+ * is the point: a whole coordinate tests that one line of pixels, and a point half a pixel in
+ * already reaches the next one, which can be a layer's (observed on 2026-12-09). The line at the
+ * end is the last that ends at or before `end`, since one that crosses it tests what lies beyond.
+ * A side that holds no whole line of pixels gets its middle at each edge.
+ */
+export function gridLine(start: number, end: number, count: number): number[] {
+  const size = end - start;
+  const steps = Array.from({ length: count }, (_, index) => start + (size * (index + 0.5)) / count);
+  const middle = start + size / 2;
+  const first = Math.ceil(start);
+  const last = Math.floor(end) - 1;
+  return first <= last ? [first, ...steps, last] : [middle, ...steps, middle];
+}
 
 export interface CoverVerdict {
   /** Whether the element is entirely hidden: no point shows it, or the layers cover every cell. */
@@ -65,17 +87,17 @@ export function coverVerdict(coverage: Coverage): CoverVerdict | null {
   // The points pass through a layer, as one with pointer-events: none: the rectangles of the layers
   // decide, together, as several can cover the element between them.
   const inCells = new Map<ElementKey, number>();
+  const columns = gridLine(visible.left, visible.right, CELLS);
+  const rows = gridLine(visible.top, visible.bottom, CELLS);
   let covered = 0;
-  for (let row = 0; row < CELLS; row++) {
-    for (let column = 0; column < CELLS; column++) {
-      const x = visible.left + (width * (column + 0.5)) / CELLS;
-      const y = visible.top + (height * (row + 0.5)) / CELLS;
+  for (const y of rows) {
+    for (const x of columns) {
       const over = layers.filter(({ box: layer }) => contains(layer, x, y));
       if (over.length > 0) covered += 1;
       for (const { key } of over) add(inCells, key);
     }
   }
-  const hidden = covered === CELLS * CELLS;
+  const hidden = covered === rows.length * columns.length;
   return { ...verdict, hidden, layer: hidden ? mostOften(inCells) : null };
 }
 

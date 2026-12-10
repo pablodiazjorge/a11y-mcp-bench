@@ -158,10 +158,11 @@ export interface Coverage {
   /** The size of the viewport, without its scrollbars, in CSS pixels. */
   readonly viewport: { readonly width: number; readonly height: number };
   /**
-   * At each point of a grid of 5 by 5 over the element's part in the viewport, row after row, the
-   * key of the first element from the top that paints there, or null when the element or an element
-   * inside it comes first, or one of its ancestors when the element has pointer-events: none. Layers
-   * that paint nothing are skipped. Empty when no part of the element is in the viewport.
+   * At each point of the grid over the element's part in the viewport, 7 by 7 (5 by 5 between the
+   * edges and a line of points near each edge, ADR 0013), row after row, the key of the first
+   * element from the top that paints there, or null when the element or an element inside it comes
+   * first, or one of its ancestors when the element has pointer-events: none. Layers that paint
+   * nothing are skipped. Empty when no part of the element is in the viewport.
    */
   readonly points: readonly (ElementKey | null)[];
   /**

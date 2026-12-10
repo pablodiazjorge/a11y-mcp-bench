@@ -158,7 +158,7 @@ export const CRITERIA: readonly Criterion[] = z.array(criterionSchema).parse([
     decidedBy: 'own-check',
     class: 'semi-automatic',
     manual:
-      "Whether the user opened what hides the element, and whether a covering layer is semi-transparent, which does not hide it entirely. A strip visible narrower than about a tenth of the element's height falls between the points, and the element counts as entirely hidden.",
+      'Whether the user opened what hides the element, and whether a covering layer is semi-transparent, which does not hide it entirely. The check counts as hidden an element that shows only a strip with no whole line of pixels in it, or a strip in its middle, between two layers, narrower than a step of the grid.',
   },
   {
     id: '2.5.8',

@@ -1,9 +1,21 @@
-// What lies over the focused element, for 2.4.11 (ADR 0007), read in the isolated world, and the
-// pieces that the keyboard's other scripts share with it.
+// What lies over the focused element, for 2.4.11 (ADR 0007, as ADR 0013 amends it), read in the
+// isolated world, and the pieces that the keyboard's other scripts share with it.
 
 import * as z from 'zod';
 import { ELEMENT_REGISTRY_SCRIPT, type ElementKey } from '../../core/element-key.ts';
-import { GRID } from '../../core/focus-cover.ts';
+import { GRID, GRID_POINTS } from '../../core/focus-cover.ts';
+
+// `gridLine` of the core, for the page: a test checks that the two put the points at the same places.
+export const GRID_LINE_SCRIPT = String.raw`
+const gridLine = (start, end, count) => {
+  const size = end - start;
+  const steps = Array.from({ length: count }, (_, index) => start + (size * (index + 0.5)) / count);
+  const middle = start + size / 2;
+  const first = Math.ceil(start);
+  const last = Math.floor(end) - 1;
+  return first <= last ? [first, ...steps, last] : [middle, ...steps, middle];
+};
+`;
 
 // The parent of a node across shadow roots and same-origin frames.
 export const PARENT_SCRIPT = String.raw`
@@ -26,7 +38,7 @@ export const coverageSchema = z
   .object({
     box: boxSchema,
     viewport: z.object({ width: z.number(), height: z.number() }),
-    points: z.array(elementKeySchema.nullable()).max(GRID * GRID),
+    points: z.array(elementKeySchema.nullable()).max(GRID_POINTS),
     draws: z.boolean(),
     layers: z.array(z.object({ key: elementKeySchema, box: boxSchema, inParent: z.boolean() })),
   })
@@ -39,6 +51,7 @@ export function coverageScript(key: ElementKey): string {
   return String.raw`(() => {
 ${ELEMENT_REGISTRY_SCRIPT}
 ${PARENT_SCRIPT}
+${GRID_LINE_SCRIPT}
 const element = registry.get(${String(key)});
 if (!element || !element.isConnected || element.getClientRects().length === 0) return null;
 const rect = element.getBoundingClientRect();
@@ -107,10 +120,8 @@ const points = [];
 // content, does not cover it.
 const beneath = new Set();
 if (visible.right > visible.left && visible.bottom > visible.top) {
-  for (let row = 0; row < ${String(GRID)}; row++) {
-    for (let column = 0; column < ${String(GRID)}; column++) {
-      const x = visible.left + ((visible.right - visible.left) * (column + 0.5)) / ${String(GRID)};
-      const y = visible.top + ((visible.bottom - visible.top) * (row + 0.5)) / ${String(GRID)};
+  for (const y of gridLine(visible.top, visible.bottom, ${String(GRID)})) {
+    for (const x of gridLine(visible.left, visible.right, ${String(GRID)})) {
       let first;
       let passed = false;
       for (const node of stackAt(x, y)) {

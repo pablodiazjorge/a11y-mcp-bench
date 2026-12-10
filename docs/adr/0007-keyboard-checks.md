@@ -1,6 +1,6 @@
 # 0007. Keyboard checks: deterministic definitions and their limits
 
-- **Status:** Accepted, amended by [ADR 0012](0012-keyboard-checks-amended.md)
+- **Status:** Accepted, amended by [ADR 0012](0012-keyboard-checks-amended.md) and [ADR 0013](0013-focus-not-obscured-edges.md)
 - **Decided:** 2026-11-25
 
 ## Context

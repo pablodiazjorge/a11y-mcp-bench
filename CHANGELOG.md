@@ -16,6 +16,7 @@ Notable changes to this project, one section per release. The format follows [Ke
 - **2.4.3 Focus Order** no longer reports a jump back to the element that the walk's own Escape gives focus to, such as a heading that a page focuses when its dialog closes: that move is not a Tab step. Before, such a dialog gave a false finding on a page with no defect, such as the reference app's cart dialog ([ADR 0007](docs/adr/0007-keyboard-checks.md)).
 - **`ownRule`,** in the output schema of `explain_criterion`, is a choice of the five rules of the server or null (`anyOf`), no longer a list of types, which some readers of JSON schemas do not accept ([the reference of the tools](docs/tools.md)).
 - **A visit during which the browser closes** reports `browser-unavailable` even when the browser's events reach the server late, as on a loaded machine. Before, the visit could throw Playwright's error or report `load-failed`.
+- **2.4.11 Focus Not Obscured (Minimum)** no longer counts as entirely hidden a focused element that shows a strip along an edge, such as 1 px below a sticky header, when the strip holds a whole line of pixels (any strip of 2 px or more does). Both grids of the check gain a line of points on the outermost pixels of each edge, so the measurement's `points` counts 49 ([ADR 0013](docs/adr/0013-focus-not-obscured-edges.md)).
 
 ## [0.1.0](https://github.com/pablodiazjorge/a11y-mcp-bench/releases/tag/v0.1.0)
 
