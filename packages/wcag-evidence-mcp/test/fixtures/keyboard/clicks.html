@@ -1,8 +1,11 @@
 <!doctype html>
 <!--
-  The cases of 2.1.1 (ADR 0007): elements that respond to a click. Those whose id starts with
-  "mouse-" are reachable only with a pointer, and the check reports them; the others are reached by
-  Tab, around them, or are left out on purpose.
+  The cases of 2.1.1 (ADRs 0007 and 0012): elements that respond to a click, through a listener or
+  the browser itself. Those whose id starts with "mouse-" or "native-" are reachable only with a
+  pointer, and the check reports them; the others are reached by Tab, around them or in their
+  group, or are left out on purpose: disabled, inert, read-only, a `summary` that is not its
+  details' first one, not drawn (in a closed details or hidden until found), with no pointer events,
+  or hidden from assistive technologies.
 -->
 <html lang="en">
   <head>
@@ -49,6 +52,73 @@
         <div role="tab" id="mouse-tab-two" tabindex="-1">Tab two</div>
       </div>
       <input id="agree" type="checkbox" /> <label id="label" for="agree">Agree</label>
+      <button id="native-button" tabindex="-1">A button out of the Tab order</button>
+      <a id="native-link" href="#x" tabindex="-1">A link out of the Tab order</a>
+      <details>
+        <summary id="native-summary" tabindex="-1">A summary out of the Tab order</summary>
+        <a id="in-closed" href="#y">A link in the closed details</a>
+      </details>
+      <div hidden="until-found"><button id="until-found">Hidden until found</button></div>
+      <details open>
+        <summary>A summary</summary>
+        <summary id="second-summary" tabindex="-1">A second summary, which opens nothing</summary>
+      </details>
+      <div id="native-editable" contenteditable="true" tabindex="-1">
+        An editable element out of the Tab order,
+        <span id="editable-part" contenteditable="true">and a part of it</span>
+      </div>
+      <button id="disabled" disabled>A disabled button</button>
+      <fieldset disabled>
+        <button id="in-disabled-fieldset">In a disabled fieldset</button>
+      </fieldset>
+      <input
+        id="read-only"
+        type="text"
+        readonly
+        tabindex="-1"
+        value="Read only"
+        aria-label="Note"
+      />
+      <input type="hidden" value="hidden" />
+      <div inert><button id="inert">An inert button</button></div>
+      <button id="no-pointer" tabindex="-1" style="pointer-events: none">No pointer events</button>
+      <div aria-hidden="true">
+        <button id="aria-hidden" tabindex="-1">Hidden from assistive technologies</button>
+        <button id="aria-hidden-listener" tabindex="-1">Hidden, with a click listener</button>
+        <div id="mouse-aria-hidden">A clickable div, hidden from assistive technologies</div>
+      </div>
+      <div role="toolbar" aria-label="Reached toolbar">
+        <button id="tool-bold">Bold</button>
+        <button id="tool-italic" tabindex="-1">Italic, out of the Tab order on purpose</button>
+      </div>
+      <div role="toolbar" aria-label="Unreached toolbar">
+        <button id="native-tool" tabindex="-1">Underline</button>
+      </div>
+      <div role="radiogroup" aria-label="Size">
+        <label><input type="radio" name="size" checked /> S</label>
+        <label><input id="size-m" type="radio" name="size" /> M</label>
+      </div>
+      <!-- A radio group with a roving tabindex, of buttons: only its role groups them. -->
+      <div role="radiogroup" aria-label="Speed">
+        <button role="radio" aria-checked="true">Slow</button>
+        <button id="speed-fast" role="radio" aria-checked="false" tabindex="-1">Fast</button>
+      </div>
+      <!-- A grid of the APG pattern: the cells are the members, and Tab enters one of them. -->
+      <div role="grid" aria-label="Sizes">
+        <div role="row">
+          <div role="gridcell"><a href="#s">S</a></div>
+          <div role="gridcell"><a id="grid-other" href="#m" tabindex="-1">M</a></div>
+        </div>
+      </div>
+      <!-- Two forms with radio buttons of the same name: two groups, as HTML makes them. -->
+      <form id="form-a">
+        <input type="radio" name="color" aria-label="Red" checked />
+        <input id="form-a-blue" type="radio" name="color" aria-label="Blue" />
+      </form>
+      <form id="form-b">
+        <input id="native-radio-red" type="radio" name="color" aria-label="Red" tabindex="-1" />
+        <input id="native-radio-blue" type="radio" name="color" aria-label="Blue" tabindex="-1" />
+      </form>
     </main>
     <script>
       const listen = (id, type = 'click') =>
@@ -69,6 +139,8 @@
         'mouse-tab-one',
         'mouse-tab-two',
         'label',
+        'aria-hidden-listener',
+        'mouse-aria-hidden',
       ].forEach((id) => listen(id));
       listen('mouse-down', 'mousedown');
       // A listener on the body, which covers the whole page: no element of its own to report.

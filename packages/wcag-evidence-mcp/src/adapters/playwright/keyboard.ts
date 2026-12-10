@@ -1,14 +1,8 @@
 import type { CDPSession, Page } from 'playwright-core';
 import * as z from 'zod';
-import {
-  CLICK_EVENTS,
-  STYLE_PROPERTIES,
-  type ClickEvent,
-  type ClickTarget,
-  type KeyboardDriver,
-  type WalkKey,
-} from '../../core/browser.ts';
+import { STYLE_PROPERTIES, type KeyboardDriver, type WalkKey } from '../../core/browser.ts';
 import { ELEMENT_REGISTRY_SCRIPT, type ElementKey } from '../../core/element-key.ts';
+import { createClickTargets } from './click-targets.ts';
 import { boxSchema, coverageSchema, coverageScript, PARENT_SCRIPT } from './coverage.ts';
 import { decodePng } from './png.ts';
 
@@ -182,44 +176,47 @@ return read;
 })()`;
 }
 
-// Run on an element with a click listener, in the isolated world: what the walk reached around it.
-const CLASSIFY_FUNCTION = String.raw`function (reachedKeys) {
+// The elements drawn in the viewport, open shadow roots included: an element that is not drawn,
+// by its size, its visibility or an opacity of 0, is not there for the comparison of 2.4.7.
+const BOXES_SCRIPT = String.raw`(() => {
+${ELEMENT_REGISTRY_SCRIPT}
+const width = window.innerWidth;
+const height = window.innerHeight;
+const found = [];
+const visit = (root) => {
+  for (const element of root.querySelectorAll('*')) {
+    if (element.shadowRoot) visit(element.shadowRoot);
+    if (element === document.documentElement || element === document.body) continue;
+    const box = element.getBoundingClientRect();
+    if (box.width === 0 || box.height === 0) continue;
+    if (box.right <= 0 || box.bottom <= 0 || box.left >= width || box.top >= height) continue;
+    if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    found.push({
+      key: registry.keyOf(element),
+      box: { x: box.x, y: box.y, width: box.width, height: box.height },
+    });
+  }
+};
+visit(document);
+return found;
+})()`;
+
+function relatedScript(key: ElementKey, others: readonly ElementKey[]): string {
+  return String.raw`(() => {
 ${ELEMENT_REGISTRY_SCRIPT}
 ${PARENT_SCRIPT}
-const element = this;
-if (element.nodeType !== 1 || element === element.ownerDocument.body) return null;
-if (element === element.ownerDocument.documentElement) return null;
-const reached = new Set(reachedKeys.map((key) => registry.get(key)).filter(Boolean));
+const element = registry.get(${String(key)});
+if (!element) return [];
 const isAbove = (node, below) => {
   for (let parent = parentOf(below); parent; parent = parentOf(parent)) if (parent === node) return true;
   return false;
 };
-const MEMBERS = ['tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option', 'treeitem', 'gridcell', 'row'];
-const GROUPS = ['tablist', 'menu', 'menubar', 'listbox', 'tree', 'treegrid', 'grid'];
-let groupReached = false;
-if (MEMBERS.includes(element.getAttribute('role'))) {
-  let group = null;
-  for (let parent = parentOf(element); parent && !group; parent = parentOf(parent)) {
-    if (GROUPS.includes(parent.getAttribute?.('role'))) group = parent;
-  }
-  groupReached =
-    group !== null &&
-    [...reached].some((other) => MEMBERS.includes(other.getAttribute?.('role')) && isAbove(group, other));
+return ${JSON.stringify(others)}.filter((other) => {
+  const node = registry.get(other);
+  return node !== null && (node === element || isAbove(node, element) || isAbove(element, node));
+});
+})()`;
 }
-const control = element.localName === 'label' ? element.control : null;
-return {
-  key: registry.keyOf(element),
-  reached: reached.has(element),
-  ancestorReached: [...reached].some((other) => isAbove(other, element)),
-  descendantReached: [...reached].some((other) => isAbove(element, other)),
-  groupReached,
-  labelOfReached: control !== null && reached.has(control),
-  rendered:
-    element.getClientRects().length > 0 &&
-    element.ownerDocument.defaultView.getComputedStyle(element).visibility !== 'hidden',
-  inFrame: element.ownerDocument !== document,
-};
-}`;
 
 const focusStopSchema = z.object({
   key: z.number().int().positive().nullable(),
@@ -232,28 +229,11 @@ const focusStopSchema = z.object({
 const placementSchema = z
   .object({ box: boxSchema, scrollX: z.number(), scrollY: z.number() })
   .nullable();
-const classifiedSchema = z
-  .object({
-    key: z.number().int().positive(),
-    reached: z.boolean(),
-    ancestorReached: z.boolean(),
-    descendantReached: z.boolean(),
-    groupReached: z.boolean(),
-    labelOfReached: z.boolean(),
-    rendered: z.boolean(),
-    inFrame: z.boolean(),
-  })
-  .nullable();
-const listenersSchema = z.object({
-  listeners: z.array(z.object({ type: z.string(), backendNodeId: z.number().optional() })),
-});
+const keySchema = z.number().int().positive();
 
 // Hides the text cursor of every element of the document, and of shadow roots, which inherit it
 // from their host. A frame keeps its cursor, and so does a shadow root that sets its own.
 const CARET_RULE = '*, *::before, *::after { caret-color: transparent !important; }';
-
-const isClickEvent = (type: string): type is ClickEvent =>
-  (CLICK_EVENTS as readonly string[]).includes(type);
 
 /**
  * The keyboard of ADR 0007 on a Playwright page. The keys go through Playwright, as a person's
@@ -282,6 +262,7 @@ export function createKeyboardDriver(
       });
       await session.send('CSS.setStyleSheetText', { styleSheetId, text: CARET_RULE });
     })());
+  const targets = createClickTargets(session, world);
   return {
     async tabbables() {
       const found = z.array(z.object({ key: z.number().int().positive(), box: boxSchema }));
@@ -304,46 +285,18 @@ export function createKeyboardDriver(
       const { data } = await session.send('Page.captureScreenshot', { format: 'png' });
       return decodePng(Buffer.from(data, 'base64'));
     },
+    async boxes() {
+      const found = z.array(z.object({ key: keySchema, box: boxSchema }));
+      return found.parse(await world.evaluate(BOXES_SCRIPT));
+    },
+    async related(key, others) {
+      return z.array(keySchema).parse(await world.evaluate(relatedScript(key, others)));
+    },
     async styles(key) {
       return z.record(z.string(), z.string()).parse(await world.evaluate(stylesScript(key)));
     },
-    async clickTargets(reached) {
-      await world.evaluate(`(() => {${ELEMENT_REGISTRY_SCRIPT}})()`);
-      const document = await session.send('Runtime.evaluate', {
-        expression: 'document',
-        contextId: world.contextId,
-      });
-      const objectId = document.result.objectId;
-      if (objectId === undefined) return [];
-      // With `pierce`, the listeners of the page's own world show from the isolated one, frames
-      // and shadow roots included.
-      const { listeners } = listenersSchema.parse(
-        await session.send('DOMDebugger.getEventListeners', { objectId, depth: -1, pierce: true }),
-      );
-      const events = new Map<number, Set<ClickEvent>>();
-      for (const { type, backendNodeId } of listeners) {
-        if (backendNodeId === undefined || !isClickEvent(type)) continue;
-        events.set(backendNodeId, (events.get(backendNodeId) ?? new Set()).add(type));
-      }
-      const targets: ClickTarget[] = [];
-      for (const [backendNodeId, types] of events) {
-        const { object } = await session.send('DOM.resolveNode', {
-          backendNodeId,
-          executionContextId: world.contextId,
-        });
-        if (object.objectId === undefined) continue;
-        const { result } = await session.send('Runtime.callFunctionOn', {
-          objectId: object.objectId,
-          functionDeclaration: CLASSIFY_FUNCTION,
-          arguments: [{ value: [...reached] }],
-          returnByValue: true,
-        });
-        const classified = classifiedSchema.parse(result.value);
-        if (classified === null) continue;
-        targets.push({ ...classified, events: CLICK_EVENTS.filter((type) => types.has(type)) });
-      }
-      return targets;
-    },
+    clickTargets: targets.clickTargets,
+    relations: targets.relations,
     async coverage(key) {
       return coverageSchema.parse(await world.evaluate(coverageScript(key)));
     },

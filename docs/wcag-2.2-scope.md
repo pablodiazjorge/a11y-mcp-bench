@@ -79,8 +79,8 @@ axe-core decides the first six criteria. The rules listed for each are those tha
 ### 2.1.1 Keyboard (A)
 
 - **Requires:** everything on the page can be done with a keyboard.
-- **Own check (a heuristic):** an element with a listener of click or pointer events that the walk with Tab does not reach, nor any ancestor or descendant of it ([ADR 0007](adr/0007-keyboard-checks.md)).
-- **Manual:** functions that the heuristic cannot see, such as a menu that opens only on hover or a widget that needs arrow keys.
+- **Own check (a heuristic):** an element that a click acts on, through a listener of click or pointer events or through the browser itself (a link, a button, a form control, the summary of a details element or an editable element), that the walk with Tab does not reach, nor any ancestor or descendant of it. Listeners are read once the walk ends; the elements that the browser activates are read at load too, so that one in a dialog that Escape removes still counts. A link, a button or another control of those kinds, with a listener or not, does not count when no click reaches it, with `pointer-events: none`, or when it is hidden from assistive technologies with `aria-hidden="true"`. Members of a group that Tab enters once, such as a toolbar, a grid or radio buttons with the same name and form, count as reached with the group. Behind a trap, no element after it gives a finding, and 2.1.1 stays in `notChecked` ([ADR 0007](adr/0007-keyboard-checks.md), [ADR 0012](adr/0012-keyboard-checks-amended.md)).
+- **Manual:** functions that the heuristic cannot see, such as a menu that opens only on hover or a widget that needs arrow keys; and whether a control out of the Tab order is so on purpose, because another control does its job.
 - **axe-core:** version 4.14.0 also tags three of its default rules with 2.1.1: `frame-focusable-content`, `scrollable-region-focusable` and `server-side-image-map`. `audit_route` runs them and reports them as the automatic part of 2.1.1, under 2.1.1 alone: `scrollable-region-focusable` also carries 2.1.3, at level AAA, which a finding does not list.
 
 ### 2.1.2 No Keyboard Trap (A)
@@ -92,13 +92,13 @@ axe-core decides the first six criteria. The rules listed for each are those tha
 ### 2.4.3 Focus Order (A)
 
 - **Requires:** keyboard focus moves through the page in an order that keeps its meaning and lets it be used.
-- **Own check (a heuristic):** back jumps, where the next stop of Tab is above in the same column, or to the left in the same row ([ADR 0007](adr/0007-keyboard-checks.md)).
+- **Own check (a heuristic):** back jumps, where the next stop of Tab is above in the same column, or to the left in the same row; each finding also gives the stop that the jump comes from ([ADR 0007](adr/0007-keyboard-checks.md), [ADR 0012](adr/0012-keyboard-checks-amended.md)).
 - **Manual:** whether an order makes sense for the content, which no comparison of positions can decide.
 
 ### 2.4.7 Focus Visible (AA)
 
 - **Requires:** any part of the page that works with a keyboard shows when it has the keyboard focus.
-- **Own check:** when Tab gives an element focus, at least one pixel of its rectangle plus 12 px changes, compared with the page at load, once the page's animations end ([ADR 0007](adr/0007-keyboard-checks.md)).
+- **Own check:** when Tab gives an element focus, at least one pixel of its rectangle plus 12 px changes, compared with the page at load, once the page's animations end, leaving out what appeared or moved between the two captures, such as an error that shows when focus leaves a field ([ADR 0007](adr/0007-keyboard-checks.md), [ADR 0012](adr/0012-keyboard-checks-amended.md)).
 - **Manual:** an indicator drawn more than 12 px from the element; whether a small change, such as the selected text of a field, is visible enough to count; and an empty field whose only indicator is the text cursor, which the check hides.
 
 ### 2.4.11 Focus Not Obscured (Minimum) (AA)

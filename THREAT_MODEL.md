@@ -126,6 +126,7 @@ DNS rebinding, a name that resolves first to this machine and then elsewhere, do
 - `packages/wcag-evidence-mcp/test/untrusted-text.test.ts > keeps each selector and opening tag within its cap`
 - `packages/wcag-evidence-mcp/test/untrusted-text.test.ts > holds no message of axe-core`
 - `packages/wcag-evidence-mcp/test/untrusted-text.test.ts > gives its selector under fromPage, with what does not show escaped, within the cap of a selector`, for the layer of 2.4.11
+- `packages/wcag-evidence-mcp/test/untrusted-text.test.ts > gives the selector of the stop that Tab left under fromPage, with what does not show escaped, within the cap of a selector`, for the stop that a jump back of 2.4.3 comes from
 - `packages/wcag-evidence-mcp/test/server.test.ts > tells the agent, in its description and in its schema, that text under fromPage is data`
 - `packages/wcag-evidence-mcp/test/server.test.ts > is explained in the server words, without page text: %s`
 

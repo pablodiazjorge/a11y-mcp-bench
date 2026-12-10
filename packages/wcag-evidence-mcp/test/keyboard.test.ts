@@ -9,6 +9,7 @@ import type {
   FocusStop,
   Frame,
   KeyboardDriver,
+  TargetRelations,
   WalkKey,
 } from '../src/core/browser.ts';
 import { walkKeyboard } from '../src/core/keyboard.ts';
@@ -30,7 +31,18 @@ interface Script {
   readonly elements: Record<number, Element>;
   /** The element that `key` moves focus to, from the focused one (null for the body). */
   next(from: number | null, key: WalkKey): number | null;
-  readonly targets?: readonly ClickTarget[];
+  /** The click targets, at load (before the first key) and once the walk ends. */
+  targets?(atLoad: boolean): readonly ClickTarget[];
+  /** What the walk reached around a target, when not nothing, read once the walk ends. */
+  readonly relations?: Readonly<Record<number, Partial<TargetRelations>>>;
+  /**
+   * The elements whose error message, an element of key 100 more, shows once focus has left them:
+   * in `errorBox` of the element's box in the viewport, by default 6 rows from 2 px below it.
+   */
+  readonly errors?: readonly number[];
+  errorBox?(box: Box): Box;
+  /** The elements that are related, as ancestors or descendants, to each element. */
+  readonly family?: Readonly<Record<number, readonly number[]>>;
   /** What lies over the focused element, once `key` gave it focus; nothing by default. */
   coverage?(focused: number, key: WalkKey | undefined): Coverage | null;
 }
@@ -40,22 +52,33 @@ function simulated(script: Script): KeyboardDriver & { readonly pressed: WalkKey
   let focused: number | null = null;
   let scrollY = 0;
   const pressed: WalkKey[] = [];
+  const left = new Set<number>();
+  const inViewport = (key: number): Box => {
+    const { box } = script.elements[key] ?? { box: { x: 0, y: 0, width: 0, height: 0 } };
+    return { ...box, y: box.y - scrollY };
+  };
+  // The error messages that show now, in the viewport.
+  const errors = (): { key: number; box: Box }[] =>
+    (script.errors ?? [])
+      .filter((key) => left.has(key))
+      .map((key) => {
+        const { x, y, width, height } = inViewport(key);
+        const below = { x, y: y + height + 2, width, height: 6 };
+        return { key: key + 100, box: script.errorBox?.({ x, y, width, height }) ?? below };
+      });
   const frame = (): Frame => {
     const data = new Uint8Array(SIZE * SIZE * 4).fill(255);
-    const element = focused === null ? undefined : script.elements[focused];
-    if (element?.indicator === true) {
-      const { x, y, width, height } = element.box;
-      for (let row = y - scrollY; row < y - scrollY + height; row++) {
+    const paint = ({ x, y, width, height }: Box): void => {
+      for (let row = y; row < y + height; row++) {
         for (let column = x; column < x + width; column++) {
           if (row >= 0 && row < SIZE) data[(row * SIZE + column) * 4] = 0;
         }
       }
-    }
+    };
+    const element = focused === null ? undefined : script.elements[focused];
+    if (element?.indicator === true && focused !== null) paint(inViewport(focused));
+    for (const error of errors()) paint(error.box);
     return { width: SIZE, height: SIZE, data };
-  };
-  const inViewport = (key: number): Box => {
-    const { box } = script.elements[key] ?? { box: { x: 0, y: 0, width: 0, height: 0 } };
-    return { ...box, y: box.y - scrollY };
   };
   return {
     pressed,
@@ -68,7 +91,9 @@ function simulated(script: Script): KeyboardDriver & { readonly pressed: WalkKey
       ),
     press: (key) => {
       pressed.push(key);
+      const from = focused;
       focused = script.next(focused, key);
+      if (from !== null && from !== focused) left.add(from);
       scrollY = focused === null ? scrollY : (script.elements[focused]?.scrollY ?? 0);
       return Promise.resolve();
     },
@@ -83,8 +108,33 @@ function simulated(script: Script): KeyboardDriver & { readonly pressed: WalkKey
       }),
     where: (key) => Promise.resolve({ box: inViewport(key), scrollX: 0, scrollY }),
     capture: () => Promise.resolve(frame()),
+    boxes: () =>
+      Promise.resolve([
+        ...Object.keys(script.elements).map((key) => ({
+          key: Number(key),
+          box: inViewport(Number(key)),
+        })),
+        ...errors(),
+      ]),
+    related: (key, others) =>
+      Promise.resolve(
+        others.filter((other) => other === key || (script.family?.[key] ?? []).includes(other)),
+      ),
     styles: () => Promise.resolve({}),
-    clickTargets: () => Promise.resolve(script.targets ?? []),
+    clickTargets: () => Promise.resolve(script.targets?.(pressed.length === 0) ?? []),
+    relations: (keys) =>
+      Promise.resolve(
+        keys.map((key) => ({
+          key,
+          connected: true,
+          reached: false,
+          ancestorReached: false,
+          descendantReached: false,
+          groupReached: false,
+          labelOfReached: false,
+          ...script.relations?.[key],
+        })),
+      ),
     coverage: (key) =>
       Promise.resolve(
         script.coverage?.(key, pressed.at(-1)) ?? {
@@ -156,6 +206,7 @@ describe('walkKeyboard', () => {
           reference: 'load',
           margin: 12,
           changedPixels: 0,
+          leftOutPixels: 0,
           threshold: 10,
           changedProperties: [],
         },
@@ -314,7 +365,7 @@ describe('walkKeyboard', () => {
     expect(notChecked).toStrictEqual([]);
   });
 
-  it('reports a jump back, at the element it reaches', async () => {
+  it('reports a jump back, at the element it reaches, with the stop it comes from', async () => {
     const { findings } = await walked(
       {
         elements: {
@@ -330,7 +381,18 @@ describe('walkKeyboard', () => {
     expect(
       findings.map(({ rule, selector, measurement }) => [rule, selector, measurement]),
     ).toStrictEqual([
-      ['focus-order', '#e3', { kind: 'focus-order', upPx: 40, leftPx: 0, inversions: 1, pairs: 3 }],
+      [
+        'focus-order',
+        '#e3',
+        {
+          kind: 'focus-order',
+          upPx: 40,
+          leftPx: 0,
+          inversions: 1,
+          pairs: 3,
+          from: { selector: '#e2' },
+        },
+      ],
     ]);
   });
 
@@ -351,62 +413,189 @@ describe('walkKeyboard', () => {
     expect(
       findings.map(({ rule, selector, measurement }) => [rule, selector, measurement]),
     ).toStrictEqual([
-      ['focus-order', '#e3', { kind: 'focus-order', upPx: 40, leftPx: 0, inversions: 1, pairs: 6 }],
+      [
+        'focus-order',
+        '#e3',
+        {
+          kind: 'focus-order',
+          upPx: 40,
+          leftPx: 0,
+          inversions: 1,
+          pairs: 6,
+          from: { selector: '#e4' },
+        },
+      ],
     ]);
   });
 
-  it('reports a clicked element that Tab reaches neither on it nor around it', async () => {
-    const target = (key: number, overrides: Partial<ClickTarget>): ClickTarget => ({
-      key,
-      events: ['click'],
-      reached: false,
-      ancestorReached: false,
-      descendantReached: false,
-      groupReached: false,
-      labelOfReached: false,
-      rendered: true,
-      inFrame: false,
-      ...overrides,
-    });
+  const target = (key: number, overrides: Partial<ClickTarget> = {}): ClickTarget => ({
+    key,
+    events: ['click'],
+    native: false,
+    rendered: true,
+    inFrame: false,
+    ...overrides,
+  });
+  const missed = (events: ClickTarget['events'], native = false) => ({
+    kind: 'click-not-reachable',
+    events,
+    native,
+    reached: false,
+    ancestorReached: false,
+    descendantReached: false,
+  });
+
+  it('reports a target that Tab reaches neither on it nor around it, by a listener or natively', async () => {
     const { findings } = await walked(
       {
         elements: { 1: { box: box(10), indicator: true } },
         next: inOrder([1]),
-        targets: [
-          target(5, {}),
-          target(6, { groupReached: true }),
-          target(7, { labelOfReached: true }),
+        targets: () => [
+          target(5),
+          target(6),
+          target(7),
           target(8, { rendered: false }),
           target(9, { inFrame: true }),
-          target(10, { descendantReached: true }),
+          target(10),
           target(11, { events: ['mousedown', 'touchend'] }),
+          target(12, { events: [], native: true }),
         ],
+        relations: {
+          6: { groupReached: true },
+          7: { labelOfReached: true },
+          10: { descendantReached: true },
+        },
       },
       ['2.1.1'],
     );
 
     expect(findings.map(({ selector, measurement }) => [selector, measurement])).toStrictEqual([
-      [
-        '#e5',
-        {
-          kind: 'click-not-reachable',
-          events: ['click'],
-          reached: false,
-          ancestorReached: false,
-          descendantReached: false,
-        },
-      ],
-      [
-        '#e11',
-        {
-          kind: 'click-not-reachable',
-          events: ['mousedown', 'touchend'],
-          reached: false,
-          ancestorReached: false,
-          descendantReached: false,
-        },
-      ],
+      ['#e5', missed(['click'])],
+      ['#e11', missed(['mousedown', 'touchend'])],
+      ['#e12', missed([], true)],
     ]);
+  });
+
+  // At load, a link of a dialog, 20, a button that becomes disabled, 21, and the dialog's backdrop,
+  // 22, with a click listener alone. Once the walk ends, 20 and 22 are gone, and 21 is no target.
+  const atLoadOnly = {
+    targets: (atLoad: boolean) =>
+      atLoad
+        ? [target(20, { events: [], native: true }), target(21, { native: true }), target(22)]
+        : [],
+    relations: { 20: { connected: false }, 22: { connected: false } },
+  };
+  const stops = Object.fromEntries(
+    [1, 2, 3].map((key) => [key, { box: box(key * 40 - 30), indicator: true }]),
+  );
+
+  it('judges a native target that Escape removed by what it read at load, and one still there as it is now', async () => {
+    // Tab goes round 1 and 2 until Escape closes the dialog, and then on to 3. The backdrop is read
+    // once the walk ends only, when it is gone.
+    let open = true;
+    const next: Script['next'] = (from, key) => {
+      if (key === 'Escape') {
+        open = false;
+        return from;
+      }
+      if (from === 2 && open && key === 'Tab') return 1;
+      return inOrder([1, 2, 3])(from, key);
+    };
+    const { findings, pressed } = await walked({ elements: stops, next, ...atLoadOnly }, ['2.1.1']);
+
+    expect(pressed).toContain('Escape');
+    expect(findings.map(({ selector, measurement }) => [selector, measurement])).toStrictEqual([
+      ['#e20', missed([], true)],
+    ]);
+  });
+
+  it('counts no target that the page removed while the walk pressed no Escape, as a node that it replaced', async () => {
+    const { findings, pressed } = await walked(
+      { elements: stops, next: inOrder([1, 2, 3]), ...atLoadOnly },
+      ['2.1.1'],
+    );
+
+    expect(pressed).not.toContain('Escape');
+    expect(findings).toStrictEqual([]);
+  });
+
+  it('gives no finding behind a trap for a target after its first stop in document order', async () => {
+    // Tab goes 1, then round 5 and 6, which Escape does not break. 3 comes before the trap in the
+    // document and 8 after it.
+    const next: Script['next'] = (from, key) => {
+      if (key === 'Escape') return from;
+      if (key === 'Shift+Tab') return from === 6 ? 5 : 6;
+      return from === null ? 1 : from === 1 ? 5 : from === 5 ? 6 : 5;
+    };
+    const { findings, notChecked } = await walked(
+      {
+        elements: Object.fromEntries(
+          [1, 5, 6].map((key) => [key, { box: box(key * 20), indicator: true }]),
+        ),
+        next,
+        targets: () => [target(3), target(8)],
+      },
+      ['2.1.1'],
+    );
+
+    expect(notChecked).toStrictEqual(['2.1.1']);
+    expect(findings.map(({ selector }) => selector)).toStrictEqual(['#e3']);
+  });
+
+  it('leaves out of 2.4.7 an error that shows when focus leaves a field, and reports the field', async () => {
+    // 2 is below the viewport at load, so it is compared with the page once focus has left it, when
+    // its error shows within the margin; 3, focused then, has an indicator of its own.
+    const elements = {
+      1: { box: box(10), indicator: true },
+      2: { box: box(300), indicator: false, scrollY: 150 },
+      3: { box: box(340), indicator: true, scrollY: 150 },
+    };
+    const before = await walked({ elements, next: inOrder([1, 2, 3]), errors: [2], family: {} }, [
+      '2.4.7',
+    ]);
+    const kept = await walked(
+      { elements, next: inOrder([1, 2, 3]), errors: [2], family: { 2: [102] } },
+      ['2.4.7'],
+    );
+
+    expect(
+      before.findings.map(({ selector, measurement }) => [
+        selector,
+        measurement.kind === 'focus-visible' && [
+          measurement.reference,
+          measurement.changedPixels,
+          measurement.leftOutPixels,
+        ],
+      ]),
+    ).toStrictEqual([['#e2', ['leave', 0, 40 * 6]]]);
+    // An error that is part of the field, as a descendant, is not left out, and passes it.
+    expect(kept.findings).toStrictEqual([]);
+  });
+
+  it('cannot check 2.4.7 for an element whose whole area was left out', async () => {
+    // The error of 2 covers the whole area that 2.4.7 compares, the element and its margin.
+    const elements = {
+      1: { box: box(10), indicator: true },
+      2: { box: box(300), indicator: false, scrollY: 150 },
+      3: { box: box(340), indicator: true, scrollY: 150 },
+    };
+    const { findings, notChecked } = await walked(
+      {
+        elements,
+        next: inOrder([1, 2, 3]),
+        errors: [2],
+        errorBox: ({ x, y, width, height }) => ({
+          x: x - 12,
+          y: y - 12,
+          width: width + 24,
+          height: height + 24,
+        }),
+      },
+      ['2.4.7'],
+    );
+
+    expect(findings).toStrictEqual([]);
+    expect(notChecked).toStrictEqual(['2.4.7']);
   });
 
   it('walks both directions whatever is asked for, but captures nothing without 2.4.7', async () => {

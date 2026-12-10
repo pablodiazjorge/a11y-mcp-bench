@@ -99,7 +99,7 @@ export const CRITERIA: readonly Criterion[] = z.array(criterionSchema).parse([
     decidedBy: 'axe-core-and-heuristic',
     class: 'semi-automatic',
     manual:
-      'Functions that the heuristic cannot see, such as a menu that opens only on hover or a widget that needs arrow keys.',
+      'Functions that the heuristic cannot see, such as a menu that opens only on hover or a widget that needs arrow keys; and whether a control out of the Tab order is so on purpose, because another control does its job.',
   },
   {
     id: '2.1.2',
