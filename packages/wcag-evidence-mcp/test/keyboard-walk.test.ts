@@ -606,6 +606,34 @@ describe('2.1.1 Keyboard', { timeout: TIMEOUT_MS }, () => {
     ]);
   });
 
+  // The listeners are read in the page's own world, from its `document`, which a script cannot
+  // replace. A script can replace the paths that lead to it there: each is a trap that, once read,
+  // marks an element of a finding, which its opening tag then shows. The traps come after the
+  // page's own script, which reads `document.body`.
+  it('reads the listeners through no path that the page can replace', async () => {
+    const traps = `<script>
+      const marked = document.getElementById('mouse-listener');
+      const mark = (path) => marked.setAttribute('data-trap', path);
+      for (const name of ['self', 'frames', 'globalThis']) {
+        Object.defineProperty(window, name, { configurable: true, get: () => { mark(name); return window; } });
+      }
+      for (const name of ['defaultView', 'documentElement', 'body']) {
+        const read = Object.getOwnPropertyDescriptor(Document.prototype, name).get;
+        Object.defineProperty(Document.prototype, name, { configurable: true, get() { mark(name); return read.call(this); } });
+      }
+      Object.defineProperty(Object.prototype, 'document', { configurable: true, get() { mark('Object.prototype'); return undefined; } });
+    </script></body>`;
+    site.page('/trapped-clicks', fixture('clicks.html').replace('</body>', traps));
+
+    const clean = await audited('/clicks.html', ['2.1.1']);
+    const trapped = await audited('/trapped-clicks', ['2.1.1']);
+
+    const view = (output: AuditOutput) => output.findings.map(({ location }) => location.fromPage);
+    expect(JSON.stringify(view(trapped))).not.toContain('data-trap');
+    expect(view(trapped)).toStrictEqual(view(clean));
+    expect(selectors(trapped, 'click-not-reachable')).toContain('#mouse-listener');
+  });
+
   it('reads the native targets at load too: the link of a dialog that Escape closed, not its backdrop', async () => {
     const output = await audited('/backdrop.html', ['2.1.1']);
 

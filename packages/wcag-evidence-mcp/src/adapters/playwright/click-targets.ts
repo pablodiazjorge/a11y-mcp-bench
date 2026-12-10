@@ -211,14 +211,17 @@ export function createClickTargets(
   session: CDPSession,
   world: { readonly evaluate: (script: string) => Promise<unknown>; readonly contextId: number },
 ): Pick<KeyboardDriver, 'clickTargets' | 'relations'> {
-  // The click events that the page listens to, by element. With `pierce`, the listeners of the
-  // page's own world show from the isolated one, frames and shadow roots included.
+  // The click events that the page listens to, by element, frames and shadow roots included
+  // (`pierce`). They are read from the page's own world, whose scripts add them. Read from the
+  // isolated one after the steps of 2.4.7, they crashed the page's renderer: on 2026-12-10, on
+  // Windows with Chrome Headless Shell 159.0.8154.6, 8 of 20 cores kept busy and 44 walks of
+  // `/clicks.html` at once in 4 browsers, the renderer crashed in 126 of 132 walks with all twelve
+  // criteria, and in 27 and 38 of 44 with 2.1.1 and 2.4.7 alone. Read from the page's world, in
+  // none of 132 walks of each. Reading `document` there runs none of the page's code, since a
+  // script cannot replace it.
   const clickListeners = async (): Promise<Map<ElementKey, Set<ClickEvent>>> => {
     const found = new Map<ElementKey, Set<ClickEvent>>();
-    const document = await session.send('Runtime.evaluate', {
-      expression: 'document',
-      contextId: world.contextId,
-    });
+    const document = await session.send('Runtime.evaluate', { expression: 'document' });
     const objectId = document.result.objectId;
     if (objectId === undefined) return found;
     const { listeners } = listenersSchema.parse(
