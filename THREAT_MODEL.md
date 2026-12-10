@@ -167,7 +167,7 @@ DNS rebinding, a name that resolves first to this machine and then elsewhere, do
 
 **Threat.** A page, or a URL, keeps a call running, fills the output, or makes the server use memory without bound.
 
-**Mitigation:** time limits (30 s for Chromium to start and for a page to load, 10 s to settle, 2 minutes for a whole call, the walk included); a cap of 20,000 characters on the output ([ADR 0004](docs/adr/0004-server-architecture.md)); limits on what is read from the page; the walk's cap of twice the tabbable elements plus 6 in each direction; the PNG decoder's refusal of data larger than its image; Chromium started again after a crash; and a visit that ends as soon as its page crashes, since a crashed renderer answers no more calls, instead of waiting for the visit's limit.
+**Mitigation:** time limits (30 s for Chromium to start and for a page to load, 10 s to settle, 2 minutes for a whole call, the walk included); a cap of 20,000 characters on the output ([ADR 0004](docs/adr/0004-server-architecture.md)); limits on what is read from the page; the walk's cap of twice the tabbable elements plus 6 in each direction; the PNG decoder's refusal of data larger than its image; Chromium started again after a crash.
 
 **Tests:**
 
@@ -182,10 +182,9 @@ DNS rebinding, a name that resolves first to this machine and then elsewhere, do
 - `packages/wcag-evidence-mcp/test/png.test.ts > refuses data that inflates to more than the image holds`
 - `packages/wcag-evidence-mcp/test/playwright-lifecycle.test.ts > starts again on the next visit after it crashed`
 - `packages/wcag-evidence-mcp/test/playwright-lifecycle.test.ts > reports a browser that closes during the visit, which is not the caller failing`
-- `packages/wcag-evidence-mcp/test/playwright-lifecycle.test.ts > reports a page that crashes during the visit at once, not at the limit of the visit`
 - `packages/wcag-evidence-mcp/test/stdio.test.ts > exits with 1 when a fatal transport error stops it while stdin is still open`, for a line longer than the SDK reads
 
-**What remains.** A call can take its full 2 minutes, and the walk's time grows with the page: past about 850 elements that Tab reaches, the keyboard criteria go to `notChecked` ([architecture](docs/architecture.md#the-keyboard-walk)). A page that crashes during the audit of axe-core fails the call with `browser-unavailable`, as when the browser closes: its `message` says that the page crashed, and the text that the agent reads says that the browser is not available.
+**What remains.** A call can take its full 2 minutes, and the walk's time grows with the page: past about 850 elements that Tab reaches, the keyboard criteria go to `notChecked` ([architecture](docs/architecture.md#the-keyboard-walk)).
 
 ### Side effects of an audit
 

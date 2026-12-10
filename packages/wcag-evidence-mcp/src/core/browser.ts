@@ -270,9 +270,8 @@ export type VisitFailure =
   /** The page did not load in time, or the whole visit took too long. */
   | { readonly reason: 'timeout' }
   /**
-   * The browser could not be started, was closed, or closed or crashed during the visit, or the
-   * page's renderer crashed. `sandbox` is there when the browser could not start in its sandbox,
-   * which the system does not allow (ADR 0008).
+   * The browser could not be started, was closed, or closed or crashed during the visit. `sandbox`
+   * is there when it could not start in its sandbox, which the system does not allow (ADR 0008).
    */
   | { readonly reason: 'browser-unavailable'; readonly message: string; readonly sandbox?: true };
 

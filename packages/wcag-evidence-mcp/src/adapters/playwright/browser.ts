@@ -295,30 +295,15 @@ export function createPlaywrightBrowser(options: PlaywrightBrowserOptions): Brow
         const gone = contextGone.then(() => true);
         return within(Promise.race([answered, gone, expired.then(() => false)]), CLOSING_MS, false);
       };
-      // A page whose renderer crashed answers no more calls of the DevTools Protocol, so the visit
-      // would otherwise wait for its limit: it ends at the crash instead.
-      let pageCrashed = false;
-      const crashed = new Promise<'crashed'>((resolve) => {
-        context.on('page', (page) =>
-          page.once('crash', () => {
-            pageCrashed = true;
-            resolve('crashed');
-          }),
-        );
-      });
       try {
-        const page = await Promise.race([open(context, asked.url, deadline), expired, crashed]);
+        const page = await Promise.race([open(context, asked.url, deadline), expired]);
         if (page === 'expired' || timedOut) return failed({ reason: 'timeout' });
-        if (page === 'crashed') return closedDuringVisit('the page crashed');
         if (!page.ok) return (await browserGone()) ? closedDuringVisit() : page;
-        const used = use(page.value).then((value) => ({ value }));
-        const outcome = await Promise.race([used, expired, crashed]);
+        const outcome = await Promise.race([use(page.value).then((value) => ({ value })), expired]);
         if (outcome === 'expired') return failed({ reason: 'timeout' });
-        if (outcome === 'crashed') return closedDuringVisit('the page crashed');
         return { ok: true, value: outcome.value };
       } catch (error) {
         if (timedOut) return failed({ reason: 'timeout' });
-        if (pageCrashed) return closedDuringVisit('the page crashed');
         if (error instanceof PageNavigated) return failed({ reason: 'navigated' });
         if (await browserGone()) return closedDuringVisit();
         throw error;
@@ -507,8 +492,8 @@ async function within<T, F>(promise: Promise<T>, ms: number, fallback: F): Promi
   }
 }
 
-function closedDuringVisit(what = 'the browser closed'): Visit<never> {
-  return failed({ reason: 'browser-unavailable', message: `${what} during the visit` });
+function closedDuringVisit(): Visit<never> {
+  return failed({ reason: 'browser-unavailable', message: 'the browser closed during the visit' });
 }
 
 function refusedHop(hop: { readonly url: string; readonly reason: UrlRejection }): Visit<never> {
