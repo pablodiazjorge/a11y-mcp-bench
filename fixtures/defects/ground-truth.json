@@ -16,7 +16,7 @@
   },
   "hiddenSuite": {
     "fixtures/shop-e2e/package.json": "9781f32bedaf9f278202e2bb2068a4b6ec76b9076fffcf453c89bf323b5d7d64",
-    "fixtures/shop-e2e/support/keyboard.ts": "adb87bde66daa0be799411a2a1cd26cd56facf2096b2cbabd16af56b0f0eff15",
+    "fixtures/shop-e2e/support/keyboard.ts": "6b42920c565ba90be9f0a98954f5fb596e8225d7583b5c3b43c0e7d67ba28d63",
     "fixtures/shop-e2e/support/names.test.ts": "0252deef748c6a0a67de2cba64ec004e6cf2f686e490a834f157e919a8ec3beb",
     "fixtures/shop-e2e/support/names.ts": "1a12ea08d8d6b7c7a3877ad8f05b8b32630ae38c6a1ca7c5bb01d04dee267a49",
     "fixtures/shop-e2e/support/shop.ts": "3de228f136094ac4d254763a67ebe8e797eecf2985c44a04b47cdf94022099fe",

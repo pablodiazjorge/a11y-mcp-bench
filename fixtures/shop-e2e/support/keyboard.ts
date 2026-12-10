@@ -85,15 +85,18 @@ async function settleFocus(page: Page): Promise<void> {
 /**
  * Expects the focused element in sight once the page stays put: some part of it in the viewport,
  * since 2.4.11 asks only that it not be entirely hidden, and nothing that hides it entirely: at
- * least one point of a grid of 5 by 5 over its part in the viewport hits the element or something
- * inside it, and no painting layer covers that part. The two fail with their own messages, since
- * each points to a different fix: content over the element, or a scroll that left it off screen.
+ * least one point of a grid of 5 by 5 over its part in the viewport, with a line of points near
+ * each edge, hits the element or something inside it, and no painting layer covers that part. The
+ * two fail with their own messages, since each points to a different fix: content over the
+ * element, or a scroll that left it off screen.
  *
  * The layers are the elements positioned `fixed`, `sticky` or `absolute` that paint, other than
  * the element, what it holds and what holds it, and that no point shows beneath it. Together,
- * their rectangles must cover every cell of a grid of 10 by 10 over the element's part in the
- * viewport. They catch what the points pass through, as a bar with `pointer-events: none`. Both
- * grids have the sizes of the server's check of 2.4.11 (ADR 0007).
+ * their rectangles must cover every point of a grid of 10 by 10 over the element's part in the
+ * viewport, with a line of points near each edge. They catch what the points pass through, as a
+ * bar with `pointer-events: none`. Both grids are those of the server's check of 2.4.11 (ADRs 0007
+ * and 0013): the points on the outermost whole line of pixels at each edge see a strip of the
+ * element that shows along an edge.
  */
 export async function expectNotHidden(page: Page, step: string): Promise<void> {
   await settleFocus(page);
@@ -101,27 +104,40 @@ export async function expectNotHidden(page: Page, step: string): Promise<void> {
     const element = document.activeElement;
     if (element === null || element === document.body) return { inView: true, cover: null };
     const box = element.getBoundingClientRect();
+    // The viewport as the server reads it, so that both clip the element at the same place.
+    const viewport = window.visualViewport ?? { width: innerWidth, height: innerHeight };
     const left = Math.max(box.left, 0);
     const top = Math.max(box.top, 0);
-    const right = Math.min(box.right, innerWidth);
-    const bottom = Math.min(box.bottom, innerHeight);
+    const right = Math.min(box.right, viewport.width);
+    const bottom = Math.min(box.bottom, viewport.height);
     if (right <= left || bottom <= top) return { inView: false, cover: null };
     const own = (node: Element) =>
       node === element || element.contains(node) || node.contains(element);
     const name = (node: Element) =>
       `${node.tagName.toLowerCase()}.${node.getAttribute('class') ?? ''}`;
+    // The points of a grid along one side: `count` at the centers of equal steps, and one on the
+    // outermost whole line of pixels at each edge, as the server puts them (`gridLine` in its core,
+    // whose tests check that this copy has the same body).
+    const gridLine = (start: number, end: number, count: number) => {
+      const size = end - start;
+      const steps = Array.from(
+        { length: count },
+        (_, index) => start + (size * (index + 0.5)) / count,
+      );
+      const middle = start + size / 2;
+      const first = Math.ceil(start);
+      const last = Math.floor(end) - 1;
+      return first <= last ? [first, ...steps, last] : [middle, ...steps, middle];
+    };
 
     // The points: the element on top at one of them is enough. What a point shows beneath the
     // element, such as a positioned background, is no layer over it.
     let shown = false;
     let over = '';
     const beneath = new Set<Element>();
-    for (let column = 0; column < 5; column += 1) {
-      for (let row = 0; row < 5; row += 1) {
-        const stack = document.elementsFromPoint(
-          left + ((column + 0.5) * (right - left)) / 5,
-          top + ((row + 0.5) * (bottom - top)) / 5,
-        );
+    for (const x of gridLine(left, right, 5)) {
+      for (const y of gridLine(top, bottom, 5)) {
+        const stack = document.elementsFromPoint(x, y);
         const at = stack.findIndex(own);
         if (at >= 0) for (const node of stack.slice(at + 1)) beneath.add(node);
         const first = stack[0];
@@ -174,10 +190,10 @@ export async function expectNotHidden(page: Page, step: string): Promise<void> {
     }
     let covered = 0;
     let first = '';
-    for (let column = 0; column < 10; column += 1) {
-      for (let row = 0; row < 10; row += 1) {
-        const x = left + ((column + 0.5) * (right - left)) / 10;
-        const y = top + ((row + 0.5) * (bottom - top)) / 10;
+    const columns = gridLine(left, right, 10);
+    const rows = gridLine(top, bottom, 10);
+    for (const x of columns) {
+      for (const y of rows) {
         const on = layers.find(
           ({ box: layer }) =>
             x >= layer.left && x < layer.right && y >= layer.top && y < layer.bottom,
@@ -188,7 +204,10 @@ export async function expectNotHidden(page: Page, step: string): Promise<void> {
         }
       }
     }
-    return { inView: true, cover: covered === 100 ? `under ${first}` : null };
+    return {
+      inView: true,
+      cover: covered === columns.length * rows.length ? `under ${first}` : null,
+    };
   });
   expect(seen.inView, `${step}: the focused element has left the viewport`).toBe(true);
   expect(seen.cover, `${step}: focus is hidden`).toBeNull();

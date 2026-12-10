@@ -423,9 +423,9 @@ describe.concurrent('2.4.11 Focus Not Obscured (Minimum)', { timeout: TIMEOUT_MS
     expect(hidden(output)).toStrictEqual(
       ['full', 'through', 'semi', 'faded'].map((id) => [`#${id}`, 'forward backward', `#c-${id}`]),
     );
-    expect(measurementOf(output, '#full')).toMatchObject({ points: 25, pointsOnElement: 0 });
+    expect(measurementOf(output, '#full')).toMatchObject({ points: 49, pointsOnElement: 0 });
     // The points pass through a layer with pointer-events: none; its rectangle decides.
-    expect(measurementOf(output, '#through')).toMatchObject({ points: 25, pointsOnElement: 25 });
+    expect(measurementOf(output, '#through')).toMatchObject({ points: 49, pointsOnElement: 49 });
   });
 
   it('gives no verdict for a link that stays off screen, a skip link that shows or an element with no area', async () => {
@@ -460,22 +460,30 @@ describe.concurrent('2.4.11 Focus Not Obscured (Minimum)', { timeout: TIMEOUT_MS
     expect(hidden(output)).toStrictEqual([['#under', 'forward backward', '#wrap']]);
   });
 
-  // Today's behavior, a limit that docs/wcag-2.2-scope.md names: the rows of points sit at a tenth,
-  // three tenths and so on of the height, 4 px from the edges of a button 40 px tall, so a strip of
-  // 1 px that shows below the header falls between them, and a strip of 5 px holds the last row.
-  it('counts as entirely hidden a button that shows a strip of 1 px between the points, and not one that shows 5 px', async () => {
+  // A strip of 1 px that shows along an edge, below a header, above a footer or beside a panel,
+  // holds the points near that edge, which the grids gained (ADR 0013): the button is partly
+  // hidden. Between the points of the trial of ADR 0007, 4 px in from the edges, the strip counted
+  // as hidden. The button from 41.5 to 81.5 px shows from 80 px, above another button: the point at
+  // its bottom edge tests the line from 80 to 81, and one at 81 would test the button below. A
+  // button under the header is still hidden entirely.
+  it('counts as partly hidden a button that shows a strip of 1 px along any edge, and as entirely hidden one under the header', async () => {
     const button = (id: string, top: number, left: number) =>
       `<button id="${id}" style="position: absolute; top: ${String(top)}px; left: ${String(left)}px; width: 120px; height: 40px">${id}</button>`;
+    const layer = (id: string, place: string) =>
+      `<div id="${id}" style="position: fixed; ${place}; background: #234; z-index: 10"></div>`;
     site.page(
       '/strips',
       `<!doctype html><html lang="en"><title>Strips</title><body style="margin: 0">
-      <div id="top" style="position: fixed; top: 0; left: 0; right: 0; height: 80px; background: #234; z-index: 10"></div>
-      ${button('sliver', 41, 16)}${button('strip', 45, 200)}</body></html>`,
+      ${layer('top', 'top: 0; left: 0; width: 380px; height: 80px')}
+      ${layer('bottom', 'bottom: 0; left: 0; width: 380px; height: 80px')}
+      ${layer('side', 'top: 100px; left: 400px; width: 200px; height: 300px')}
+      ${button('under', 20, 16)}${button('below-header', 41, 16)}${button('above-footer', 719, 16)}${button('beside-panel', 200, 399)}
+      ${button('fraction', 41.5, 200)}${button('after-fraction', 81.5, 200)}</body></html>`,
     );
 
     const output = await audited('/strips', ['2.4.11']);
 
-    expect(hidden(output)).toStrictEqual([['#sliver', 'forward backward', '#top']]);
+    expect(hidden(output)).toStrictEqual([['#under', 'forward backward', '#top']]);
   });
 
   it('sees the checkboxes of Material that a fixed header hides, whose inputs draw nothing', async () => {

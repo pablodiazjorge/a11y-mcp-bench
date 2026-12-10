@@ -140,7 +140,7 @@ function simulated(script: Script): KeyboardDriver & { readonly pressed: WalkKey
         script.coverage?.(key, pressed.at(-1)) ?? {
           box: inViewport(key),
           viewport: { width: SIZE, height: SIZE },
-          points: Array<null>(25).fill(null),
+          points: Array<null>(49).fill(null),
           draws: true,
           layers: [],
         },
@@ -625,7 +625,7 @@ describe('walkKeyboard', () => {
   const underLayer = (focused: number, layer = 9): Coverage => ({
     box: box(focused * 40 - 30),
     viewport: { width: SIZE, height: SIZE },
-    points: Array<number>(25).fill(layer),
+    points: Array<number>(49).fill(layer),
     draws: true,
     layers: [],
   });
@@ -654,7 +654,7 @@ describe('walkKeyboard', () => {
         {
           kind: 'focus-not-obscured',
           directions: ['backward'],
-          points: 25,
+          points: 49,
           pointsOnElement: 0,
           inViewport: 1,
           layer: { rect: { x: 0, y: 90, width: 10, height: 10 }, selector: '#e9' },
@@ -682,7 +682,7 @@ describe('walkKeyboard', () => {
         {
           kind: 'focus-not-obscured',
           directions: ['forward', 'backward'],
-          points: 25,
+          points: 49,
           pointsOnElement: 0,
           inViewport: 1,
           layer: { rect: { x: 0, y: 90, width: 10, height: 10 }, selector: '#e9' },

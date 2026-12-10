@@ -5,6 +5,7 @@
 import * as z from 'zod';
 import { CLICK_EVENTS, STYLE_PROPERTIES, type LoadedPage } from './browser.ts';
 import type { ElementKey } from './element-key.ts';
+import { GRID_POINTS } from './focus-cover.ts';
 
 const pixels = z.number().finite();
 
@@ -221,15 +222,15 @@ export const focusNotObscuredSchema = z
       .number()
       .int()
       .min(1)
-      .max(25)
+      .max(GRID_POINTS)
       .describe(
-        "How many points of a grid of 5 by 5 over the element's part in the viewport were read: 25",
+        "How many points of a grid over the element's part in the viewport were read: 49, 5 by 5 between the edges and a line of points on the outermost whole line of pixels at each edge",
       ),
     pointsOnElement: z
       .number()
       .int()
       .min(0)
-      .max(25)
+      .max(GRID_POINTS)
       .describe(
         'Of those points, how many showed the element, or an element inside it, before any layer that paints; an ancestor stands for the element only when the element has pointer-events: none. Above 0 in a finding when the points passed through the layer, as through one with pointer-events: none, and the rectangles of the layers decided',
       ),

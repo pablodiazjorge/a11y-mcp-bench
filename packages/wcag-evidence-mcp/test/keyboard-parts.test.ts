@@ -2,10 +2,13 @@
 // the jumps back of 2.4.3, the styles and pixels of 2.4.7, what hides an element for 2.4.11, and the
 // selectors without focus classes.
 
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import axe from 'axe-core';
 import { describe, expect, it } from 'vitest';
 import type { Box, Coverage, Frame } from '../src/core/browser.ts';
-import { coverVerdict } from '../src/core/focus-cover.ts';
+import { GRID_LINE_SCRIPT } from '../src/adapters/playwright/coverage.ts';
+import { coverVerdict, GRID_POINTS, gridLine } from '../src/core/focus-cover.ts';
 import { changedPixels } from '../src/core/focus-pixels.ts';
 import {
   backJump,
@@ -165,7 +168,7 @@ describe('coverVerdict', () => {
   const coverage = (over: Partial<Coverage> = {}): Coverage => ({
     box: element,
     viewport: { width: 400, height: 300 },
-    points: Array<null>(25).fill(null),
+    points: Array<null>(GRID_POINTS).fill(null),
     draws: true,
     layers: [],
     ...over,
@@ -175,14 +178,14 @@ describe('coverVerdict', () => {
     expect(coverVerdict(coverage())).toStrictEqual({
       hidden: false,
       inViewport: 1,
-      points: 25,
-      pointsOnElement: 25,
+      points: 49,
+      pointsOnElement: 49,
       layer: null,
     });
   });
 
   it('calls an element hidden when no point shows it, naming the layer at most points', () => {
-    const points = [...Array<number>(15).fill(7), ...Array<number>(10).fill(8)];
+    const points = [...Array<number>(30).fill(7), ...Array<number>(19).fill(8)];
 
     expect(coverVerdict(coverage({ points }))).toMatchObject({
       hidden: true,
@@ -199,9 +202,31 @@ describe('coverVerdict', () => {
     // The bottom layer covers 15 of the 20 pixels of height: most of the cells.
     expect(coverVerdict(coverage({ layers: [top, bottom] }))).toMatchObject({
       hidden: true,
-      pointsOnElement: 25,
+      pointsOnElement: 49,
       layer: 4,
     });
+  });
+
+  it('calls an element partly hidden when the layers leave a strip of 1 px along an edge (ADR 0013)', () => {
+    // A square of 40 px: the centers of its cells are 2 px or more in from each edge, so each layer
+    // below covers all of them and leaves out the outermost pixel of one edge.
+    const square = { x: 100, y: 100, width: 40, height: 40 };
+    const leaving = [
+      { x: 90, y: 90, width: 60, height: 49 },
+      { x: 90, y: 101, width: 60, height: 49 },
+      { x: 90, y: 90, width: 49, height: 60 },
+      { x: 101, y: 90, width: 49, height: 60 },
+    ];
+
+    for (const box of leaving) {
+      const layers = [{ key: 3, box, inParent: false }];
+      expect(coverVerdict(coverage({ box: square, layers })), JSON.stringify(box)).toMatchObject({
+        hidden: false,
+        layer: null,
+      });
+    }
+    const whole = [{ key: 3, box: { x: 99, y: 99, width: 42, height: 42 }, inParent: false }];
+    expect(coverVerdict(coverage({ box: square, layers: whole }))).toMatchObject({ hidden: true });
   });
 
   it('leaves out the layers inside the parent of an element that draws nothing, as a native input of Material', () => {
@@ -217,7 +242,7 @@ describe('coverVerdict', () => {
     // The layers inside its parent count for an element that draws.
     expect(coverVerdict(coverage({ layers: [over] }))).toMatchObject({ hidden: true, layer: 3 });
     expect(
-      coverVerdict(coverage({ draws: false, points: Array<number>(25).fill(3) })),
+      coverVerdict(coverage({ draws: false, points: Array<number>(GRID_POINTS).fill(3) })),
     ).toMatchObject({ hidden: true, layer: 3 });
   });
 
@@ -229,5 +254,75 @@ describe('coverVerdict', () => {
   it('gives the part in the viewport, rounded to hundredths and never to 0', () => {
     expect(coverVerdict(coverage({ box: { ...element, y: 290 } }))?.inViewport).toBe(0.5);
     expect(coverVerdict(coverage({ box: { ...element, y: 299.9 } }))?.inViewport).toBe(0.01);
+  });
+});
+
+describe('gridLine', () => {
+  it('puts the steps of the trial of ADR 0007 between the outermost whole lines of pixels (ADR 0013)', () => {
+    expect(gridLine(0, 20, 5)).toStrictEqual([0, 2, 6, 10, 14, 18, 19]);
+    expect(gridLine(100, 140, 10)).toStrictEqual([
+      100, 102, 106, 110, 114, 118, 122, 126, 130, 134, 138, 139,
+    ]);
+    // A side that starts or ends inside a pixel: the whole lines of pixels inside it. The line from
+    // 340 to 341 would cross the end, and test what lies past it.
+    expect(gridLine(300.3, 340.7, 5)).toMatchObject({ 0: 301, 6: 339 });
+    expect(gridLine(41.5, 81.5, 5)).toMatchObject({ 0: 42, 6: 80 });
+    // A side that holds one whole line of pixels: both edges on it.
+    expect(gridLine(80, 81.5, 5)).toMatchObject({ 0: 80, 6: 80 });
+    // A side that holds no whole line of pixels: its middle at each edge.
+    expect(gridLine(10.2, 10.7, 5)).toMatchObject({ 0: 10.45, 6: 10.45 });
+    expect(gridLine(10.5, 11.5, 5)).toMatchObject({ 0: 11, 6: 11 });
+  });
+
+  it('puts the points where the script of the page does', () => {
+    // The script runs in a context of its own, as in the page, and gives its points back as JSON.
+    const inPage = (start: number, end: number, count: number): unknown =>
+      JSON.parse(
+        String(
+          runInNewContext(
+            `${GRID_LINE_SCRIPT}\nJSON.stringify(gridLine(${String(start)}, ${String(end)}, ${String(count)}))`,
+          ),
+        ),
+      );
+
+    for (const [start, end, count] of [
+      [0, 20, 5],
+      [41.3, 81.7, 5],
+      [41.5, 81.5, 5],
+      [100, 140, 10],
+      [10, 10.5, 10],
+      [10.5, 11.5, 5],
+    ] as const) {
+      expect(inPage(start, end, count)).toStrictEqual(gridLine(start, end, count));
+    }
+  });
+
+  it('has the same body in the hidden suite as in the script of the page', () => {
+    // The suite repeats the function inside `page.evaluate`, with types, since the flows import no
+    // code of the server. Its body, without spaces and the commas that Prettier adds before a
+    // closing bracket, is the script's.
+    const body = (source: string): string => {
+      const declared = source.indexOf('const gridLine = (');
+      expect(declared).toBeGreaterThanOrEqual(0);
+      const start = source.indexOf('{', declared);
+      let depth = 0;
+      for (let at = start; at < source.length; at++) {
+        if (source[at] === '{') depth++;
+        else if (source[at] === '}' && --depth === 0) {
+          return source
+            .slice(start, at + 1)
+            .replace(/\s+/g, '')
+            .replace(/,(?=[)\]}])/g, '');
+        }
+      }
+      throw new Error('gridLine has no end');
+    };
+    const suite = readFileSync(
+      new URL('../../../fixtures/shop-e2e/support/keyboard.ts', import.meta.url),
+      'utf8',
+    );
+
+    expect(body(suite)).toBe(body(GRID_LINE_SCRIPT));
+    expect(body(GRID_LINE_SCRIPT)).toContain('Math.floor(end)-1');
   });
 });

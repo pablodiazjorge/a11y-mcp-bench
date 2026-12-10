@@ -104,8 +104,8 @@ axe-core decides the first six criteria. The rules listed for each are those tha
 ### 2.4.11 Focus Not Obscured (Minimum) (AA)
 
 - **Requires:** a control that receives keyboard focus is not entirely hidden by content of the page, such as a sticky header.
-- **Own check:** whether the focused element is entirely hidden: no point of a grid of 5 by 5 over its part in the viewport shows it, or the rectangles of positioned layers that paint cover it (for an element that draws nothing, only the layers outside its parent), tabbing forward and backward ([ADR 0007](adr/0007-keyboard-checks.md)).
-- **Manual:** whether the user opened what hides the element, and whether a covering layer is semi-transparent, which does not hide it entirely. A strip visible narrower than about a tenth of the element's height falls between the points, and the element counts as entirely hidden.
+- **Own check:** whether the focused element is entirely hidden: no point of a grid of 5 by 5 over its part in the viewport, with a line of points on the outermost pixels of each edge, shows it, or the rectangles of positioned layers that paint cover it (for an element that draws nothing, only the layers outside its parent), tabbing forward and backward. A strip that shows along an edge is enough to pass when it holds a whole line of pixels (any strip of 2 px or more does) ([ADR 0007](adr/0007-keyboard-checks.md), [ADR 0013](adr/0013-focus-not-obscured-edges.md)).
+- **Manual:** whether the user opened what hides the element, and whether a covering layer is semi-transparent, which does not hide it entirely. The check counts as hidden an element that shows only a strip with no whole line of pixels in it, or a strip in its middle, between two layers, narrower than a step of the grid.
 
 ## Rules for all twelve
 
