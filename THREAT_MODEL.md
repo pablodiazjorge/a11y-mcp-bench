@@ -141,6 +141,7 @@ DNS rebinding, a name that resolves first to this machine and then elsewhere, do
 - axe-core and the keyboard walk run in the isolated world, which the page's scripts cannot reach ([ADR 0004](docs/adr/0004-server-architecture.md)); a result that the server cannot read fails the call, rather than give an empty audit;
 - a page that goes to another document after it loaded is not audited (`navigated`, [ADR 0005](docs/adr/0005-url-policy.md));
 - the walk reads focus, places and styles in the isolated world, and hides the text cursor with a style sheet that the page does not see in its lists or in its DOM ([ADR 0007](docs/adr/0007-keyboard-checks.md));
+- the walk asks Chromium, through the DevTools Protocol, which elements of the page's own `document` listen to a click; a script cannot replace that `document`, so it cannot hide its listeners or fake others. Asked from the isolated world, as before, the query crashed the page's renderer under load ([architecture](docs/architecture.md#the-keyboard-walk));
 - an element that the page focuses again cannot be compared, and 2.4.7 then goes to `notChecked`.
 
 **Tests:**
@@ -151,6 +152,7 @@ DNS rebinding, a name that resolves first to this machine and then elsewhere, do
 - `packages/wcag-evidence-mcp/test/server.test.ts > gives an error, not an empty audit, when the rule engine cannot read the page`
 - `packages/wcag-evidence-mcp/test/playwright-policy.test.ts > fails with navigated when %s goes %s`
 - `packages/wcag-evidence-mcp/test/keyboard-walk.test.ts > gives the same findings on a page that replaces what the walk would read in its own world`
+- `packages/wcag-evidence-mcp/test/keyboard-walk.test.ts > reads the listeners through no path that the page can replace`
 - `packages/wcag-evidence-mcp/test/keyboard-walk.test.ts > is not fooled by a page that turns on a ring when the text cursor is hidden`
 - `packages/wcag-evidence-mcp/test/keyboard-walk.test.ts > cannot compare a field that the page focuses again at once, and says so`
 
