@@ -26,6 +26,23 @@ export function changedPixels(
   referenceBox: Box,
   ignore: Box | null = null,
 ): number | null {
+  return comparedPixels(focused, box, reference, referenceBox, ignore)?.changed ?? null;
+}
+
+/**
+ * As `changedPixels`, and also leaves out the pixels inside `leaveOut`: boxes relative to the
+ * element's top left corner in each capture, where an element appeared or moved between the two
+ * (ADR 0012). Gives how many pixels changed and how many were left out that way; null when no
+ * pixel is left to compare.
+ */
+export function comparedPixels(
+  focused: Frame,
+  box: Box,
+  reference: Frame,
+  referenceBox: Box,
+  ignore: Box | null = null,
+  leaveOut: readonly Box[] = [],
+): { readonly changed: number; readonly leftOut: number } | null {
   const left = Math.round(box.x);
   const top = Math.round(box.y);
   const referenceLeft = Math.round(referenceBox.x);
@@ -34,6 +51,7 @@ export function changedPixels(
   const height = Math.round(box.height);
   let compared = 0;
   let changed = 0;
+  let leftOut = 0;
   for (let dy = -FOCUS_MARGIN; dy < height + FOCUS_MARGIN; dy++) {
     const y = top + dy;
     const referenceY = referenceTop + dy;
@@ -43,6 +61,11 @@ export function changedPixels(
       const referenceX = referenceLeft + dx;
       if (x < 0 || x >= focused.width || referenceX < 0 || referenceX >= reference.width) continue;
       if (ignore !== null && within(referenceX, referenceY, ignore)) continue;
+      // The pixel's centre, from the element's top left corner, in a box where something moved.
+      if (leaveOut.some((out) => inside(dx + 0.5, dy + 0.5, out))) {
+        leftOut += 1;
+        continue;
+      }
       compared += 1;
       const at = (y * focused.width + x) * 4;
       const referenceAt = (referenceY * reference.width + referenceX) * 4;
@@ -56,7 +79,11 @@ export function changedPixels(
       }
     }
   }
-  return compared === 0 ? null : changed;
+  return compared === 0 ? null : { changed, leftOut };
+}
+
+function inside(x: number, y: number, box: Box): boolean {
+  return x >= box.x && x < box.x + box.width && y >= box.y && y < box.y + box.height;
 }
 
 /** Whether the pixel at `x`, `y` is in `box` or within the margin around it. */

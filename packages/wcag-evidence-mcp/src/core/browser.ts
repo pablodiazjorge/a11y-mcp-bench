@@ -76,20 +76,43 @@ export const CLICK_EVENTS = [
 ] as const;
 export type ClickEvent = (typeof CLICK_EVENTS)[number];
 
-/** An element with a listener of a click, and what the walk reached around it. */
+/** An element that a click acts on, for 2.1.1 (ADRs 0007 and 0012). */
 export interface ClickTarget {
   readonly key: ElementKey;
+  /** The click events that the page listens to on the element; none for a native target alone. */
   readonly events: readonly ClickEvent[];
+  /**
+   * Whether the browser activates the element by itself: `a` with `href`, `button`, `input` other
+   * than `type="hidden"`, `select`, `textarea`, the `summary` of its `details` or an editable
+   * element, when it does not match `:disabled`, is not inert, is not a read-only text field, has
+   * no `pointer-events: none` and is not inside `aria-hidden="true"`.
+   */
+  readonly native: boolean;
+  /**
+   * Whether a click can reach the element: it is drawn, not in a closed `details` or a block hidden
+   * until found, and not outside a modal dialog that the page shows; and an element of a native
+   * kind, with a listener or not, is not left out for the reasons that `native` gives.
+   */
+  readonly rendered: boolean;
+  readonly inFrame: boolean;
+}
+
+/** What the walk reached around a click target, read once the walk has ended. */
+export interface TargetRelations {
+  readonly key: ElementKey;
+  /** Whether the page still holds the element, which it may have removed, as Escape a dialog. */
+  readonly connected: boolean;
   readonly reached: boolean;
   readonly ancestorReached: boolean;
   readonly descendantReached: boolean;
-  /** A member of a composite widget, such as a tab, whose group has a member that was reached. */
+  /**
+   * Whether the element belongs to a group whose members move focus among themselves, and the walk
+   * reached a member: a composite widget such as a tab list, a `toolbar`, a `radiogroup`, or radio
+   * buttons that share a `name` and a form owner.
+   */
   readonly groupReached: boolean;
   /** A `<label>` of a control that was reached. */
   readonly labelOfReached: boolean;
-  /** Whether the element is drawn at all: one that is not cannot be clicked. */
-  readonly rendered: boolean;
-  readonly inFrame: boolean;
 }
 
 /**
@@ -174,13 +197,29 @@ export interface KeyboardDriver {
   /** The viewport, with the text cursor hidden. */
   capture(): Promise<Frame>;
   /**
+   * The rectangles in the viewport now of the elements drawn in it, open shadow roots included and
+   * frames left out, but for the root and the body: read with a capture, they tell 2.4.7 what
+   * appeared or moved between two captures (ADR 0012).
+   */
+  boxes(): Promise<readonly { readonly key: ElementKey; readonly box: Box }[]>;
+  /**
+   * Of `others`, the element `key` itself and its ancestors and descendants, through open shadow
+   * roots, in the page or in the part of it that was removed with them.
+   */
+  related(key: ElementKey, others: readonly ElementKey[]): Promise<readonly ElementKey[]>;
+  /**
    * The style properties on the element, its ancestors, its `::before` and `::after`, and the
    * elements whose rectangle comes within 24 px of its own. The elements are chosen on the first
    * call for a key, and the same ones are read on each later call.
    */
   styles(key: ElementKey): Promise<StyleSnapshot>;
-  /** The elements with a listener of a click event, and whether the walk reached them. */
-  clickTargets(reached: readonly ElementKey[]): Promise<readonly ClickTarget[]>;
+  /** The click targets of the page now, at load and once the walk ends (ADR 0012). */
+  clickTargets(): Promise<readonly ClickTarget[]>;
+  /** What the walk reached, given as `reached`, around each of the elements `keys`. */
+  relations(
+    keys: readonly ElementKey[],
+    reached: readonly ElementKey[],
+  ): Promise<readonly TargetRelations[]>;
   /**
    * What lies over the element now, deep into open shadow roots; null when it is no longer in the
    * page or not drawn.

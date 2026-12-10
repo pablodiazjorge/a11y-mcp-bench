@@ -1,22 +1,24 @@
-// The keyboard walk of ADR 0007 and the checks that it feeds: 2.4.7 by pixels, 2.4.11 by what lies
-// over the focused element, and the heuristics of 2.1.2 (a trap), 2.4.3 (a jump back) and 2.1.1 (a
-// click that Tab does not reach). The browser presses the keys and reads the page through the
-// keyboard driver; everything decided here works on what it read.
+// The keyboard walk of ADR 0007, as ADR 0012 amends it, and the checks that it feeds: 2.4.7 by
+// pixels, 2.4.11 by what lies over the focused element, and the heuristics of 2.1.2 (a trap), 2.4.3
+// (a jump back) and 2.1.1 (a click that Tab does not reach). The browser presses the keys and reads
+// the page through the keyboard driver; everything decided here works on what it read.
 
 import type {
   Box,
+  ClickTarget,
   FocusStop,
   Frame,
   KeyboardDriver,
   LoadedPage,
   StyleProperty,
   StyleSnapshot,
+  TargetRelations,
   WalkKey,
 } from './browser.ts';
 import { STYLE_PROPERTIES } from './browser.ts';
 import type { ElementKey } from './element-key.ts';
 import { coverVerdict, type CoverVerdict } from './focus-cover.ts';
-import { CHANGE_THRESHOLD, FOCUS_MARGIN, changedPixels } from './focus-pixels.ts';
+import { CHANGE_THRESHOLD, FOCUS_MARGIN, comparedPixels } from './focus-pixels.ts';
 import type { ElementLocation, EngineFinding, Measurement, RuleEngine } from './rule-engine.ts';
 
 /**
@@ -71,13 +73,71 @@ interface Reached {
   /** Its location while it had focus, and at the stop after, once it had lost focus. */
   focusedLocation: ElementLocation | null;
   leftLocation: ElementLocation | null;
-  /** Kept only until the stop after, for a comparison with the page once focus has left. */
+  /**
+   * Kept only until the stop after, for a comparison with the page once focus has left: the capture
+   * with focus, and the boxes of the elements then.
+   */
   frame: Frame | null;
+  frameBoxes: Boxes | null;
   styles: StyleSnapshot | null;
   reachedWithTab: boolean;
-  /** The verdict of 2.4.7: changed pixels and their reference, or undecided. */
-  pixels: { readonly changed: number; readonly reference: 'load' | 'leave' } | null;
+  /** The verdict of 2.4.7: changed and left out pixels, and their reference, or undecided. */
+  pixels: {
+    readonly changed: number;
+    readonly leftOut: number;
+    readonly reference: 'load' | 'leave';
+  } | null;
   changedProperties: readonly StyleProperty[];
+}
+
+/** The boxes of the elements drawn in the viewport at a capture, by key. */
+type Boxes = ReadonlyMap<ElementKey, Box>;
+
+/** Whether two boxes are at the same place and of the same size, to the nearest pixel. */
+function sameBox(a: Box, b: Box): boolean {
+  return (
+    Math.abs(a.x - b.x) < 1 &&
+    Math.abs(a.y - b.y) < 1 &&
+    Math.abs(a.width - b.width) < 1 &&
+    Math.abs(a.height - b.height) < 1
+  );
+}
+
+/**
+ * The elements that appeared or moved between a capture without focus and one with focus (ADR
+ * 0012): those that the first holds and the second does not, or holds at another place, which
+ * reach the area that 2.4.7 compares. Each comes with its boxes in either capture, relative to the
+ * focused element's top left corner in it, as the comparison aligns the two. An element that only
+ * the capture with focus holds is never among them: it can be the indicator itself.
+ */
+export function movedBoxes(
+  without: Boxes,
+  withoutBox: Box,
+  focus: Boxes,
+  focusBox: Box,
+): Map<ElementKey, Box[]> {
+  const relative = (box: Box, to: Box): Box => ({ ...box, x: box.x - to.x, y: box.y - to.y });
+  const area: Box = {
+    x: -FOCUS_MARGIN,
+    y: -FOCUS_MARGIN,
+    width: focusBox.width + 2 * FOCUS_MARGIN,
+    height: focusBox.height + 2 * FOCUS_MARGIN,
+  };
+  const reaches = (box: Box): boolean =>
+    box.x < area.x + area.width &&
+    box.x + box.width > area.x &&
+    box.y < area.y + area.height &&
+    box.y + box.height > area.y;
+  const moved = new Map<ElementKey, Box[]>();
+  for (const [key, box] of without) {
+    const there = relative(box, withoutBox);
+    const other = focus.get(key);
+    const here = other === undefined ? null : relative(other, focusBox);
+    if (here !== null && sameBox(there, here)) continue;
+    const boxes = [there, ...(here === null ? [] : [here])].filter(reaches);
+    if (boxes.length > 0) moved.set(key, boxes);
+  }
+  return moved;
 }
 
 interface Trap {
@@ -211,8 +271,26 @@ export async function walkKeyboard(
   // Where each element was at load, in the viewport, so that a layout that changes later does not
   // move the area that 2.4.7 compares in the capture at load.
   const atLoadBoxes = new Map(tabbables.map(({ key, box }) => [key, box]));
+  const readBoxes = async (): Promise<Boxes> =>
+    new Map((await keyboard.boxes()).map(({ key, box }) => [key, box]));
   const loadFrame = wants('focus-visible') ? await keyboard.capture() : null;
+  const loadBoxes = loadFrame === null ? null : await readBoxes();
   const atLoad = await keyboard.focused();
+  // The native click targets at load, each located then (ADR 0012): one that the walk removes, as
+  // Escape removes a dialog open at load, is judged by what was read while the page held it. A
+  // target by a listener alone is read once the walk ends only, as ADR 0007 decides: the backdrop
+  // of a dialog, whose click closes it as Escape does, would otherwise give a finding.
+  const usable = ({ rendered, inFrame }: ClickTarget): boolean => rendered && !inFrame;
+  const loadTargets = wants('click-not-reachable')
+    ? (await keyboard.clickTargets()).filter((target) => target.native && usable(target))
+    : [];
+  const loadLocations =
+    loadTargets.length === 0
+      ? []
+      : await engine.locate(
+          page,
+          loadTargets.map(({ key }) => key),
+        );
 
   // The element at the previous stop, whose location once it lost focus, and whose comparison
   // with the page once focus left, are read at the next stop.
@@ -224,6 +302,7 @@ export async function walkKeyboard(
 
   async function stopAt(stop: FocusStop, direction: 'forward' | 'backward'): Promise<void> {
     const frame = direction === 'forward' && loadFrame !== null ? await keyboard.capture() : null;
+    const frameBoxes = frame === null ? null : await readBoxes();
     const current = stop.key === null ? undefined : reached.get(stop.key);
     const isNew = stop.key !== null && current === undefined;
     const asked = [
@@ -233,7 +312,7 @@ export async function walkKeyboard(
     const located = asked.length === 0 ? [] : await engine.locate(page, asked);
     if (previous !== null) {
       previous.leftLocation ??= located[0] ?? null;
-      await leave(previous, frame, stop);
+      await leave(previous, frame, frameBoxes, stop);
     }
     const locatedHere = isNew ? (located[asked.length - 1] ?? null) : null;
     let here: Reached | undefined = current;
@@ -248,6 +327,7 @@ export async function walkKeyboard(
         focusedLocation: locatedHere,
         leftLocation: null,
         frame: null,
+        frameBoxes: null,
         styles: null,
         reachedWithTab: false,
         pixels: null,
@@ -261,7 +341,8 @@ export async function walkKeyboard(
         here.reachedWithTab = true;
         here.styles = await keyboard.styles(stop.key);
         here.frame = frame;
-        compareWithLoad(here, frame);
+        here.frameBoxes = frameBoxes;
+        await compareWithLoad(here, frame);
       }
     }
     if (here !== undefined && !here.inFrame && wants('focus-not-obscured')) {
@@ -302,7 +383,26 @@ export async function walkKeyboard(
     });
   }
 
-  function compareWithLoad(element: Reached, frame: Frame): void {
+  /**
+   * The boxes that the comparison of `key` leaves out (ADR 0012): those of the elements that
+   * appeared or moved between the two captures, but for the element, its ancestors and its
+   * descendants.
+   */
+  async function movedAround(
+    key: ElementKey,
+    without: Boxes | null,
+    withoutBox: Box,
+    focus: Boxes | null,
+    focusBox: Box,
+  ): Promise<Box[]> {
+    if (without === null || focus === null) return [];
+    const moved = movedBoxes(without, withoutBox, focus, focusBox);
+    if (moved.size === 0) return [];
+    const related = new Set(await keyboard.related(key, [...moved.keys()]));
+    return [...moved].flatMap(([other, boxes]) => (related.has(other) ? [] : boxes));
+  }
+
+  async function compareWithLoad(element: Reached, frame: Frame): Promise<void> {
     const loadBox = atLoadBoxes.get(element.key);
     // After an Escape, the page may no longer look as it loaded, as when it closed a dialog and its
     // backdrop: the element is compared with the page once focus leaves it.
@@ -314,13 +414,21 @@ export async function walkKeyboard(
       loadBox.x + loadBox.width <= loadFrame.width &&
       loadBox.y + loadBox.height <= loadFrame.height;
     if (!inside) return;
-    const changed = changedPixels(frame, element.box, loadFrame, loadBox);
-    if (changed !== null) element.pixels = { changed, reference: 'load' };
+    const leaveOut = await movedAround(
+      element.key,
+      loadBoxes,
+      loadBox,
+      element.frameBoxes,
+      element.box,
+    );
+    const compared = comparedPixels(frame, element.box, loadFrame, loadBox, null, leaveOut);
+    if (compared !== null) element.pixels = { ...compared, reference: 'load' };
   }
 
   async function leave(
     element: Reached,
     frame: Frame | null,
+    frameBoxes: Boxes | null,
     focusedNow: FocusStop,
   ): Promise<void> {
     if (!element.reachedWithTab) return;
@@ -330,15 +438,31 @@ export async function walkKeyboard(
     if (element.pixels === null && element.frame !== null && frame !== null && comparable) {
       const now = await keyboard.where(element.key);
       const ignore = focusedNow.inFrame ? null : focusedNow.box;
-      const changed =
-        now === null ? null : changedPixels(element.frame, element.box, frame, now.box, ignore);
-      if (changed !== null) element.pixels = { changed, reference: 'leave' };
+      if (now !== null) {
+        const leaveOut = await movedAround(
+          element.key,
+          frameBoxes,
+          now.box,
+          element.frameBoxes,
+          element.box,
+        );
+        const compared = comparedPixels(
+          element.frame,
+          element.box,
+          frame,
+          now.box,
+          ignore,
+          leaveOut,
+        );
+        if (compared !== null) element.pixels = { ...compared, reference: 'leave' };
+      }
     }
     if (element.styles !== null) {
       const now = await keyboard.styles(element.key);
       element.changedProperties = changedProperties(element.styles, now, focusedNow.key);
     }
     element.frame = null;
+    element.frameBoxes = null;
   }
 
   /** How a direction ended: back at its first stop, in a cycle that Escape did not break, or at the cap. */
@@ -414,7 +538,8 @@ export async function walkKeyboard(
     if (last === null) return;
     last.leftLocation ??= (await engine.locate(page, [last.key]))[0] ?? null;
     const frame = direction === 'forward' && loadFrame !== null ? await keyboard.capture() : null;
-    await leave(last, frame, await keyboard.focused());
+    const frameBoxes = frame === null ? null : await readBoxes();
+    await leave(last, frame, frameBoxes, await keyboard.focused());
   }
 
   const asked = KEYBOARD_CRITERIA.filter((id) => criteria.includes(id));
@@ -463,6 +588,7 @@ export async function walkKeyboard(
         reference: element.pixels.reference,
         margin: FOCUS_MARGIN,
         changedPixels: element.pixels.changed,
+        leftOutPixels: element.pixels.leftOut,
         threshold: CHANGE_THRESHOLD,
         changedProperties: [...element.changedProperties],
       });
@@ -496,42 +622,82 @@ export async function walkKeyboard(
   const order = inversions(tabOrder.map(pageBox));
   for (const jump of jumps) {
     if (cycles.some(({ members, head }) => members.has(jump.from) && jump.to === head)) continue;
+    // Where the jump starts, which a positive tabindex can cause, located once it had lost focus.
+    const from = locationOf(reached.get(jump.from));
     add('focus-order', locationOf(reached.get(jump.to)), {
       kind: 'focus-order',
       upPx: jump.upPx,
       leftPx: jump.leftPx,
       ...order,
+      from: from === null ? null : { selector: from.selector },
     });
   }
 
   if (wants('click-not-reachable')) {
-    const targets = await keyboard.clickTargets([...reached.keys()]);
-    const missed = targets.filter(
-      (target) =>
-        target.rendered &&
-        !target.inFrame &&
-        !target.reached &&
-        !target.ancestorReached &&
-        !target.descendantReached &&
-        !target.groupReached &&
-        !target.labelOfReached,
+    const atEnd = (await keyboard.clickTargets()).filter(usable);
+    const endKeys = new Set(atEnd.map(({ key }) => key));
+    const loadOnly = loadTargets.flatMap((target, index) =>
+      endKeys.has(target.key) ? [] : [{ target, location: loadLocations[index] ?? null }],
     );
-    const located =
-      missed.length === 0
+    const relations = new Map(
+      (
+        await keyboard.relations(
+          [...atEnd, ...loadOnly.map(({ target }) => target)].map(({ key }) => key),
+          [...reached.keys()],
+        )
+      ).map((relation) => [relation.key, relation]),
+    );
+    const missed = (relation: TargetRelations | undefined): relation is TargetRelations =>
+      relation !== undefined &&
+      !relation.reached &&
+      !relation.ancestorReached &&
+      !relation.descendantReached &&
+      !relation.groupReached &&
+      !relation.labelOfReached;
+    const endMissed = atEnd.filter(({ key }) => missed(relations.get(key)));
+    const endLocated =
+      endMissed.length === 0
         ? []
         : await engine.locate(
             page,
-            missed.map(({ key }) => key),
+            endMissed.map(({ key }) => key),
           );
-    missed.forEach((target, index) => {
-      add('click-not-reachable', located[index] ?? null, {
+    // A target of the page at load that the page no longer holds, as a link of a dialog that
+    // Escape removed, is judged and located as read at load, when the walk pressed Escape: a page
+    // can also replace a node by a copy that Tab reaches, and the one at load is then no target.
+    // One that the page still holds is judged as read now, and is no longer a target, as a control
+    // that became disabled.
+    const gone = loadOnly.filter(({ target }) => {
+      const relation = relations.get(target.key);
+      return escaped && relation?.connected === false && missed(relation);
+    });
+    // Behind a trap, the targets after its first stop in document order were never in reach of
+    // Tab: their findings would say again what the trap says, and 2.1.1 is in notChecked.
+    const trap = traps.find(({ direction }) => direction === 'forward');
+    const trapStart =
+      trap === undefined
+        ? Number.POSITIVE_INFINITY
+        : Math.min(
+            ...trap.members.map(
+              (member) =>
+                locationOf(reached.get(member))?.documentIndex ?? Number.POSITIVE_INFINITY,
+            ),
+          );
+    const found = [
+      ...endMissed.map((target, index) => ({ target, location: endLocated[index] ?? null })),
+      ...gone,
+    ];
+    for (const { target, location } of found) {
+      if (location === null || location.documentIndex > trapStart) continue;
+      add('click-not-reachable', location, {
         kind: 'click-not-reachable',
         events: [...target.events],
-        reached: target.reached,
-        ancestorReached: target.ancestorReached,
-        descendantReached: target.descendantReached,
+        native: target.native,
+        reached: false,
+        ancestorReached: false,
+        descendantReached: false,
       });
-    });
+    }
   }
 
   return { findings, notChecked: asked.filter((id) => unseen.has(id)) };

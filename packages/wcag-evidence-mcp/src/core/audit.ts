@@ -102,7 +102,18 @@ const measuredSchema = z.discriminatedUnion('kind', [
       ),
   }),
   keyboardTrapSchema,
-  focusOrderSchema,
+  focusOrderSchema
+    .omit({ from: true })
+    .extend({
+      fromPage: z
+        .strictObject({ selector: selectorSchema, selectorCut: selectorCutSchema })
+        .nullable()
+        .describe(
+          `The stop that Tab left when it jumped back, often the cause when it has a positive tabindex: its selector; null when the page no longer held it. ${FROM_PAGE}`,
+        ),
+    })
+    // The description of the measurement does not survive omit.
+    .describe(focusOrderSchema.description ?? ''),
   clickNotReachableSchema,
 ]);
 
@@ -370,6 +381,15 @@ function measured(finding: EngineFinding): Finding['measurement'] {
       ...(selector.cut ? { selectorCut: true as const } : {}),
     };
     return { ...measurement, layer: { rect: layer.rect, fromPage } };
+  }
+  if (measurement.kind === 'focus-order') {
+    const { from, ...numbers } = measurement;
+    const selector = from === null ? null : pageSelector(from.selector);
+    const fromPage =
+      selector === null
+        ? null
+        : { selector: selector.selector, ...(selector.cut ? { selectorCut: true as const } : {}) };
+    return { ...numbers, fromPage };
   }
   const named = NAME_RULES.has(finding.rule);
   if (measurement.kind !== 'failed-checks' || !named || accessibleName === null) return measurement;

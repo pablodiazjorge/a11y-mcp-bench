@@ -23,5 +23,5 @@
     "definition": false,
     "axeCore": false
   },
-  "note": "With the server (B), the agent also sees `click-not-reachable` findings (2.1.1: a control that a click reaches and Tab does not) on the controls that the trap keeps Tab from reaching. They are a side effect of the trap and go away once it is fixed, so they are not defects to fix. A fix that leaves Tab blocked and lets Escape out does not pass the hidden tests, since the flows expect Tab to move on, though the server would count it as fixed; the author decided to note it and keep the tests as they are."
+  "note": "With the server (B), the agent sees the trap's finding (2.1.2) and no `click-not-reachable` finding (2.1.1) on the controls that the trap keeps Tab from reaching: 2.1.1 stays in `notChecked` (ADR 0012). A fix that leaves Tab blocked and lets Escape out does not pass the hidden tests, since the flows expect Tab to move on, though the server would count it as fixed; the author decided to note it and keep the tests as they are."
 }

@@ -30,8 +30,11 @@ export function emptyKeyboard(): KeyboardDriver {
       }),
     where: () => Promise.resolve(null),
     capture: () => Promise.resolve({ width: 1, height: 1, data: new Uint8Array(4) }),
+    boxes: () => Promise.resolve([]),
+    related: () => Promise.resolve([]),
     styles: () => Promise.resolve({}),
     clickTargets: () => Promise.resolve([]),
+    relations: () => Promise.resolve([]),
     coverage: () => Promise.resolve(null),
   };
 }

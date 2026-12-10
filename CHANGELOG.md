@@ -4,9 +4,18 @@ Notable changes to this project, one section per release. The format follows [Ke
 
 ## Unreleased
 
+### Changed
+
+- **Every page opens in a window of 1280 by 800 CSS pixels,** instead of Playwright's default of 1280 by 720. What shows when the page loads, and what a fixed layer can hide, depend on that size, and with them the findings of 2.4.7 and 2.4.11 ([the scope page](docs/wcag-2.2-scope.md)).
+- **2.1.1 Keyboard** also reports the controls that the browser activates by itself, such as a link, a button or the summary of a details element, when Tab does not reach them, including those of a dialog that Escape removes. A member of a toolbar, a radio group or a group of radio buttons with the same name counts as reached with its group, and when Tab ends in a trap, no control after the trap gives a finding: 2.1.1 stays in `notChecked`. The measurement gains `native`, and its `events` can be empty ([ADR 0012](docs/adr/0012-keyboard-checks-amended.md)).
+- **2.4.7 Focus Visible** leaves out of its comparison what appeared or moved between the two captures, such as an error message that shows when focus leaves a field, which passed a field with no indicator. The measurement gains `leftOutPixels` ([ADR 0012](docs/adr/0012-keyboard-checks-amended.md)).
+- **2.4.3 Focus Order** gives, with each jump back, the stop that Tab left, under `fromPage` ([ADR 0012](docs/adr/0012-keyboard-checks-amended.md)).
+
 ### Fixed
 
 - **2.4.3 Focus Order** no longer reports a jump back to the element that the walk's own Escape gives focus to, such as a heading that a page focuses when its dialog closes: that move is not a Tab step. Before, such a dialog gave a false finding on a page with no defect, such as the reference app's cart dialog ([ADR 0007](docs/adr/0007-keyboard-checks.md)).
+- **`ownRule`,** in the output schema of `explain_criterion`, is a choice of the five rules of the server or null (`anyOf`), no longer a list of types, which some readers of JSON schemas do not accept ([the reference of the tools](docs/tools.md)).
+- **A visit during which the browser closes** reports `browser-unavailable` even when the browser's events reach the server late, as on a loaded machine. Before, the visit could throw Playwright's error or report `load-failed`.
 
 ## [0.1.0](https://github.com/pablodiazjorge/a11y-mcp-bench/releases/tag/v0.1.0)
 

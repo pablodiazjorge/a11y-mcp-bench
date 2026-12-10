@@ -3,7 +3,8 @@
   The cases of 2.1.2 (ADR 0007), one per value of ?case=. "keydown", "loop", "timer" and "sticky"
   hold focus in the region; "escape" lets Escape release it; "held" releases it on Escape only after
   eight more keys, as the focus trap of the Angular CDK did; "dialog" is a native modal dialog, which
-  passes through the body; "none" has no trap.
+  passes through the body; "none" has no trap. The buttons out of the Tab order, one before the
+  region and one after it, are the targets of 2.1.1 on either side of a trap (ADR 0012).
 -->
 <html lang="en">
   <head>
@@ -28,11 +29,13 @@
   </head>
   <body>
     <main>
+      <button id="before-out" tabindex="-1">Before, out of the Tab order</button>
       <button id="before">Before</button>
       <div class="region" id="region">
         <button id="in1">In one</button><button id="in2">In two</button>
       </div>
       <button id="after">After</button>
+      <button id="after-out" tabindex="-1">After, out of the Tab order</button>
     </main>
     <dialog id="dialog">Dialog <button id="d1">One</button> <button id="d2">Two</button></dialog>
     <script>

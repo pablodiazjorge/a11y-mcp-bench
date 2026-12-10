@@ -1,8 +1,10 @@
 <!doctype html>
 <!--
   The cases of 2.4.7 (ADR 0007): elements that Tab reaches, with and without a focus indicator.
-  Those that the check reports are the ones marked "no indicator" below. A spinner turns for ever,
-  so that the wait for animations has one that never ends.
+  Those that the check reports are the ones marked "no indicator" below. A spinner turns forever,
+  so that the wait for animations has one that never ends. Below the fold, two empty fields show an
+  error right below them when focus leaves them, inside the area that the check compares: the one
+  with no indicator is reported, since the error is left out of the comparison (ADR 0012).
 -->
 <html lang="en">
   <head>
@@ -119,8 +121,16 @@
       .spacer {
         height: 1400px;
       }
-      #below-none:focus {
+      #below-none:focus,
+      #error-none:focus {
         outline: none;
+      }
+      .field {
+        padding: 8px 0;
+      }
+      .error {
+        margin: 2px 0 0;
+        color: #b00020;
       }
     </style>
   </head>
@@ -150,6 +160,21 @@
       <div class="spacer"></div>
       <div class="row"><button id="below">Below the fold</button></div>
       <div class="row"><button id="below-none">No indicator, below the fold</button></div>
+      <div class="field">
+        <input id="error-none" type="text" aria-label="No indicator, with an error" />
+        <p class="error" hidden>Fill in this field.</p>
+      </div>
+      <div class="field">
+        <input id="error-ring" type="text" aria-label="An outline, with an error" />
+        <p class="error" hidden>Fill in this field.</p>
+      </div>
     </main>
+    <script>
+      for (const field of document.querySelectorAll('.field input')) {
+        field.addEventListener('blur', () => {
+          field.nextElementSibling.hidden = field.value !== '';
+        });
+      }
+    </script>
   </body>
 </html>

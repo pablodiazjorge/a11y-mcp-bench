@@ -85,7 +85,15 @@ describe('2.4.7 Focus Visible', { timeout: TIMEOUT_MS }, () => {
       // Only the text cursor shows focus in this field, and the capture hides it.
       ['#caret', 'load', []],
       ['#below-none', 'leave', []],
+      // Its error shows when focus leaves it, within the margin, and is left out (ADR 0012).
+      ['#error-none', 'leave', []],
     ]);
+    const leftOut = output.findings.flatMap(({ location, measurement }) =>
+      measurement.kind === 'focus-visible' && measurement.leftOutPixels > 0
+        ? [location.fromPage.selector]
+        : [],
+    );
+    expect(leftOut).toStrictEqual(['#error-none']);
   });
 
   it('reports the elements below the fold that sit close to the next one, whose ring is left out', async () => {
@@ -210,7 +218,7 @@ describe('2.4.7 Focus Visible', { timeout: TIMEOUT_MS }, () => {
     ]);
 
     expect(two.findings).toStrictEqual(one.findings);
-    expect(one.findings).toHaveLength(4);
+    expect(one.findings).toHaveLength(5);
   });
 });
 
@@ -287,6 +295,9 @@ describe('a walk that ends in a trap', { timeout: TIMEOUT_MS }, () => {
     expect(selectors(all, 'keyboard-trap')).toStrictEqual(['#in1']);
     // Tab from the last element of the cycle back to its first, in reading order, is no jump of 2.4.3.
     expect(selectors(all, 'focus-order')).toStrictEqual([]);
+    // Of the buttons that Tab did not reach, only the one before the trap gives a finding of 2.1.1
+    // (ADR 0012): those after it were never in reach.
+    expect(selectors(all, 'click-not-reachable')).toStrictEqual(['#before-out']);
   });
 });
 
@@ -316,6 +327,21 @@ describe('2.4.3 Focus Order', { timeout: TIMEOUT_MS }, () => {
     const output = await audited(`/order.html?case=${kind}`, ['2.4.3']);
 
     expect(selectors(output, 'focus-order')).toStrictEqual(jumps);
+  });
+
+  it('gives with each jump the stop that it comes from, as a button with a positive tabindex', async () => {
+    const output = await audited('/order.html?case=tabindex', ['2.4.3']);
+
+    // Tab goes b4, b2, b1: b4 jumps back to b2, and b2 to b1 (ADR 0012).
+    expect(
+      output.findings.map(({ location, measurement }) => [
+        location.fromPage.selector,
+        measurement.kind === 'focus-order' ? measurement.fromPage?.selector : null,
+      ]),
+    ).toStrictEqual([
+      ['#b1', '#b2'],
+      ['#b2', '#b4'],
+    ]);
   });
 
   it('scores no jump to the stop that its own Escape reached, and still the jump of Tab after it', async () => {
@@ -545,7 +571,86 @@ describe('2.1.1 Keyboard', { timeout: TIMEOUT_MS }, () => {
       // Tabs of a group with no member that Tab reaches.
       '#mouse-tab-one',
       '#mouse-tab-two',
+      // Controls that the browser activates by itself, out of the Tab order (ADR 0012): not the
+      // disabled, inert or read-only ones, those that are not drawn, have no pointer events or are
+      // hidden from assistive technologies, with a click listener or not, nor the member of a
+      // toolbar, a radio group or a grid that Tab enters, which keeps the others out on purpose.
+      '#native-button',
+      '#native-link',
+      '#native-summary',
+      '#native-editable',
+      // A div with a click listener alone still counts inside aria-hidden, as in ADR 0007.
+      '#mouse-aria-hidden',
+      '#native-tool',
+      // Radio buttons with the name of a reached group, but in another form: another group.
+      '#native-radio-red',
+      '#native-radio-blue',
     ]);
+    expect(
+      output.findings.map(({ measurement }) =>
+        measurement.kind === 'click-not-reachable' ? measurement.native : null,
+      ),
+    ).toStrictEqual([
+      ...Array<boolean>(8).fill(false),
+      ...Array<boolean>(4).fill(true),
+      false,
+      ...Array<boolean>(3).fill(true),
+    ]);
+  });
+
+  it('reads the native targets at load too: the link of a dialog that Escape closed, not its backdrop', async () => {
+    const output = await audited('/backdrop.html', ['2.1.1']);
+
+    // The backdrop closes the dialog on a click, as Escape does: a listener alone, read once the
+    // walk ends only, when it is gone.
+    expect(selectors(output, 'click-not-reachable')).toStrictEqual(['#dialog-help']);
+  });
+
+  it('counts no target that the page replaced while the walk pressed no Escape', async () => {
+    // When Tab reaches the first button, the page replaces the second, out of the Tab order at
+    // load, by a copy that Tab reaches: the one read at load is gone, and no target.
+    site.page(
+      '/replaced',
+      `<!doctype html><html lang="en"><title>Replaced</title><button id="one">One</button><button id="two" tabindex="-1">Two</button>
+      <script>
+        document.getElementById('one').addEventListener('focus', () => {
+          const two = document.getElementById('two');
+          const copy = two.cloneNode(true);
+          copy.removeAttribute('tabindex');
+          two.replaceWith(copy);
+        }, { once: true });
+      </script></html>`,
+    );
+
+    const output = await audited('/replaced', ['2.1.1']);
+
+    expect(selectors(output, 'click-not-reachable')).toStrictEqual([]);
+  });
+
+  it('gives no finding outside a modal dialog, which makes the rest of the page inert', async () => {
+    const output = await audited('/traps.html?case=dialog', ['2.1.1']);
+
+    expect(selectors(output, 'click-not-reachable')).toStrictEqual([]);
+  });
+
+  it('finds a modal dialog inside an open shadow root too', async () => {
+    site.page(
+      '/shadow-modal',
+      `<!doctype html><html lang="en"><title>Shadow modal</title><button id="outside" tabindex="-1">Outside</button><x-host></x-host>
+      <script>
+        customElements.define('x-host', class extends HTMLElement {
+          connectedCallback() {
+            const root = this.attachShadow({ mode: 'open' });
+            root.innerHTML = '<dialog><button>Inside</button></dialog>';
+            root.querySelector('dialog').showModal();
+          }
+        });
+      </script></html>`,
+    );
+
+    const output = await audited('/shadow-modal', ['2.1.1']);
+
+    expect(selectors(output, 'click-not-reachable')).toStrictEqual([]);
   });
 
   it("leaves out Material's unselected tabs and the label of its toggle, not the arrows of its tab header", async () => {

@@ -84,8 +84,9 @@ export const failedChecksSchema = z
 
 // The measurements of the server's own keyboard checks (ADR 0007). Their values are numbers and
 // the server's own names: a changed style is named, never given its value, which can be page text.
-// The one exception is the selector of the layer that hides an element (2.4.11): the audit caps it
-// and puts it under `fromPage`, as it does the selector of a location.
+// The exceptions are the selector of the layer that hides an element (2.4.11) and that of the stop
+// that a jump back comes from (2.4.3, ADR 0012): the audit caps each and puts it under `fromPage`,
+// as it does the selector of a location.
 
 export const focusVisibleSchema = z
   .strictObject({
@@ -109,6 +110,13 @@ export const focusVisibleSchema = z
       .int()
       .nonnegative()
       .describe('How many pixels of the area changed with focus: none for a finding'),
+    leftOutPixels: z
+      .number()
+      .int()
+      .nonnegative()
+      .describe(
+        'How many pixels of the compared area were left out: those of elements that appeared or moved between the two captures, such as an error message that shows when focus leaves a field. The element, its ancestors and its descendants are never left out',
+      ),
     threshold: z
       .number()
       .int()
@@ -164,6 +172,12 @@ export const focusOrderSchema = z
       .int()
       .nonnegative()
       .describe('How many pairs of elements Tab reached on the page, for inversions'),
+    from: z
+      .strictObject({ selector: z.string().min(1) })
+      .nullable()
+      .describe(
+        'The stop that Tab left when it jumped back, often the cause when it has a positive tabindex; null when the page no longer held it',
+      ),
   })
   .describe(
     'Tab went from an element to this one, above it in the same column or left of it in the same row: the order may not follow the layout',
@@ -176,14 +190,20 @@ export const clickNotReachableSchema = z
       .describe('An element that responds to a click and that Tab does not reach (2.1.1)'),
     events: z
       .array(z.enum(CLICK_EVENTS))
-      .min(1)
-      .describe('The events that the page listens to on the element'),
+      .describe(
+        'The click events that the page listens to on the element; empty when only the browser acts on it',
+      ),
+    native: z
+      .boolean()
+      .describe(
+        'Whether the browser activates the element by itself, as a link, a button, a form control, the summary of a details element or an editable element',
+      ),
     reached: z.boolean().describe('Whether Tab reached the element itself'),
     ancestorReached: z.boolean().describe('Whether Tab reached an element that contains it'),
     descendantReached: z.boolean().describe('Whether Tab reached an element inside it'),
   })
   .describe(
-    'An element with a listener of a click that Tab reaches neither on it nor around it: the function may need a mouse. In a finding, reached, ancestorReached and descendantReached are all false; they show what was checked',
+    'An element that a click acts on, through a listener of the page or the browser itself, and that Tab reaches neither on it nor around it: the function may need a mouse. In a finding, reached, ancestorReached and descendantReached are all false; they show what was checked',
   );
 
 export const focusNotObscuredSchema = z
