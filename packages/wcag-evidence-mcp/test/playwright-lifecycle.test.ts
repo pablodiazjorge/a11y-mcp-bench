@@ -5,10 +5,11 @@
 import {
   chromium,
   type Browser,
+  type BrowserContext,
   type BrowserContextOptions,
   type LaunchOptions,
 } from 'playwright-core';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, onTestFinished } from 'vitest';
 import { createPlaywrightBrowser } from '../src/adapters/playwright/browser.ts';
 import type { BrowserPort, Visit } from '../src/core/browser.ts';
 import { startSite, type LocalSite } from './local-site.ts';
@@ -236,7 +237,14 @@ describe('a visit', { timeout: TIMEOUT_MS }, () => {
     expect(visit).toStrictEqual({ ok: false, failure: { reason: 'timeout' } });
   });
 
+  // This test failed now and then under load (on 2026-12-05): the visit threw Playwright's error.
+  // The browser's events come within 50 ms, but the test process can stall for longer than the
+  // check's wait of 1 s, and then runs its timer before it reads them; the check now waits up to
+  // 5 s after any failure, and the describe "a browser whose close is seen late" below holds
+  // the case without a race. The next visit starts a new browser once this one has finished
+  // closing, even when the test fails: otherwise the next test gets the browser that is closing.
   it('reports a browser that closes during the visit, which is not the caller failing', async () => {
+    onTestFinished(() => recorded.browsers.at(-1)?.close());
     const visit = await browser.visit(`${site.origin}/`, (page) =>
       Promise.all([page.evaluate('new Promise(() => {})'), recorded.browsers.at(-1)?.close()]),
     );
@@ -245,10 +253,11 @@ describe('a visit', { timeout: TIMEOUT_MS }, () => {
       ok: false,
       failure: { reason: 'browser-unavailable', message: 'the browser closed during the visit' },
     });
-    // The next visit starts a new browser once this one has finished closing.
-    await recorded.browsers.at(-1)?.close();
   });
 
+  // The same race as the test above, after the load fails with Chromium's net::ERR_ABORTED or
+  // Playwright's error. On 2026-12-05 this test failed after the one above, which had thrown before
+  // it closed its browser: this visit got that browser while it closed, and failed in newContext.
   it('reports a browser that closes while the page loads, not a failed load', async () => {
     site.handle('/close-browser', () => {
       void recorded.browsers.at(-1)?.close();
@@ -340,9 +349,76 @@ describe('what the adapter asks of Playwright', { timeout: TIMEOUT_MS }, () => {
   });
 });
 
+// A browser whose close the adapter sees late, as a test process that stalls past the wait of 1 s
+// that the check had does: its events `close` and `disconnected` reach the adapter 1.5 s after they
+// happen, and the context never answers. The check waits up to 5 s for them after any failure;
+// with a wait of 1 s, both visits fail.
+describe('a browser whose close is seen late', { timeout: TIMEOUT_MS }, () => {
+  const LATE_MS = 1_500;
+  const browsers: Browser[] = [];
+  interface Emitter {
+    once(event: string, listener: (...args: unknown[]) => void): unknown;
+  }
+  const late = (target: Emitter) => (event: string, listener: (...args: unknown[]) => void) => {
+    target.once(event, (...args: unknown[]) => {
+      setTimeout(() => {
+        listener(...args);
+      }, LATE_MS);
+    });
+    return target;
+  };
+  const never = (): Promise<never> => new Promise<never>(() => undefined);
+  const browser = createPlaywrightBrowser({
+    log: () => undefined,
+    launch: async (options) => {
+      const real = await chromium.launch(options);
+      browsers.push(real);
+      return override(real, {
+        once: late(real) as unknown as Browser['once'],
+        newContext: async (contextOptions?: BrowserContextOptions) => {
+          const context = await real.newContext(contextOptions);
+          return override(context, {
+            once: late(context) as unknown as BrowserContext['once'],
+            cookies: never,
+          });
+        },
+      });
+    },
+  });
+
+  afterAll(() => browser.close(), TIMEOUT_MS);
+
+  it('reports a browser that closes during the visit', async () => {
+    onTestFinished(() => browsers.at(-1)?.close());
+    const visit = await browser.visit(`${site.origin}/`, (page) =>
+      Promise.all([page.evaluate('new Promise(() => {})'), browsers.at(-1)?.close()]),
+    );
+
+    expect(visit).toStrictEqual({
+      ok: false,
+      failure: { reason: 'browser-unavailable', message: 'the browser closed during the visit' },
+    });
+  });
+
+  it('reports a browser that closes while the page loads', async () => {
+    onTestFinished(() => browsers.at(-1)?.close());
+    site.handle('/close-late', () => {
+      void browsers.at(-1)?.close();
+    });
+
+    const visit = await title(browser, '/close-late');
+
+    expect(visit).toStrictEqual({
+      ok: false,
+      failure: { reason: 'browser-unavailable', message: 'the browser closed during the visit' },
+    });
+  });
+});
+
 // Each of these visits has a limit of 2 seconds and ends within it and the margin of 1 second for
 // the context. Without that margin it would wait for the double forever, or for the page's own limit
-// of 30 seconds, and run out of the time of its test.
+// of 30 seconds, and run out of the time of its test. After a failure, the check for a closed
+// browser runs to the limit here, and the failure keeps its own reason.
 describe('a browser that stops answering without closing', { timeout: 10_000 }, () => {
   const never = (): Promise<never> => new Promise<never>(() => undefined);
   const browser = createPlaywrightBrowser({

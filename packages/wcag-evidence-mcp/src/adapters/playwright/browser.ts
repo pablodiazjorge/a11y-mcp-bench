@@ -272,9 +272,10 @@ export function createPlaywrightBrowser(options: PlaywrightBrowserOptions): Brow
         Math.max(0, deadline - Date.now()),
       );
       // The context closes before the visit ends only when the browser closed or crashed, which is
-      // not an error of the caller. Playwright's error can arrive before its events, so after a
-      // failure the context is asked once more. A context that does not answer in time counts as
-      // still there, and the failure keeps its own reason.
+      // not an error of the caller. Playwright's error can arrive before its events, so after any
+      // failure the context is asked once more, for up to CLOSING_MS: a live browser answers at
+      // once, and one that closed refuses or sends its events. A context that does neither by then,
+      // or by the visit's limit, counts as still there, and the failure keeps its own reason.
       let contextClosed = false;
       let markClosed = (): void => undefined;
       const contextGone = new Promise<void>((resolve) => {
@@ -292,29 +293,19 @@ export function createPlaywrightBrowser(options: PlaywrightBrowserOptions): Brow
           () => true,
         );
         const gone = contextGone.then(() => true);
-        return within(
-          Promise.race([answered, gone, expired.then(() => false)]),
-          CONTEXT_MARGIN_MS,
-          false,
-        );
+        return within(Promise.race([answered, gone, expired.then(() => false)]), CLOSING_MS, false);
       };
       try {
         const page = await Promise.race([open(context, asked.url, deadline), expired]);
         if (page === 'expired' || timedOut) return failed({ reason: 'timeout' });
-        if (!page.ok) {
-          const gone = await browserGone();
-          if (timedOut) return failed({ reason: 'timeout' });
-          return gone ? closedDuringVisit() : page;
-        }
+        if (!page.ok) return (await browserGone()) ? closedDuringVisit() : page;
         const outcome = await Promise.race([use(page.value).then((value) => ({ value })), expired]);
         if (outcome === 'expired') return failed({ reason: 'timeout' });
         return { ok: true, value: outcome.value };
       } catch (error) {
         if (timedOut) return failed({ reason: 'timeout' });
         if (error instanceof PageNavigated) return failed({ reason: 'navigated' });
-        const gone = await browserGone();
-        if (timedOut) return failed({ reason: 'timeout' });
-        if (gone) return closedDuringVisit();
+        if (await browserGone()) return closedDuringVisit();
         throw error;
       } finally {
         clearTimeout(timer);
@@ -477,6 +468,14 @@ async function settle(
 // How long a context may take to answer or to close once a visit has its outcome. A visit never
 // takes longer than its limit and this.
 const CONTEXT_MARGIN_MS = 1_000;
+
+// How long a visit waits, after a failure, to learn whether the browser closed. A browser that
+// closes sends its events within 50 ms of the failure even with every core busy (observed on
+// Windows), but a process that stalls for longer than the wait runs its timer before it reads the
+// events that wait, and takes a browser that closed for one still there (reproduced with a stall of
+// 1.2 s, against the 1 s that the wait had). A live browser answers at once, so only one that has
+// stopped answering makes the visit wait, and never past its limit.
+const CLOSING_MS = 5_000;
 
 /** Settles as `promise` does, or with `fallback` after `ms` milliseconds. */
 async function within<T, F>(promise: Promise<T>, ms: number, fallback: F): Promise<T | F> {

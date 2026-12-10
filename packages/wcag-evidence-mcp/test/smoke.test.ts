@@ -16,10 +16,13 @@ import { startSite } from './local-site.ts';
 const PACKAGE_DIR = fileURLToPath(new URL('..', import.meta.url));
 // Generous, so a slow CI machine does not fail the test; the whole session takes a few seconds.
 const TIMEOUT_MS = 90_000;
-// How long `StdioClientTransport` of SDK 2.4.0 waits, once it has ended stdin, before it sends
-// SIGTERM: a server that is still running then is killed, so it has to exit on its own within that.
-// A killed server is gone too, so the time of `close()` is what tells a clean exit from a kill.
-const CLIENT_GRACE_MS = 2_000;
+// How long the server may take to exit once its stdin ends. It closes Chromium first, and
+// Playwright resolves that close only once it has deleted Chromium's temporary profile: 37 to 43 ms
+// on an idle machine, but 7.4 to 13.3 s with every core busy (observed on Windows), and more than
+// 2 s in two runs of the gate (2,019 and 2,139 ms). `StdioClientTransport` of SDK 2.4.0 sends
+// SIGTERM 2 s after it ends stdin, which failed this test then, so the test ends stdin itself,
+// waits for an exit code of 0, which a kill does not give, and notes how long the exit took.
+const EXIT_MS = 30_000;
 // How long a listing of the processes may take before the test gives up on it.
 const LISTING_MS = 15_000;
 const GIF = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -167,7 +170,7 @@ function alive(pid: number): boolean {
 
 it(
   'serves a whole session from the built binary to the SDK client, and leaves no process behind',
-  async () => {
+  async ({ annotate }) => {
     const binary = publishedBinary();
     const site = await startSite('127.0.0.1');
     site.page('/smoke', PAGE);
@@ -189,13 +192,14 @@ it(
     let stderr = '';
     transport.stderr?.on('data', (chunk: Buffer) => (stderr += chunk.toString('utf8')));
     // The SDK's client skips a line of stdout that is not JSON without a word, so the test reads
-    // stdout too, from the child process that the transport keeps in a private field of SDK 2.4.0:
-    // if the SDK renames it, the test fails here rather than pass blind.
+    // stdout too, and ends stdin at the end, on the child process that the transport keeps in a
+    // private field of SDK 2.4.0: if the SDK renames it, the test fails here rather than pass blind.
     let stdout = '';
+    let child: ChildProcess | undefined;
     const start = transport.start.bind(transport);
     transport.start = async () => {
       await start();
-      const child = (transport as unknown as { _process?: ChildProcess })._process;
+      child = (transport as unknown as { _process?: ChildProcess })._process;
       if (!child?.stdout) throw new Error('the transport keeps its child process elsewhere');
       child.stdout.on('data', (chunk: Buffer) => (stdout += chunk.toString('utf8')));
     };
@@ -248,15 +252,38 @@ it(
       JSON.parse(content !== undefined && 'text' in content ? content.text : ''),
     ).toMatchObject({ criterion: '2.4.7', ownRule: 'focus-visible' });
 
-    // Closing the client ends the server's stdin.
+    // Ending stdin is how a client asks the server to stop.
+    const running = child;
+    if (running === undefined) throw new Error('the transport has no child process');
+    const exit = new Promise<number | null>((resolve) => {
+      running.once('close', (code: number | null) => {
+        resolve(code);
+      });
+    });
     const closing = performance.now();
-    await client.close();
-    const took = performance.now() - closing;
+    running.stdin?.end();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const code = await Promise.race([
+        exit,
+        new Promise<'still running'>((resolve) => {
+          timer = setTimeout(() => {
+            resolve('still running');
+          }, EXIT_MS);
+        }),
+      ]);
+      const took = Math.round(performance.now() - closing);
+      await annotate(`the server exited ${String(took)} ms after its stdin ended`);
 
+      expect(code, `the exit code, ${String(took)} ms after stdin ended`).toBe(0);
+    } finally {
+      clearTimeout(timer);
+      // A server that has not exited would outlive the failed test, and its Chromium with it.
+      if (running.exitCode === null && running.signalCode === null) running.kill();
+    }
+    // The transport saw the exit, so closing the client sends no signal.
+    await client.close();
     expect(closed).toBe(true);
-    expect(took, `the server took ${String(Math.round(took))} ms to exit`).toBeLessThan(
-      CLIENT_GRACE_MS,
-    );
     expect(alive(server)).toBe(false);
     // The server waits for Chromium's main process; its other processes end on their own soon
     // after. 5 s leaves a slow runner room without letting a process that lives on pass.
