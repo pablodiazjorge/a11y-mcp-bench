@@ -21,6 +21,7 @@ import {
   symlinkSync,
   unlinkSync,
   writeFileSync,
+  type Dirent,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
@@ -57,14 +58,25 @@ const AS_WRITTEN = [
   'apply.ignoreWhitespace=no',
 ] as const;
 
-/** Folders of the app that a copy leaves out: build output, caches and installed packages. */
-const LEFT_OUT = new Set(['dist', '.angular', 'node_modules', 'coverage', 'out-tsc']);
+/**
+ * Folders of the app that a copy leaves out: build output, caches, installed packages and a git
+ * folder, which the agent's copy must not carry (ADR 0011, decision 10).
+ */
+export const LEFT_OUT: ReadonlySet<string> = new Set([
+  'dist',
+  '.angular',
+  'node_modules',
+  'coverage',
+  'out-tsc',
+  '.git',
+]);
 
 /**
  * Makes a clean copy of the repository's app at `root` in a new folder under the system's
- * temporary folder, and returns that folder.
+ * temporary folder, and returns that folder. With `packages` false, the copy has no link to the
+ * repository's installed packages: enough to apply a patch, not to build.
  */
-export function makeCopy(root: string): string {
+export function makeCopy(root: string, { packages = true }: { packages?: boolean } = {}): string {
   // The real path: on Windows the temporary folder can come in its short form, and git would then
   // not match the copy's parent with the ceiling (`GIT_CEILING_DIRECTORIES`, where git stops
   // looking for a repository) that keeps it out of any repository above.
@@ -91,7 +103,7 @@ export function makeCopy(root: string): string {
         `the app's files must have LF line endings, but these have CR: ${withCr.map((file) => relative(copy, file).replaceAll(sep, '/')).join(', ')}`,
       );
     }
-    symlinkSync(join(root, 'node_modules'), join(copy, 'node_modules'), 'junction');
+    if (packages) symlinkSync(join(root, 'node_modules'), join(copy, 'node_modules'), 'junction');
   } catch (error) {
     // A copy that failed halfway would stay in the temporary folder.
     discardCopy(copy, error);
@@ -193,14 +205,10 @@ export function run(
 }
 
 /**
- * The real tools for a copy at `copy` of the repository at `root`, and a defect's patch at
- * `patch`. Each runs a script of the repository's packages with the same Node as this process.
+ * Applies the patch at `patch` to the copy at `copy`, after checking that it applies cleanly and
+ * changes only files of the app's source.
  */
-export function copyTools(root: string, copy: string, patch: string): CopyTools {
-  const app = join(copy, 'fixtures', 'shop');
-  const bin = (path: string): string => join(root, 'node_modules', path);
-  const node = (script: string, args: readonly string[], cwd: string, env?: NodeJS.ProcessEnv) =>
-    run(process.execPath, [bin(script), ...args], cwd, env);
+export async function applyPatch(copy: string, patch: string): Promise<StepResult> {
   // `git apply` outside any repository applies to plain files; the ceiling
   // (`GIT_CEILING_DIRECTORIES`, where git stops looking for a repository) keeps git from finding a
   // repository above the copy, whose index it would then use. Every call reads the patch with the
@@ -213,37 +221,47 @@ export function copyTools(root: string, copy: string, patch: string): CopyTools 
       GIT_CEILING_DIRECTORIES: dirname(copy),
       GIT_ATTR_NOSYSTEM: '1',
     });
+  // The patch as git will apply it, which a crafted patch can make differ from what `readPatch`
+  // reads: a file outside the source would reach the repository's packages. Only the standard
+  // output lists files; a warning goes to the other stream.
+  const listed = await git(['--numstat', '--summary']);
+  if (!listed.ok) return listed;
+  const outside = outsideTheSource(listed.stdout);
+  if (outside.length > 0) {
+    return {
+      ok: false,
+      output: `git reads the patch as changing more than files of the app's source:\n${outside.join('\n')}`,
+    };
+  }
+  const check = await git(['--check']);
+  if (!check.ok) return check;
+  const applied = await git([]);
+  if (!applied.ok) return applied;
+  // A CR in a patched file is a failure of the tools, not of the defect: no patch may carry one
+  // (`readPatch`), so git or its settings wrote it.
+  const withCr = filesOfNumstat(listed.stdout).filter((file) =>
+    readFileSync(join(copy, file), 'utf8').includes('\r'),
+  );
+  if (withCr.length > 0) {
+    throw new ToolFailure(
+      `the patched files must keep LF line endings, as the rest of the copy, but have CR: ${withCr.join(', ')}`,
+    );
+  }
+  return applied;
+}
+
+/**
+ * The real tools for a copy at `copy` of the repository at `root`, and a defect's patch at
+ * `patch`. Each runs a script of the repository's packages with the same Node as this process.
+ */
+export function copyTools(root: string, copy: string, patch: string): CopyTools {
+  const app = join(copy, 'fixtures', 'shop');
+  const bin = (path: string): string => join(root, 'node_modules', path);
+  const node = (script: string, args: readonly string[], cwd: string, env?: NodeJS.ProcessEnv) =>
+    run(process.execPath, [bin(script), ...args], cwd, env);
   const report = join(copy, 'hidden-suite.json');
   return {
-    applyPatch: async () => {
-      // The patch as git will apply it, which a crafted patch can make differ from what
-      // `readPatch` reads: a file outside the source would reach the repository's packages. Only
-      // the standard output lists files; a warning goes to the other stream.
-      const listed = await git(['--numstat', '--summary']);
-      if (!listed.ok) return listed;
-      const outside = outsideTheSource(listed.stdout);
-      if (outside.length > 0) {
-        return {
-          ok: false,
-          output: `git reads the patch as changing more than files of the app's source:\n${outside.join('\n')}`,
-        };
-      }
-      const check = await git(['--check']);
-      if (!check.ok) return check;
-      const applied = await git([]);
-      if (!applied.ok) return applied;
-      // A CR in a patched file is a failure of the tools, not of the defect: no patch may carry
-      // one (`readPatch`), so git or its settings wrote it.
-      const withCr = filesOfNumstat(listed.stdout).filter((file) =>
-        readFileSync(join(copy, file), 'utf8').includes('\r'),
-      );
-      if (withCr.length > 0) {
-        throw new ToolFailure(
-          `the patched files must keep LF line endings, as the rest of the copy, but have CR: ${withCr.join(', ')}`,
-        );
-      }
-      return applied;
-    },
+    applyPatch: () => applyPatch(copy, patch),
     build: () => node('@angular/cli/bin/ng.js', ['build'], app),
     lint: () => node('eslint/bin/eslint.js', ['.'], app),
     unitTests: () => node('@angular/cli/bin/ng.js', ['test', '--watch=false'], app),
@@ -274,15 +292,34 @@ export function copyTools(root: string, copy: string, patch: string): CopyTools 
   };
 }
 
+/** Lists the entries of a folder; a test passes one that records the folders it is asked for. */
+export type ReadFolder = (folder: string) => Dirent[];
+
+const readFolder: ReadFolder = (folder) => readdirSync(folder, { withFileTypes: true });
+
+/**
+ * The app's files under `app`, by their paths from it with `/`, sorted, but those that a copy
+ * leaves out (`LEFT_OUT`). The walk does not go into those folders: a work folder's installed
+ * packages hold tens of thousands of files, and the walk runs beside a run that must not wait.
+ */
+export function appFiles(app: string, read: ReadFolder = readFolder): string[] {
+  const files: string[] = [];
+  const walk = (folder: string) => {
+    for (const entry of read(folder)) {
+      if (LEFT_OUT.has(entry.name)) continue;
+      const path = join(folder, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (entry.isFile()) files.push(relative(app, path).split(sep).join('/'));
+    }
+  };
+  walk(app);
+  return files.sort();
+}
+
 /**
  * A digest of the app's files under `app`, by their paths and contents, with the folders that a
  * copy leaves out (build output, caches and installed packages) left out here too.
  */
 export function appDigest(app: string): string {
-  const files = readdirSync(app, { withFileTypes: true, recursive: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => relative(app, join(entry.parentPath, entry.name)).split(sep).join('/'))
-    .filter((path) => !path.split('/').some((part) => LEFT_OUT.has(part)))
-    .sort();
-  return digestOf(app, files);
+  return digestOf(app, appFiles(app));
 }

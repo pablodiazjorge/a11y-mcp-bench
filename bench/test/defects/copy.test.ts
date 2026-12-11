@@ -100,6 +100,16 @@ describe('makeCopy and removeCopy', () => {
     expect(existsSync(join(root, 'node_modules/sentinel'))).toBe(true);
   });
 
+  it('leave out the link to the packages when asked, and a git folder of the app always', () => {
+    const root = repository({ 'fixtures/shop/.git/HEAD': 'ref: refs/heads/main\n' });
+    const copy = makeCopy(root, { packages: false });
+    expect(existsSync(join(copy, 'fixtures/shop/src/app/app.routes.ts'))).toBe(true);
+    expect(existsSync(join(copy, 'node_modules'))).toBe(false);
+    expect(existsSync(join(copy, 'fixtures/shop/.git'))).toBe(false);
+    removeCopy(copy);
+    expect(existsSync(copy)).toBe(false);
+  });
+
   it('stop as a failure of the tools when a file of the app has a CR, and leave no copy', () => {
     const copies = () =>
       readdirSync(tmpdir()).filter((name) => name.startsWith('a11y-mcp-bench-defect-'));
