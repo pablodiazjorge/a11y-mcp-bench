@@ -2,7 +2,7 @@
   "name": "bench",
   "version": "0.0.0",
   "private": true,
-  "description": "The benchmark harness: for now, the statistics of the study's analysis, its power simulation, the tooling of the defects and the row of each run",
+  "description": "The benchmark harness: for now, the statistics of the study's analysis, its power simulation, the tooling of the defects, the row of each run and the agent's work folder",
   "license": "MIT",
   "type": "module",
   "scripts": {

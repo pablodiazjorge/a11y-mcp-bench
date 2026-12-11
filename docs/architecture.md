@@ -43,17 +43,17 @@ sequenceDiagram
 
 ## The parts
 
-Only `scripts`, `docs`, the server, the first files of the app, its end-to-end flows, the statistics, the defect tooling and the run row of `bench`, and the seeded defects exist today: the server answers MCP requests and has two tools, `audit_route` and `explain_criterion`, and one resource for each of its twelve criteria. The [roadmap](../README.md#roadmap) says when each of the others arrives.
+Only `scripts`, `docs`, the server, the first files of the app, its end-to-end flows, the statistics, the defect tooling, the run row and the work folder of `bench`, and the seeded defects exist today: the server answers MCP requests and has two tools, `audit_route` and `explain_criterion`, and one resource for each of its twelve criteria. The [roadmap](../README.md#roadmap) says when each of the others arrives.
 
-| Path                         | Part                                                                              | Depends on                                                                                                    | Exists today                                             |
-| ---------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `packages/wcag-evidence-mcp` | The MCP server, which is published on its own                                     | Nothing else in the repository                                                                                | One tool                                                 |
-| `fixtures/shop`              | The reference Angular app and its unit tests                                      | Nothing else in the repository                                                                                | Its pages                                                |
-| `fixtures/shop-e2e`          | The app's end-to-end flows with axe-core, which the agent does not receive        | The build of `fixtures/shop`, as files to serve, and `scripts` for the server that serves them                | Yes                                                      |
-| `fixtures/defects`           | One folder per seeded defect: a patch, its metadata and its test                  | `fixtures/shop`, as the target of the patches; a defect's own test imports the support of `fixtures/shop-e2e` | An example                                               |
-| `bench`                      | The harness (runner, grader, statistics, report), preregistrations and results    | `fixtures/shop`, `fixtures/defects` and the server's tool contract, as data                                   | Its statistics, power tables, defect tooling and run row |
-| `scripts`                    | Repository checks, a static server for the app's build and its Lighthouse budgets | Nothing else in the repository                                                                                | Yes                                                      |
-| `docs`                       | ADRs and guides                                                                   | Nothing (no code)                                                                                             | Yes                                                      |
+| Path                         | Part                                                                              | Depends on                                                                                                                | Exists today                                                          |
+| ---------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `packages/wcag-evidence-mcp` | The MCP server, which is published on its own                                     | Nothing else in the repository                                                                                            | One tool                                                              |
+| `fixtures/shop`              | The reference Angular app and its unit tests                                      | Nothing else in the repository                                                                                            | Its pages                                                             |
+| `fixtures/shop-e2e`          | The app's end-to-end flows with axe-core, which the agent does not receive        | The build of `fixtures/shop`, as files to serve, and `scripts` for the server that serves them                            | Yes                                                                   |
+| `fixtures/defects`           | One folder per seeded defect: a patch, its metadata and its test                  | `fixtures/shop`, as the target of the patches; a defect's own test imports the support of `fixtures/shop-e2e`             | An example                                                            |
+| `bench`                      | The harness (runner, grader, statistics, report), preregistrations and results    | `fixtures/shop`, `fixtures/defects` and the server's tool contract, as data; `scripts` for the server that serves the app | Its statistics, power tables, defect tooling, run row and work folder |
+| `scripts`                    | Repository checks, a static server for the app's build and its Lighthouse budgets | Nothing else in the repository                                                                                            | Yes                                                                   |
+| `docs`                       | ADRs and guides                                                                   | Nothing (no code)                                                                                                         | Yes                                                                   |
 
 The reference app, in `fixtures/shop`, follows [ADR 0010](adr/0010-reference-app-architecture.md): its routes, building blocks, forms, mock API, Lighthouse budgets and tools. Today it is an npm workspace with Angular 22.3. It has its shell (a skip link, a banner with the main navigation, the main content and a footer), its design tokens in `src/styles.css` and the four routes of ADR 0010:
 
@@ -91,6 +91,12 @@ The benchmark, in `bench`, is an npm workspace. `bench/src/stats.ts` holds the s
 
 `bench/src/runs/` defines a run's row, checked by a zod schema: what the harness keeps of one attempt at a run, from the agent's session and its cost to the verdict by part. A study's results file is JSONL, one row per line, and holds the rows of one study in one mode, study or pilot, so that the runs of a pilot never mix with those of a study. Each attempt or new grading appends a row, and a read keeps the last row of each study, task, condition and repetition, so the latest one counts while the file keeps them all.
 
+`bench/src/workspace/` makes the agent's work folder for a run, outside the repository: the app with the task's defect applied, at the folder's root, and nothing else of the repository, so no hidden test, patch, git folder or build output ([ADR 0011](adr/0011-seeding-defects-as-patches.md), decision 10). Its installed packages are copied from an install of the app's dependencies alone, made once per study from a lockfile that keeps the root lockfile's entries for the app, with no link back to the repository. During the run, the app is built for production in watch mode, outside the work folder, and served on a free port of `127.0.0.1` by `scripts/static-server.ts`, the server that the end-to-end flows use, so that the agent audits the build that the grader tests ([ADR 0014](adr/0014-run-isolation-and-agent-adapter.md), sections 6 and 7).
+
+While a rebuild writes its output, requests to the app wait, for 60 s at most, so that no page loads a half-written build. The Angular CLI logs the end of a rebuild before it writes the files, so the harness waits for the files too.
+
+The build runs outside the agent's sandbox, on the agent's files, so it must run none of the agent's code: the app has no server rendering or prerendering, and a rebuild does not read `angular.json`, `postcss.config.json` or `.postcssrc.json` again, which the build reads only when it starts (observed on 2026-12-09 with Angular CLI 22.3). An edit to them during the run does not change the served build, and the grader puts `angular.json` back (ADR 0015).
+
 The tool contract, `packages/wcag-evidence-mcp/tools.contract.json`, is what the server shows an MCP client: see [The tool contract](#the-tool-contract). The harness reads it as a file and never imports the server's code.
 
 Each arrow is a dependency from the table above. A part with no arrow leaving it depends on no other part. `docs` holds no code and is not drawn.
@@ -110,6 +116,7 @@ flowchart TD
   defects -->|"own tests import the support"| e2e
   e2e -->|"serves its build, imports no code"| shop
   e2e -->|"imports the static server"| scripts
+  bench -->|"imports the static server"| scripts
   bench -.->|"reads the tool contract, imports no code"| server
 ```
 
