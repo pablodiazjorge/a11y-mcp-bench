@@ -2,7 +2,7 @@
   "name": "bench",
   "version": "0.0.0",
   "private": true,
-  "description": "The benchmark harness: for now, the statistics of the study's analysis, its power simulation, the tooling of the defects, the row of each run and the agent's work folder",
+  "description": "The benchmark harness: for now, the statistics of the study's analysis, its power simulation, the tooling of the defects, the row of each run, the agent's work folder and the adapter of the agent under test",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -12,5 +12,8 @@
   },
   "dependencies": {
     "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@anthropic-ai/claude-code": "2.1.332"
   }
 }
