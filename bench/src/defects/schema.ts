@@ -68,6 +68,11 @@ export const PLAN = {
   criterionMinimum: number;
 };
 
+/** The id of a defect, which names its folder and the task that seeds it. */
+export const defectId = z
+  .string()
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'lowercase words joined by hyphens');
+
 const criterion = z.enum(CRITERIA);
 const component = z.string().regex(/^app-[a-z0-9-]+$/, 'an element selector of the app, `app-…`');
 
@@ -86,7 +91,7 @@ export const hiddenTest = z
 export const metadataSchema = z
   .strictObject({
     /** The name of the defect's folder. */
-    id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'lowercase words joined by hyphens'),
+    id: defectId,
     kind: z.enum(KINDS),
     stratum: z.enum(STRATA),
     /** Every criterion that the defect breaks. */
