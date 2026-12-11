@@ -23,6 +23,10 @@ export const INSTALL_SCRIPT_ALLOWLIST: readonly string[] = [
   'esbuild',
   'lmdb',
   'msgpackr-extract',
+  // Claude Code, the agent that the benchmark runs (ADR 0014), approved by the author on
+  // 2026-12-09. Its script only copies the native binary of a platform package over a
+  // placeholder; the harness starts that binary from the platform package itself.
+  '@anthropic-ai/claude-code',
 ];
 
 const NPMRC = '.npmrc';

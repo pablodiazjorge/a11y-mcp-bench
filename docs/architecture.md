@@ -97,6 +97,26 @@ While a rebuild writes its output, requests to the app wait, for 60 s at most, s
 
 The build runs outside the agent's sandbox, on the agent's files, so it must run none of the agent's code: the app has no server rendering or prerendering, and a rebuild does not read `angular.json`, `postcss.config.json` or `.postcssrc.json` again, which the build reads only when it starts (observed on 2026-12-09 with Angular CLI 22.3). An edit to them during the run does not change the served build, and the grader puts `angular.json` back (ADR 0015).
 
+`bench/src/agent/` holds the agent port, the contract between the runner and the agent under test, and its one adapter, for Claude Code ([ADR 0014](adr/0014-run-isolation-and-agent-adapter.md)). The adapter starts the Claude Code that `bench/package.json` pins, from the binary of its platform package, in print mode with the run's own settings, MCP configuration and environment, ends its whole process tree at the time cap, and reads its events into the run's transcript, from which the runner fills the run's row. Its tests start a fake agent instead, `bench/test/agent/fake-claude.ts`, with no model and no network.
+
+The adapter meets ADR 0014 in these ways, which the record leaves to the code:
+
+- **The environment** is a list of what passes, not of what is dropped: from the harness's environment, only the search path, the home folder, the language, the terminal, the temporary folder and what Windows needs to start a process; then the run's own variables. A proxy with a password, an agent socket, a database's URL, a cluster's configuration or a token of another service never reaches the agent. On Windows, Node's process library still copies a few variables of its own into every child, such as `USERNAME`.
+- **npm's cache and user settings** for the agent's own `npm` commands live in the run's folder (`npm_config_cache`, `npm_config_userconfig`), since the sandbox denies reads in the home folder; the sandbox lets the agent write the cache.
+- **A credential that shows in the output** is replaced in the events and the error output before anything reads them, and the run is marked as an isolation fault (ADR 0015).
+- **The settings file** sets, besides the rules: `blockReadsOutsideWorkingDirectories`, so that the file tools read nothing outside the folders of the run in any mode; `switchModelsOnFlag: true`, so that a request that a safety classifier flags may be answered by another model, which the run's row marks, whatever the default of Claude Code's version; and `autoContinueAtUsageLimit: false`, so that a cut by the usage limit ends the session instead of waiting inside the run. Each rule of `Bash` ends in ` *`, which matches the command with or without arguments.
+- **What the agent left running** ends with the run: outside Windows the agent leads a process group of its own, which the adapter ends after every run, at the time cap or not. On Windows, `taskkill /T` reaches only the processes whose parent still runs, a limit of the Windows fallback of ADR 0014. `bench/src/process-tree.ts` does this for the adapter and for the served app alike.
+- **The denied calls** are counted from the session's `permission_denied` events, so that a run cut at its time cap, with no final event, has them too.
+
+Before the pilot, the probe of [ADR 0014](adr/0014-run-isolation-and-agent-adapter.md) (section 8) also checks with the real Claude Code what the fake agent cannot:
+
+- that `strictAllowlist` holds when passed with `--settings`;
+- that `Edit(./**)` allows the work folder and not its `node_modules`, that `Read` reads nothing outside the run's folders, and what a rule ending in ` *` does with a compound command;
+- that reading `/proc/$PPID/environ` and those of its ancestors fails;
+- that `switchModelsOnFlag: true` and `autoContinueAtUsageLimit: false` hold;
+- that no process of the run is left once it ends;
+- the real shapes of `api_retry`, `mcp_server_errors`, the cut at the cost cap and the cut by the usage limit, which the fake agent takes from the documentation.
+
 The tool contract, `packages/wcag-evidence-mcp/tools.contract.json`, is what the server shows an MCP client: see [The tool contract](#the-tool-contract). The harness reads it as a file and never imports the server's code.
 
 Each arrow is a dependency from the table above. A part with no arrow leaving it depends on no other part. `docs` holds no code and is not drawn.

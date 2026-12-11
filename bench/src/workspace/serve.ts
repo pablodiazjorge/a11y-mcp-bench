@@ -15,12 +15,13 @@
 // of the app that is not written yet. A server in front of the static server holds them, so that
 // the static server stays as the hidden suite has it: the suite's digest covers its file.
 
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { createServer, request as forward } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { serveStatic, type StaticServer } from '../../../scripts/static-server.ts';
+import { ended, killTree } from '../process-tree.ts';
 import { gate, POLL_MS, waitForOutput } from './build-output.ts';
 import { isInside, realPathOf } from './folders.ts';
 
@@ -63,52 +64,6 @@ const GRACE_MS = 5_000;
  */
 const REBUILD = 'Changes detected. Rebuilding';
 const BUILT = /Application bundle generation (complete|failed)\./;
-
-/**
- * Ends the process `pid` and every process that it started: on Windows with `taskkill`, elsewhere
- * by its process group, which `serveApp` gives it. A process that already ended is no error.
- */
-export function killTree(
-  pid: number,
-  platform: NodeJS.Platform = process.platform,
-  tools: { kill: typeof process.kill; spawnSync: typeof spawnSync } = {
-    kill: process.kill.bind(process),
-    spawnSync,
-  },
-): void {
-  // A group of 0 or less would be this process's own, or every process it may signal.
-  if (!Number.isInteger(pid) || pid <= 0) throw new RangeError(`no process ${String(pid)}`);
-  if (platform === 'win32') {
-    tools.spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' });
-    return;
-  }
-  try {
-    tools.kill(-pid, 'SIGKILL');
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ESRCH') throw error;
-  }
-}
-
-/**
- * Waits for a process that was ended to report it, `exited`, for at most `graceMs` milliseconds,
- * after it destroys the process's `pipes`: a process that it started and that outlived it, such as
- * a worker that holds a copy of the pipes, would otherwise keep the wait open.
- */
-export async function ended(
-  pipes: readonly { destroy(): unknown }[],
-  exited: Promise<void>,
-  graceMs: number,
-): Promise<void> {
-  for (const pipe of pipes) pipe.destroy();
-  let timer: NodeJS.Timeout | undefined;
-  await Promise.race([
-    exited,
-    new Promise<void>((done) => {
-      timer = setTimeout(done, graceMs);
-    }),
-  ]);
-  clearTimeout(timer);
-}
 
 /**
  * A server on a free port of 127.0.0.1 in front of `inner`, which holds each request until `wait`
