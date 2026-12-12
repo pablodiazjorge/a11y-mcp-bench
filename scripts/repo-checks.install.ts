@@ -27,6 +27,11 @@ export const INSTALL_SCRIPT_ALLOWLIST: readonly string[] = [
   // 2026-12-09. Its script only copies the native binary of a platform package over a
   // placeholder; the harness starts that binary from the platform package itself.
   '@anthropic-ai/claude-code',
+  // A dependency of the MCP server of condition C, which imports it at start, approved by the
+  // author on 2026-12-09. Unlike the others, it does not work with its script skipped: the
+  // author runs `npm rebuild re2 --ignore-scripts=false` by hand, once in each install that
+  // runs C, which downloads its native module or builds it.
+  're2',
 ];
 
 const NPMRC = '.npmrc';

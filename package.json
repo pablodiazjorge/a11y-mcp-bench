@@ -54,5 +54,10 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.1",
     "vitest": "5.1.0"
+  },
+  "overrides": {
+    "mcp-accessibility-scanner": {
+      "ws": "8.23.0"
+    }
   }
 }

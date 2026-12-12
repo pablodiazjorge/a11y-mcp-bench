@@ -260,31 +260,59 @@ const runGrade = z
 
 type Issue = (path: (string | number)[], message: string) => void;
 
+/** Something that a session shows outside its condition, by where the row holds it. */
+export interface ConditionProblem {
+  readonly path: readonly (string | number)[];
+  readonly message: string;
+}
+
 /**
  * The servers and the MCP tools of a session must be those of its condition, all connected: a
  * session that loaded anything else is a failure before the agent, not a run of the condition.
+ * `servers` is null with no `init` event. The row's rule and the runner's check of a session
+ * (`conditions/isolation.ts`) both use it, so that a run that the runner lets through is a row
+ * that the schema takes.
  */
-function checkCondition(condition: Condition, agent: AgentSession, issue: Issue): void {
+export function conditionProblems(
+  condition: Condition,
+  servers: readonly { readonly name: string; readonly status: string }[] | null,
+  calledTools: readonly string[],
+): ConditionProblem[] {
   const server = CONDITION_SERVERS[condition];
-  if (agent.mcpServers !== null) {
-    const names = agent.mcpServers.map((loaded) => loaded.name);
+  const problems: ConditionProblem[] = [];
+  if (servers !== null) {
+    const names = servers.map((loaded) => loaded.name);
     if (names.length !== (server === null ? 0 : 1) || (server !== null && names[0] !== server)) {
-      issue(
-        ['agent', 'mcpServers'],
-        `condition ${condition} loads ${server ?? 'no MCP server'}, not ${names.join(', ') || 'none'}`,
-      );
+      problems.push({
+        path: ['agent', 'mcpServers'],
+        message: `condition ${condition} loads ${server ?? 'no MCP server'}, not ${names.join(', ') || 'none'}`,
+      });
     }
-    agent.mcpServers.forEach((loaded, index) => {
+    servers.forEach((loaded, index) => {
       if (loaded.status !== 'connected') {
-        issue(['agent', 'mcpServers', index, 'status'], `${loaded.name} did not connect`);
+        problems.push({
+          path: ['agent', 'mcpServers', index, 'status'],
+          message: `${loaded.name} did not connect`,
+        });
       }
     });
   }
-  for (const tool of Object.keys(agent.toolCalls)) {
+  for (const tool of new Set(calledTools)) {
     const own = server !== null && tool.startsWith(`mcp__${server}__`);
     if (tool.startsWith('mcp__') && !own) {
-      issue(['agent', 'toolCalls', tool], `condition ${condition} has no tool ${tool}`);
+      problems.push({
+        path: ['agent', 'toolCalls', tool],
+        message: `condition ${condition} has no tool ${tool}`,
+      });
     }
+  }
+  return problems;
+}
+
+function checkCondition(condition: Condition, agent: AgentSession, issue: Issue): void {
+  const calls = Object.keys(agent.toolCalls);
+  for (const { path, message } of conditionProblems(condition, agent.mcpServers, calls)) {
+    issue([...path], message);
   }
 }
 
