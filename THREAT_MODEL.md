@@ -280,7 +280,7 @@ DNS rebinding, a name that resolves first to this machine and then elsewhere, do
 - exact versions: `.npmrc` sets `save-exact`, and the lockfile pins every package to one version;
 - no version published less than 7 days ago, for npm (`min-release-age=7`, checked on the lockfile by `npm run check:lockfile-age` in CI) and for GitHub Actions (`cooldown` in `.github/dependabot.yml`);
 - packages only from the npm registry: no git, URL, tarball or folder outside the repository;
-- no install script of a dependency runs: `.npmrc` sets `ignore-scripts=true`, and the repository checks fail without that line, or when a package of the lockfile has an install script and is not on their allowlist (today `fsevents`, for macOS only; four packages of the app's build; and Claude Code, which the benchmark runs; each approved by the author), which lets it be locked but does not run its script;
+- no install script of a dependency runs: `.npmrc` sets `ignore-scripts=true`, and the repository checks fail without that line, or when a package of the lockfile has an install script and is not on their allowlist (today `fsevents`, for macOS only; four packages of the app's build; Claude Code, which the benchmark runs; and `re2`, which the MCP server of condition C needs; each approved by the author), which lets it be locked but does not run its script;
 - each action that a workflow or an action of the repository uses is pinned to a full commit SHA, or a Docker image to its digest;
 - Chromium only from Playwright, the build that the pinned `playwright-core` names;
 - Claude Code, the agent that the benchmark runs, at one exact version in `bench/package.json`, locked with the hash of its package archives and published at least 7 days before; the harness starts the binary of its platform package after checking that version, and the study's lock records the binary's hash (ADR 0016);
@@ -312,6 +312,8 @@ DNS rebinding, a name that resolves first to this machine and then elsewhere, do
 - **Tools that the documents run with `npx`,** such as MCP Inspector in [docs/inspector.md](docs/inspector.md), install outside the lockfile, with no minimum age and no check of install scripts by this repository.
 - **The setting can be overridden** for one command, by `--ignore-scripts=false` or the `npm_config_ignore_scripts` environment variable, which take precedence over the project's `.npmrc`.
 - Chromium is downloaded from Playwright's servers with no checksum that this repository checks.
+- **`tar` 7.5.24, which `node-gyp` uses,** has advisories that `npm audit` rates high. It runs only when the native module of `re2` is compiled instead of downloaded, to unpack Node's headers from nodejs.org. Raising `node-gyp` to 13.2.0, which takes the fixed `tar` 8, removes it.
+- **The native module of `re2`,** which C needs, comes from its install script, which the author runs by hand: it downloads a build from the package's releases on GitHub, or compiles one, and the lockfile's hash does not cover it. The study's lock records its hash (ADR 0016).
 - **Claude Code's binary is trusted as Anthropic publishes it:** the pins fix which binary runs, not what it does.
 
 ### The published package

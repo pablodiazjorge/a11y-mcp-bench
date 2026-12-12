@@ -16,16 +16,10 @@ import { spawn } from 'node:child_process';
 import { createWriteStream, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { finished } from 'node:stream/promises';
 import { killTree } from '../process-tree.ts';
-import { MODEL_ID } from '../runs/record.ts';
+import { EFFORTS, MODEL_ID } from '../runs/record.ts';
 import { childEnvironment, credentialValue } from './environment.ts';
 import { runFiles, type RunFiles } from './files.ts';
-import {
-  EFFORTS,
-  type AgentPort,
-  type AgentRunRequest,
-  type AgentRunResult,
-  type Limit,
-} from './port.ts';
+import { type AgentPort, type AgentRunRequest, type AgentRunResult, type Limit } from './port.ts';
 import { parseStreamJson, type SessionResult } from './transcript.ts';
 
 /** What replaces a credential found in a run's output. */

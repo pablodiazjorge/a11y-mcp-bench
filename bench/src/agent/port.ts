@@ -2,12 +2,12 @@
 // The runner depends on this contract only, so that its tests can use a fake agent. Today one
 // adapter implements it, the one of Claude Code in `claude-code.ts`.
 
+import type { EFFORTS, LIMITS } from '../runs/record.ts';
 import type { RunFiles } from './files.ts';
 import type { RunSettings } from './settings.ts';
 import type { Transcript } from './transcript.ts';
 
-/** The effort levels that Claude Code accepts for the models of the study. */
-export const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
+/** The effort levels that Claude Code accepts for the models of the study, as the run's row lists them. */
 export type Effort = (typeof EFFORTS)[number];
 
 /**
@@ -52,8 +52,10 @@ export interface AgentRunRequest {
   readonly credential: Credential;
 }
 
-/** The caps of a run (ADR 0014, section 5): its wall time and its list-price equivalent cost. */
-export const LIMITS = ['time', 'cost'] as const;
+/**
+ * The caps of a run (ADR 0014, section 5), as the run's row lists them: its wall time and its
+ * list-price equivalent cost.
+ */
 export type Limit = (typeof LIMITS)[number];
 
 /** What one run of the agent gave. */
