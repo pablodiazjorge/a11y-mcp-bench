@@ -1,11 +1,12 @@
 # Threat model
 
-What the MCP server `wcag-evidence-mcp` and the repository's supply chain defend against, how, and what is left. The threats of the benchmark come with the benchmark. To report a vulnerability, see [SECURITY.md](SECURITY.md).
+What the MCP server `wcag-evidence-mcp` and the repository's supply chain defend against, how, and what is left. Of the benchmark's threats, only the agent's diff that its grader applies is here so far; the rest come with the harness. To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 **In short.** The server opens only pages served on this machine, keeps Chromium off the network beyond it and in its sandbox, lets a page write only to its own port, with the gaps listed below, runs its own code where the page's scripts cannot reach it, and lets text of the page reach the agent only labeled, capped and cleaned. Each mitigation below cites the tests that show it, and the gate checks that those tests exist. What stays open:
 
 - **Reads of local services:** a hostile page or URL still reaches every `http` service on this machine with a read (a GET, HEAD or OPTIONS), and a few paths that Playwright's interception does not see carry writes too ([below](#requests-to-the-other-services-on-this-machine)).
 - **Chromium without its sandbox,** where the system does not allow it, as on Ubuntu 23.10 and later without unprivileged user namespaces, in some containers or as root: whoever starts the server can turn the sandbox off, and a page that exploits a flaw of the browser then runs code with the rights of whoever started the server ([below](#chromiums-sandbox)).
+- **The agent's code in the grader's unit tests, on Windows and macOS:** where bubblewrap, the Linux tool that runs a command in namespaces of its own, does not exist, the grader runs the unit tests on the agent's change in Node with no isolation, so code that the agent wrote runs with the rights of whoever grades ([below](#the-agents-diff-in-the-grader)). The study runs on Linux, where they are isolated.
 
 ## What is protected
 
@@ -22,6 +23,7 @@ What the MCP server `wcag-evidence-mcp` and the repository's supply chain defend
 | A hostile page, or a local app, that the agent is asked to audit                                                              | Its scripts run in Chromium; its text reaches the output; it can try to change what the audit reads | Yes                                                                             |
 | A hostile URL in the agent's input, as from an issue or a prompt injection (instructions hidden in text that the agent reads) | The URL that `audit_route` is asked to open                                                         | Yes                                                                             |
 | A compromised dependency: an npm package, a GitHub Action or the Chromium build                                               | The developer's machine at install and at run time, and CI                                          | Yes, for what the repository can check                                          |
+| The coding agent under test, through the diff of its change                                                                   | The files that the benchmark's grader applies, builds, lints and tests, outside the agent's sandbox | Yes                                                                             |
 | The MCP client, the model and the developer                                                                                   | Everything the server does: they start it and choose each call                                      | No: they are trusted. The server cannot defend against the program that runs it |
 
 ## Trust boundaries
@@ -342,12 +344,67 @@ DNS rebinding, a name that resolves first to this machine and then elsewhere, do
 - **Approval with 2FA** stops a stolen password, not a stolen npm session or a code that the author is tricked into giving.
 - **A client that runs `npx wcag-evidence-mcp` without a version** gets the latest one each time; the package's README pins the version in its example.
 
+### The agent's diff in the grader
+
+**Threat.** The benchmark's grader applies the diff of the coding agent under test, which the agent wrote, and then builds, lints and tests the result outside the agent's sandbox, in a copy that links to the repository's installed packages. A diff could write outside the app's files or through a link, change the tests or the configuration that decide the grade, or add a configuration that the build, the lint or the unit tests load as code, such as a plugin of PostCSS named by a path of the app. And the unit tests run the agent's code in Node, under jsdom: a component that a test imports could read files of the machine, reach the network, write to the hidden suite, the clone or the results before they are read, or keep a step of grading from ever ending.
+
+**Mitigation:** before it applies anything, the grader reads the diff as `git apply` will apply it. If the diff has a path that leaves the app, one under a folder that a copy leaves out (`node_modules`, `dist`, `.angular`, `coverage`, `out-tsc` or `.git`), a link, a submodule, a rename or a line that the grader does not know, it applies none of it and grades the run as not fixed, with no part run. After applying it, the grader puts back, as the seeded copy held them, the unit tests and every file that the build, the lint or the tests read as configuration, by its name at any depth and in any case: `package.json`, `angular.json`, `tsconfig*.json`, `eslint.config.*`, `postcss.config.json`, `.postcssrc*`, `tailwind.config.*` and `.npmrc`. The lint runs with `--no-inline-config`, so a comment that the agent adds, such as `// eslint-disable`, turns no rule off. The logs that the grader writes hold no absolute path, so that they carry no account name or folder of the machine.
+
+The build, the hidden suite and the lint run first; none of them runs the agent's code in Node (the hidden suite drives the built app in Chromium, with its sandbox). The unit tests run last, on a copy of their own, seeded and with the diff applied the same way, which is removed afterwards. On Linux they run in bubblewrap, which shares nothing with the machine (`--unshare-all`): no network, and a `/proc` that shows only their own processes. Inside, only what the unit tests need exists. Read-only: `/usr` and the other folders of programs and libraries, a few files of `/etc`, Node and the clone's installed packages. Writable: the copy and a temporary folder of their own, and `/tmp` and `/dev`, two in-memory folders (`tmpfs`) of their own that go away with them, `/tmp` empty and `/dev` with only the basic devices, such as `/dev/null`. The home folder, the rest of the clone, `/mnt`, `/run` and the other copies do not exist there. Their environment holds only `PATH` and a home in that folder, and bubblewrap itself starts with `PATH` alone, since inside it is process 1, whose environment they can read. Before the unit tests, the isolation check, inside bubblewrap, finds whether it isolates: no network interface but the loopback, no file in those folders but the empty folders that lead to a mount point, no other process in `/proc`, no variable beyond those in any process, and writes only where allowed. A bubblewrap that is missing, does not start or does not isolate stops the grader, with no grade, rather than run the unit tests unisolated. So does a session whose clean app's unit tests fail inside it, which would otherwise grade every run as not fixed.
+
+Each step of grading (the build, the hidden suite, the lint and the unit tests) has a time limit: 10 minutes unless the preregistration fixes another. Past it, the grader ends the step's process and the processes that it started (outside Windows, its process group; on Windows, its tree, with `taskkill`), and waits at most 5 s more for its output to close. The unit tests in bubblewrap run in a process session of their own, outside that group, and end with bubblewrap (`--die-with-parent`). Outside Windows, the grader also ends a step's group after a normal end, so that a worker that keeps the output open cannot hold the step. A step in a group of its own no longer gets the terminal's Ctrl+C, so on SIGINT or SIGTERM the grader ends the groups of its steps before it exits.
+
+A build, a lint or unit tests that run past the limit fail that part. A hidden suite that runs past it fails both parts that it decides, the defect's expected failures and the regressions, since it leaves no report of which tests failed. Before it fails a hidden suite that ran past the limit, the grader runs the suite once more on a fresh build of the clean app: if that run does not pass within the limit either, the machine is at fault, and the grader stops with no grade. On the clean app, whose build, hidden suite and unit tests the grader runs first, a step past its limit stops the grader, with no grade.
+
+**Tests:**
+
+- `bench/test/grader/agent-diff.test.ts > refuses a path that leaves the app, or reaches a folder that a copy leaves out`
+- `bench/test/grader/agent-diff.test.ts > refuses a link, a submodule, a rename and any line it does not know`
+- `bench/test/grader/tools.test.ts > refuse, before applying anything, a path that leaves the app or a link`
+- `bench/test/grader/agent-diff.test.ts > names the unit tests and the configuration, at any depth`
+- `bench/test/grader/tools.test.ts > apply it, and put back the unit test that it changed`
+- `bench/test/grader/tools.test.ts > turns no rule off for a comment that the agent added`
+- `bench/test/grader/log.test.ts > hides any other absolute path`
+- `bench/test/grader/grade.test.ts > grades a good fix as fixed, every part passed`
+- `bench/test/grader/isolation.test.ts > shares nothing with the machine, mounts only what it knows, and lets the step write only its copy and its own folder`
+- `bench/test/grader/isolation.test.ts > finds a network, a hidden folder that shows more than its way to a mount, other processes, their variables, and writes where it should not`
+- `bench/test/grader/isolation.test.ts > is bubblewrap on Linux, with the home, Node and PATH of this machine`
+- `bench/test/grader/real-diffs.test.ts > runs an isolated command with the environment that its isolation gives, and none of the grader`
+- `bench/test/grader/isolation.test.ts > runs isolationProblems with the real files, and fails outside any isolation`
+- `bench/test/grader/grade-stops.test.ts > stops the session when the clean app's unit tests fail in the isolation, or the isolation does not isolate`
+- `bench/test/grader/grade-stops.test.ts > stops when the isolation of the unit tests does not start, and runs none of them`
+- `bench/test/grader/real-diffs.test.ts > does not start without its isolation, as without bubblewrap`
+- `bench/test/defects/run-limit.test.ts > ends a command that runs past it, and says so`
+- `bench/test/defects/run-limit.test.ts > fails a command that the kill missed, once the grace period ends`
+- `bench/test/grader/real-diffs.test.ts > gives every step of grading its limit, 10 minutes unless the caller says`
+- `bench/test/grader/real-diffs.test.ts > ends an isolated step that runs past its limit`
+- `bench/test/defects/run-limit.test.ts > ends the processes that the command started, past it`
+- `bench/test/defects/run-limit.test.ts > ends what the command left running after a normal end, though it keeps the output open`
+- `bench/test/defects/run-limit.test.ts > ends its command when this process gets SIGINT, and then lets the signal end it`
+- `bench/test/process-tree.test.ts > ends every group it guards on SIGINT or SIGTERM, then lets the signal end this process`
+- `bench/test/grader/grade.test.ts > fails both parts of a hidden suite past its limit, when the clean app stays within it, with its end in the log`
+- `bench/test/grader/grade-stops.test.ts > on %s`, for a hidden suite past its time limit on the clean app too, and for a rerun on the clean app that fails a test
+- `bench/test/grader/grade-stops.test.ts > stops the session when a step of the clean app runs past its limit`
+
+**What remains:**
+
+- On Windows and macOS the unit tests run with no isolation, a risk that stays open (top of this file); the study runs on Linux.
+- The tests check the arguments that bubblewrap gets and what the isolation check finds wrong, not bubblewrap itself. On Linux, the isolation check runs before each grading session and each run; no CI job runs the real grader.
+- On 2026-12-09 it was run by hand in WSL2 (Ubuntu 24.04, bubblewrap 0.9.0): the check passed inside and failed outside, and a script inside reached neither `/mnt/c`, the home folder, the clone, `/run` nor another copy, nor wrote outside its copy, its folder, `/tmp` and `/dev`. That run found bubblewrap's own environment in `/proc/1/environ`, which it now starts without.
+- Inside bubblewrap, the agent's code can read what is mounted, such as the installed packages, and change the outcome of the unit tests, which run in the same process, but not that of the hidden suite, which ran before.
+- The Less preprocessor would load code that a stylesheet names with `@plugin` if its package were installed; today it is not.
+- A `@ts-ignore`, `@ts-expect-error` or `@ts-nocheck` that the agent adds lets the build pass over a type error; it does not change what the app does, which the hidden tests measure.
+- A build, a lint or the unit tests can also run past the time limit because the machine slowed down, not because of the agent's change; that part still counts as failed. For the hidden suite, the rerun on the clean app catches only a machine that is still slow when it runs.
+- Two processes of a step run outside its process group. The unit tests in bubblewrap end with it, which only the check by hand below shows: no test runs bubblewrap. The Chromium that the hidden suite starts runs in a group of its own, as Playwright starts it, and should end when its pipe to the suite closes; it may leave its temporary profile behind. No test runs it past a limit.
+- On 2026-12-10 a check by hand in WSL2 (Ubuntu 24.04, bubblewrap 0.9.0), with the grader's own code, found what the paragraphs above state: a step past its limit ended with its children, in bubblewrap too; after a normal end, a child that kept the output open ended at once; and a grader that got SIGINT ended its step first. Of two processes started as Playwright starts Chromium, the one that watches its pipe ended with the step, and the one that watches none outlived it, so Chromium, which watches its pipe, should end with the step. Chromium itself was not run there.
+- On Windows, `taskkill /T` misses a process whose parent already ended, so what a step leaves running after a normal end goes on; the study runs on Linux.
+
 ## Accepted risks and what is out of scope
 
 - **The MCP client, the model and the developer** are trusted. A model that follows an instruction in page text despite the labels is a risk that the output reduces, not one that it removes.
 - **A page that detects the audit** can show other content to it, as to any automated test.
 - **One developer, one client:** the server has no authentication and serves the client that started it.
-- **The benchmark,** its harness and its data come with their own threats, when they are built.
+- **The rest of the benchmark,** its harness and its data, come with their own threats, when they are built.
 
 ## How the tests are cited
 

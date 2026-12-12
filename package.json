@@ -30,6 +30,7 @@
     "test:e2e": "npm run test --workspace shop-e2e",
     "lighthouse": "node scripts/lighthouse.ts",
     "defects": "npm run --silent defects --workspace bench --",
+    "grade": "npm run --silent grade --workspace bench --",
     "browser:install": "playwright-core install --only-shell --no-remove chromium",
     "release:check": "npm run build && vitest run packages/wcag-evidence-mcp/test/package.test.ts packages/wcag-evidence-mcp/test/smoke.test.ts && npm pack --dry-run --workspace wcag-evidence-mcp",
     "check:lockfile-age": "node scripts/check-lockfile-age.ts",
