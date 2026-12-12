@@ -41,6 +41,16 @@ sequenceDiagram
 - The **MCP server** gives the agent tools that audit a page. The agent's MCP client starts the built server and talks to it only through the protocol, as it would for any user.
 - The **page under audit** is a page of the app, served on the same machine. The server audits only local pages.
 
+### The study lock
+
+Before the first run of a study, and whenever it resumes, the harness refuses to start unless the checkout is the preregistration's and the study's inputs are those of its lock file. `checkBeforeRun`, in `bench/src/study/before-run.ts`, makes both checks, and `npm run study-lock` writes the lock file and runs the same check.
+
+- **The preregistration check:** the checkout is clean, with no untracked file and no file that git is told to skip (`--skip-worktree` or `--assume-unchanged`); `origin` is the project's repository on GitHub; `HEAD` is the commit of the tag `prereg/study-1`, here and on GitHub, which `git ls-remote` reads at start; that commit is in `main` on GitHub; and git tracks the lock file.
+- **The lock file** lists the inputs: those in git, such as `fixtures/defects/ground-truth.json` and the tool contract, by the id of their object in the commit; those outside it, such as the Claude Code binary and Chromium, by the SHA-256 of their bytes, leaving out the cache folders that its entry names; and, as plain values, the model, the effort and the version of Node. A mismatch names what differs, and each run records the hash of the lock file.
+- **The pilot mode** skips the preregistration check and nothing else: it accepts only the pilot defects, marks every run as a pilot run, and uses a pilot lock file of its own, so a pilot never runs on the study's lock file, nor a study on a pilot's.
+
+Since the checkout must stay clean, the runner writes its outputs outside it.
+
 ## The parts
 
 Only `scripts`, `docs`, the server, the first files of the app, its end-to-end flows, the seeded defects and the parts of `bench` that the table lists exist today: the server answers MCP requests and has two tools, `audit_route` and `explain_criterion`, and one resource for each of its twelve criteria. The [roadmap](../README.md#roadmap) says when each of the others arrives.
