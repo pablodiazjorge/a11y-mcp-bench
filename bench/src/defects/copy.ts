@@ -25,6 +25,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
+import { guardGroup, killTree } from '../process-tree.ts';
 import { filesOfNumstat, outsideTheSource } from './patch.ts';
 import { failedTests, readSuiteReport, type SuiteRun } from './results.ts';
 import { withoutLocalGit } from './git-env.ts';
@@ -43,7 +44,7 @@ export const MARKER = '.defect-copy';
  * - no change of white space, and no warning about it, which `apply.whitespace` could ask for:
  *   `fix` would change the patch's lines, and `error` would refuse a patch that applies.
  */
-const AS_WRITTEN = [
+export const AS_WRITTEN = [
   '-c',
   'core.autocrlf=false',
   '-c',
@@ -173,33 +174,103 @@ function isLink(path: string): boolean {
 /** A command's outcome, with what it wrote to its standard output apart. */
 export interface RunResult extends StepResult {
   readonly stdout: string;
+  /** Whether it ran past its limit and was ended. */
+  readonly timedOut?: boolean;
 }
+
+/**
+ * A time limit on a command: past `ms`, the command and every process that it started end, and
+ * the command fails with `timedOut`. A test gives its own `start`, which starts a timer and returns
+ * what stops it, and its own `kill`; the real ones are `setTimeout` and `killTree`.
+ */
+export interface Limit {
+  readonly ms: number;
+  readonly start?: (ms: number, fire: () => void) => () => void;
+  readonly kill?: (pid: number | undefined) => void;
+}
+
+/** How long a command that was ended has to close its output, as `workspace/serve.ts` waits. */
+export const GRACE_MS = 5_000;
+
+const startTimer = (ms: number, fire: () => void): (() => void) => {
+  const timer = setTimeout(fire, ms);
+  return () => {
+    clearTimeout(timer);
+  };
+};
 
 /**
  * Runs a command and resolves with whether it exited with 0, its output (both streams, as they
  * came), and its standard output alone. `env` adds to this process's environment; a variable set
- * to `undefined` there is left out.
+ * to `undefined` there is left out. Past `limit`, the command fails with `timedOut`.
  */
 export function run(
   command: string,
   args: readonly string[],
   cwd: string,
   env: NodeJS.ProcessEnv = {},
+  limit?: Limit,
 ): Promise<RunResult> {
   return new Promise((resolve) => {
-    const child = spawn(command, args, { cwd, env: { ...process.env, ...env } });
+    // Outside Windows, a command with a limit leads a process group of its own, which `killTree`
+    // ends whole, since a build or a test runner starts workers of its own. The group no longer
+    // gets the terminal's Ctrl+C, so `guardGroup` ends it when this process gets one.
+    const detached = limit !== undefined && process.platform !== 'win32';
+    const child = spawn(command, args, { cwd, env: { ...process.env, ...env }, detached });
+    const release = detached && child.pid !== undefined ? guardGroup(child.pid) : () => undefined;
+    const start = limit?.start ?? startTimer;
+    const kill =
+      limit?.kill ??
+      ((pid: number | undefined) => {
+        killTree(pid);
+      });
     let output = '';
     let stdout = '';
+    let timedOut = false;
+    let settled = false;
+    let stopLimit = (): void => undefined;
+    let stopGrace = (): void => undefined;
+    const settle = (result: RunResult) => {
+      if (settled) return;
+      settled = true;
+      stopLimit();
+      stopGrace();
+      release();
+      resolve(result);
+    };
+    const overrun = (): RunResult => ({
+      ok: false,
+      output: `${output}\nthe step ran past its limit of ${String(Math.round((limit?.ms ?? 0) / 1000))} s`,
+      stdout,
+      timedOut: true,
+    });
+    if (limit !== undefined) {
+      stopLimit = start(limit.ms, () => {
+        timedOut = true;
+        kill(child.pid);
+        // A process that escaped the kill could keep the output open; the step fails anyway.
+        stopGrace = start(GRACE_MS, () => {
+          child.stdout.destroy();
+          child.stderr.destroy();
+          settle(overrun());
+        });
+      });
+    }
     child.stdout.on('data', (chunk: Buffer) => {
       output += chunk.toString();
       stdout += chunk.toString();
     });
     child.stderr.on('data', (chunk: Buffer) => (output += chunk.toString()));
     child.on('error', (error) => {
-      resolve({ ok: false, output: `${output}${error.message}`, stdout });
+      settle({ ok: false, output: `${output}${error.message}`, stdout });
+    });
+    child.on('exit', () => {
+      // The group outlives its leader: what the command left running ends with it, after a
+      // normal end too, so that a worker that keeps the output open cannot hold the step.
+      if (detached) kill(child.pid);
     });
     child.on('close', (code) => {
-      resolve({ ok: code === 0, output, stdout });
+      settle(timedOut ? overrun() : { ok: code === 0, output, stdout });
     });
   });
 }
@@ -252,13 +323,14 @@ export async function applyPatch(copy: string, patch: string): Promise<StepResul
 
 /**
  * The real tools for a copy at `copy` of the repository at `root`, and a defect's patch at
- * `patch`. Each runs a script of the repository's packages with the same Node as this process.
+ * `patch`. Each runs a script of the repository's packages with the same Node as this process,
+ * within `limit` when one is given, as the grader gives.
  */
-export function copyTools(root: string, copy: string, patch: string): CopyTools {
+export function copyTools(root: string, copy: string, patch: string, limit?: Limit): CopyTools {
   const app = join(copy, 'fixtures', 'shop');
   const bin = (path: string): string => join(root, 'node_modules', path);
   const node = (script: string, args: readonly string[], cwd: string, env?: NodeJS.ProcessEnv) =>
-    run(process.execPath, [bin(script), ...args], cwd, env);
+    run(process.execPath, [bin(script), ...args], cwd, env, limit);
   const report = join(copy, 'hidden-suite.json');
   return {
     applyPatch: () => applyPatch(copy, patch),
@@ -275,6 +347,9 @@ export function copyTools(root: string, copy: string, patch: string): CopyTools 
         // would test another app.
         { SHOP_BUILD: join(app, 'dist', 'shop', 'browser') + sep, SHOP_URL: undefined },
       );
+      if (result.timedOut === true) {
+        return { ok: false, problem: result.output.slice(-2_000), timedOut: true };
+      }
       if (!existsSync(report))
         return { ok: false, problem: `the suite wrote no report:\n${result.output.slice(-2_000)}` };
       const suite = readSuiteReport(JSON.parse(readFileSync(report, 'utf8')), root);

@@ -8,7 +8,8 @@ import * as z from 'zod';
 /** The outcome of each hidden test, by its name (`schema.ts`, `hiddenTest`). */
 export type SuiteRun =
   | { readonly ok: true; readonly tests: ReadonlyMap<string, 'passed' | 'failed'> }
-  | { readonly ok: false; readonly problem: string };
+  /** A run that failed; `timedOut` when it ran past the limit that the grader gives it. */
+  | { readonly ok: false; readonly problem: string; readonly timedOut?: true };
 
 /** The parts of Vitest's JSON report that this reads; it ignores the rest. */
 const reportSchema = z.object({

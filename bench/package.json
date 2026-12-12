@@ -2,13 +2,14 @@
   "name": "bench",
   "version": "0.0.0",
   "private": true,
-  "description": "The benchmark harness: for now, the statistics of the study's analysis, its power simulation, the tooling of the defects, the row of each run, the agent's work folder, the adapter of the agent under test and the conditions of the study",
+  "description": "The benchmark harness: for now, the statistics of the study's analysis, its power simulation, the tooling of the defects, the row of each run, the agent's work folder, the adapter of the agent under test, the conditions of the study and the grader",
   "license": "MIT",
   "type": "module",
   "scripts": {
     "power": "node scripts/power.ts",
     "defects": "node scripts/defects.ts",
-    "ground-truth": "node scripts/ground-truth.ts"
+    "ground-truth": "node scripts/ground-truth.ts",
+    "grade": "node scripts/grade.ts"
   },
   "dependencies": {
     "zod": "4.6.7"

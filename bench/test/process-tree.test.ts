@@ -1,8 +1,9 @@
-// Tests of the ending of a process tree, which the agent's adapter and the served app share.
+// Tests of the ending of a process tree, which the agent's adapter, the served app and the grader's
+// steps share, and of the guard that ends a step's group on Ctrl+C.
 
 import { PassThrough } from 'node:stream';
 import { describe, expect, it, vi } from 'vitest';
-import { ended, killTree } from '../src/process-tree.ts';
+import { ended, groupGuard, killTree, type SignalTools } from '../src/process-tree.ts';
 
 describe('ended', () => {
   it('destroys the pipes, and waits for the process only for its grace time', async () => {
@@ -65,5 +66,57 @@ describe('killTree', () => {
       killTree(2_147_483_000, 'linux');
       killTree(2_147_483_000, 'win32');
     }).not.toThrow();
+  });
+});
+
+describe('groupGuard', () => {
+  /** Signal tools that record what the guard does, and fire a signal when the test says. */
+  function recording() {
+    const listeners = new Map<NodeJS.Signals, () => void>();
+    const did: string[] = [];
+    const tools: SignalTools = {
+      on: (signal, listener) => {
+        did.push(`on ${signal}`);
+        listeners.set(signal, listener);
+      },
+      off: (signal, listener) => {
+        did.push(`off ${signal}`);
+        if (listeners.get(signal) === listener) listeners.delete(signal);
+      },
+      raise: (signal) => did.push(`raise ${signal}`),
+      end: (pid) => did.push(`end ${String(pid)}`),
+    };
+    return { tools, did, fire: (signal: NodeJS.Signals) => listeners.get(signal)?.() };
+  }
+
+  it('ends every group it guards on SIGINT or SIGTERM, then lets the signal end this process', () => {
+    for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+      const { tools, did, fire } = recording();
+      const guard = groupGuard(tools);
+      guard(11);
+      guard(12);
+      fire(signal);
+
+      expect(did).toStrictEqual([
+        'on SIGINT',
+        'on SIGTERM',
+        'end 11',
+        'end 12',
+        'off SIGINT',
+        'off SIGTERM',
+        `raise ${signal}`,
+      ]);
+    }
+  });
+
+  it('stops listening once no group is left, and ends none that was released', () => {
+    const { tools, did, fire } = recording();
+    const guard = groupGuard(tools);
+    const release = guard(11);
+    guard(12)();
+    release();
+    fire('SIGINT');
+
+    expect(did).toStrictEqual(['on SIGINT', 'on SIGTERM', 'off SIGINT', 'off SIGTERM']);
   });
 });
