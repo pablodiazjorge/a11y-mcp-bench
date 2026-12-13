@@ -11,6 +11,7 @@
     "ground-truth": "node scripts/ground-truth.ts",
     "grade": "node scripts/grade.ts",
     "report": "node scripts/report.ts",
+    "study": "node scripts/study.ts",
     "study-lock": "node scripts/study-lock.ts"
   },
   "dependencies": {

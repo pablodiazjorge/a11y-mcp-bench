@@ -120,6 +120,7 @@ export function record(changes: Partial<RunRecord> = {}): RunRecord {
       mcpServers: { 'wcag-evidence-mcp': '0.1.0+7f4ea92', 'mcp-accessibility-scanner': '6.0.0' },
     },
     startedAt: '2026-12-09T10:00:00Z',
+    lockSha256: 'c'.repeat(64),
     agent: session({}, condition),
     infrastructureFailure: null,
     grade: grade(),

@@ -85,6 +85,9 @@ export const LIMITS = ['time', 'cost'] as const;
  */
 export const ISOLATION_FLAGS = ['path', 'command', 'network'] as const;
 
+/** The SHA-256 of no bytes, the hash of the diff of a change that could not be read. */
+export const NO_BYTES_SHA256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+
 const count = z.int().nonnegative();
 const version = z.string().regex(/^\d+(\.\d+)+$/, 'a version such as `2.1.332`');
 const name = z.string().min(1);
@@ -136,8 +139,11 @@ const limitWindow = z.strictObject({
 
 /** The session's `result` event, which Claude Code writes when the session ends. */
 const sessionResult = z.strictObject({
-  /** `success` or an error subtype, such as `error_max_budget_usd`. */
-  subtype: name,
+  /**
+   * `success` or an error subtype, such as `error_max_budget_usd`; null when the event gives none,
+   * as the adapter reads it.
+   */
+  subtype: name.nullable(),
   isError: z.boolean(),
   /**
    * Why the session ended, such as `completed` or `api_error`: a failed session can still report
@@ -252,11 +258,28 @@ const runGrade = z
     outsideSrc: z.array(relativePath),
     /** The SHA-256 of the agent's diff, saved and published so that anyone can grade it again. */
     diffSha256: z.string().regex(/^[0-9a-f]{64}$/, 'a SHA-256 in lowercase hexadecimal'),
+    /**
+     * Present when git could not read the agent's change, as when the agent made a repository of its
+     * own inside the app: the run counts as not fixed, with no part run and the hash of no bytes,
+     * its app is saved and published in place of the diff, and a person reviews it by hand.
+     */
+    unreadable: z.literal(true).optional(),
   })
   .refine(({ fixed, parts }) => !fixed || Object.values(parts).every((p) => p === 'passed'), {
     path: ['fixed'],
     message: 'a task is fixed only if every part passed',
-  });
+  })
+  .refine(
+    ({ unreadable, fixed, parts, diffSha256 }) =>
+      unreadable === undefined ||
+      (!fixed &&
+        Object.values(parts).every((p) => p === 'not-run') &&
+        diffSha256 === NO_BYTES_SHA256),
+    {
+      path: ['unreadable'],
+      message: 'a change that could not be read is not fixed, runs no part and has no diff',
+    },
+  );
 
 type Issue = (path: (string | number)[], message: string) => void;
 
@@ -361,6 +384,11 @@ export const runRecordSchema = z
     }),
     /** When the attempt started. */
     startedAt: z.iso.datetime(),
+    /**
+     * The SHA-256 of the lock file that the study or the pilot was checked against when the runner
+     * started (ADR 0016), so that a reader can tell which inputs the run had.
+     */
+    lockSha256: z.string().regex(/^[0-9a-f]{64}$/, 'a SHA-256 in lowercase hexadecimal'),
     /** Null when the agent did not start. */
     agent: agentSession.nullable(),
     infrastructureFailure: z

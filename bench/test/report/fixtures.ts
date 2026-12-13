@@ -5,7 +5,7 @@
 // answered and a mark of isolation.
 
 import { STRATUM_ORDER, type ReportOptions } from '../../src/report/outcomes.ts';
-import type { Condition, RunRecord } from '../../src/runs/record.ts';
+import { NO_BYTES_SHA256, type Condition, type RunRecord } from '../../src/runs/record.ts';
 import { grade, record, session, sessionResult } from '../runs/fixtures.ts';
 
 type Grade = NonNullable<RunRecord['grade']>;
@@ -74,6 +74,28 @@ interface Run {
   readonly grade?: Partial<Grade>;
   readonly session?: Partial<NonNullable<RunRecord['agent']>>;
   readonly record?: Partial<RunRecord>;
+}
+
+/** A run whose change git could not read: not fixed, with no part run and its app saved instead. */
+export function unreadableRun(
+  task: string,
+  condition: Condition,
+  repetition: number,
+  agent: Partial<NonNullable<RunRecord['agent']>> = {},
+): RunRecord {
+  const notRun = 'not-run' as const;
+  return run(task, condition, repetition, {
+    fixed: false,
+    parts: {
+      expectedFailures: notRun,
+      regressions: notRun,
+      build: notRun,
+      unitTests: notRun,
+      lint: notRun,
+    },
+    grade: { unreadable: true, diffSha256: NO_BYTES_SHA256 },
+    session: agent,
+  });
 }
 
 /** The record of `task` under `condition`, at `repetition`, as `run` describes it. */

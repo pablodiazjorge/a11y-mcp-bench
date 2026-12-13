@@ -18,7 +18,7 @@ import {
   sharedGroup,
   summarize,
 } from '../../src/report/tables.ts';
-import { EVERY_RUN, GROUND_TRUTH_TEXT, run, studyRecords } from './fixtures.ts';
+import { EVERY_RUN, GROUND_TRUTH_TEXT, run, studyRecords, unreadableRun } from './fixtures.ts';
 
 const study = readStudy(studyRecords(), parseGroundTruth(GROUND_TRUTH_TEXT), EVERY_RUN);
 
@@ -181,6 +181,14 @@ describe('the runs flagged for review', () => {
   it('lists the runs whose last record marks a path, a command or the network', () => {
     expect(flaggedRuns(study).map((record) => [record.task, record.condition])).toEqual([
       ['alt-text', 'C'],
+    ]);
+  });
+
+  it('lists a run whose change git could not read', () => {
+    const records = [run('alt-text', 'A', 1), unreadableRun('alt-text', 'B', 1)];
+    const both = readStudy(records, parseGroundTruth(GROUND_TRUTH_TEXT), EVERY_RUN);
+    expect(flaggedRuns(both).map((record) => [record.task, record.condition])).toEqual([
+      ['alt-text', 'B'],
     ]);
   });
 });

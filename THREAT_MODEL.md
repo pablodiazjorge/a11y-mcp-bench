@@ -399,6 +399,34 @@ A build, a lint or unit tests that run past the limit fail that part. A hidden s
 - On 2026-12-10 a check by hand in WSL2 (Ubuntu 24.04, bubblewrap 0.9.0), with the grader's own code, found what the paragraphs above state: a step past its limit ended with its children, in bubblewrap too; after a normal end, a child that kept the output open ended at once; and a grader that got SIGINT ended its step first. Of two processes started as Playwright starts Chromium, the one that watches its pipe ended with the step, and the one that watches none outlived it, so Chromium, which watches its pipe, should end with the step. Chromium itself was not run there.
 - On Windows, `taskkill /T` misses a process whose parent already ended, so what a step leaves running after a normal end goes on; the study runs on Linux.
 
+### The credential and the outputs of the runner
+
+**Threat.** The benchmark's runner holds the credential of the subscription, or an API key, and keeps the agents' diffs and the results of a study. Outside the agent's sandbox, the app's build in watch mode reads the agent's files, and the grader runs the agent's code in the unit tests; both would inherit an environment that holds the credential. On Linux, any process of the same user can also read another process's environment in `/proc/<pid>/environ`, which removing a variable afterwards does not change. A diff of the same task under another condition is its answer, so an agent that could read the runner's outputs could copy it. And the agent could write the credential into its change, which is published.
+
+**Mitigation:**
+
+- **The credential comes from a file, never from the environment.** The runner reads it from the file that `--credential-file` names, one line `CLAUDE_CODE_OAUTH_TOKEN=<token>` or `ANTHROPIC_API_KEY=<key>`, and refuses to start when either variable is in its environment, so the build, the grader's tools and the servers inherit none. Only the agent's process gets it, from the adapter ([ADR 0014](docs/adr/0014-run-isolation-and-agent-adapter.md), section 3).
+- **Outside Windows, only its owner can read the file,** with mode 600 or stricter, and the file lies in the home folder, whose reads the agent's sandbox denies, and outside the outputs, whose run folders the sandbox reopens. The agent's commands run as the same user, so the mode alone would not keep them out.
+- **The outputs,** the copies, the diffs and the results, must lie outside the checkout and, outside Windows, inside the home folder; no folder that the agent sees names its task.
+- **A leak is searched for** in the bytes of the agent's change, before the runner saves it, in the app that it saves in place of a change that git cannot read, and in the tool results that Claude Code saved in the run's configuration folder, which the agent reads. A hit makes the attempt a failure before the agent, keeps no diff and stops the runner, as a leak in the agent's output does ([ADR 0015](docs/adr/0015-grader-infrastructure-failures-and-runner.md), section 2).
+
+**Tests:**
+
+- `bench/test/runner/credential.test.ts > reads one credential of either kind from a file that its owner alone can read`
+- `bench/test/runner/credential.test.ts > refuses a file that others can read, a credential in the environment, and any other content`
+- `bench/test/runner/credential.test.ts > refuses a file outside the home folder or inside the outputs, where the agent can read it`
+- `bench/test/runner/start.test.ts > lies outside the checkout, inside the home folder, and names no task`
+- `bench/test/runner/change.test.ts > finds the credential in the bytes of a change`
+- `bench/test/runner/runner-stops.test.ts > stops at once when the credential shows in the output, the change, a saved tool result or a saved app, and keeps neither diff nor app`
+- `bench/test/runner/runner-stops.test.ts > says at its start how many attempts of earlier sessions leaked the credential`
+
+**What remains:**
+
+- The search finds the credential only as written, not encoded, for example in base64.
+- The search does not look in the attempt's npm cache or npm configuration, nor in `/tmp` if the sandbox lets the agent write there. None of them is published, so a credential there goes undetected but is not published either.
+- On Windows, the fallback of ADR 0014, there is no sandbox: the agent can read the diffs of other runs and the copy prepared ahead, and the runner checks neither the mode nor the place of the credential file. The report states it.
+- After a leak, the runner stops only the session where it happened: once the author has looked and starts it again, it goes on, and says at its start how many attempts leaked before.
+
 ## Accepted risks and what is out of scope
 
 - **The MCP client, the model and the developer** are trusted. A model that follows an instruction in page text despite the labels is a risk that the output reduces, not one that it removes.

@@ -6,7 +6,7 @@ import { renderReport } from '../../src/report/markdown.ts';
 import { parseGroundTruth, readStudy, type ReportOptions } from '../../src/report/outcomes.ts';
 import type { RunRecord } from '../../src/runs/record.ts';
 import { session } from '../runs/fixtures.ts';
-import { EVERY_RUN, GROUND_TRUTH_TEXT, run, studyRecords } from './fixtures.ts';
+import { EVERY_RUN, GROUND_TRUTH_TEXT, run, studyRecords, unreadableRun } from './fixtures.ts';
 
 const TASKS = parseGroundTruth(GROUND_TRUTH_TEXT);
 
@@ -124,6 +124,16 @@ describe('the report', () => {
       'No run was answered by a model other than the one asked for.',
     );
     expect(text).toMatch(/## Runs flagged for review\n\nNo run marks a path outside its folder/);
+  });
+
+  it('lists a run whose change git could not read for review, with its other marks', () => {
+    const flaggedToo = unreadableRun('alt-text', 'B', 1, {
+      isolationFlags: [{ kind: 'command', event: 4 }],
+    });
+    const text = render([run('alt-text', 'A', 1), flaggedToo]);
+    expect(section(text, '## Runs flagged for review')).toContain(
+      '- `alt-text`, B, repetition 1: command at event 4, a change that git could not read, whose app is saved in place of the diff.',
+    );
   });
 
   it('marks a tie under both conditions, and a statistic that every equal difference makes infinite', () => {

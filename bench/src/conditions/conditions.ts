@@ -37,6 +37,13 @@ function entry(manifest: string, name: string): string {
   return join(dirname(manifest), file);
 }
 
+/** C's `package.json` as the checkout at `checkout` installs it, wherever npm put it. */
+export function cManifestOf(checkout: string): string {
+  return createRequire(join(checkout, 'bench', 'package.json')).resolve(
+    `${C_PACKAGE}/package.json`,
+  );
+}
+
 /**
  * Where B's build and C's entry are in `checkout`, each from its package's `bin`. It fails when
  * either is missing, rather than let every run start without its server.
@@ -50,9 +57,7 @@ export function serverFiles(
     'wcag-evidence-mcp',
   );
   if (!exists(b)) throw new Error(`B's build is not at ${b}: run npm run build`);
-  const cManifest = createRequire(join(checkout, 'bench', 'package.json')).resolve(
-    `${C_PACKAGE}/package.json`,
-  );
+  const cManifest = cManifestOf(checkout);
   const c = entry(cManifest, C_PACKAGE);
   if (!exists(c)) throw new Error(`C's entry is not at ${c}`);
   return { b, c, cManifest };
