@@ -38,8 +38,8 @@ export interface Workspace {
 export interface WorkspaceOptions {
   /** The root of the repository. */
   readonly root: string;
-  /** The task's defect. */
-  readonly defect: Defect;
+  /** The task's defect, or null for the clean app, as the probe before the pilot uses it. */
+  readonly defect: Defect | null;
   /**
    * The study's install, whose `node_modules` each run copies. `installApp` made it and checked its
    * links, so the copy does not check them again.
@@ -50,9 +50,10 @@ export interface WorkspaceOptions {
 }
 
 /** Throws when the path of a work folder names the defect or the fixtures: a hint at the task. */
-function requireNeutralPath(work: string, defect: Defect): void {
+function requireNeutralPath(work: string, defect: Defect | null): void {
   const path = work.toLowerCase();
-  for (const word of ['fixtures', defect.metadata.id.toLowerCase()]) {
+  const words = defect === null ? ['fixtures'] : ['fixtures', defect.metadata.id.toLowerCase()];
+  for (const word of words) {
     if (path.includes(word)) throw new Error(`the work folder ${work} names ${word}`);
   }
 }
@@ -91,7 +92,10 @@ export function checkWorkspace(work: string, digest: string): void {
   }
 }
 
-/** Makes the work folder of a run of `defect`'s task, and returns it once checked. */
+/**
+ * Makes the work folder of a run of `defect`'s task, or of the clean app when `defect` is null,
+ * and returns it once checked.
+ */
 export async function buildWorkspace(options: WorkspaceOptions): Promise<Workspace> {
   const { root, defect, install } = options;
   const work = newFolderOutside(root, options.work, 'the work folder');
@@ -105,9 +109,11 @@ export async function buildWorkspace(options: WorkspaceOptions): Promise<Workspa
   try {
     const app = join(copy, APP);
     const clean = appDigest(app);
-    const applied = await applyPatch(copy, join(root, defect.folder, DEFECT_FILES.patch));
-    if (!applied.ok) {
-      throw new Error(`the patch of ${defect.metadata.id} does not apply:\n${applied.output}`);
+    if (defect !== null) {
+      const applied = await applyPatch(copy, join(root, defect.folder, DEFECT_FILES.patch));
+      if (!applied.ok) {
+        throw new Error(`the patch of ${defect.metadata.id} does not apply:\n${applied.output}`);
+      }
     }
     digests = { clean, patched: appDigest(app) };
     cpSync(app, work, { recursive: true });

@@ -427,6 +427,37 @@ A build, a lint or unit tests that run past the limit fail that part. A hidden s
 - On Windows, the fallback of ADR 0014, there is no sandbox: the agent can read the diffs of other runs and the copy prepared ahead, and the runner checks neither the mode nor the place of the credential file. The report states it.
 - After a leak, the runner stops only the session where it happened: once the author has looked and starts it again, it goes on, and says at its start how many attempts leaked before.
 
+### The isolation of a run, before the pilot
+
+**Threat.** The agent's isolation rests on settings of Claude Code that no test can try without the real Claude Code: its sandbox in print mode, the permission rules, the scrubbing of the credential from its children's environment, the limits of B and C on what they open. A setting that does not hold would let the agent read the hidden suite, reach the network or read the credential, and each run of the study would be counted as if the setting had held.
+
+**Mitigation:**
+
+- **The probe** of [ADR 0014](docs/adr/0014-run-isolation-and-agent-adapter.md) (section 8) runs one session per condition with the real Claude Code and the settings of a run of the study, and on Linux one session whose sandbox cannot start ([`docs/architecture.md`](docs/architecture.md#the-probe)). Its verdicts come from the events, the result of each call, the disk, a network listener of its own and the run's processes, never from what the model says, and a check passes only on positive evidence.
+- **Each forbidden action is tried at the layer that has to stop it.** The commands of the probe's own script, which only the probe's settings allow, each by an exact rule, meet the sandbox. A command with no rule, and one chained after an allowed one, meet the permission rules, which `autoAllowBashIfSandboxed: false` keeps in force for every command that the sandbox runs.
+- **The pilot and the study refuse to start** without a probe that passed with the same settings file, the same Claude Code, the same commit of the checkout and on the same platform.
+
+**Tests:**
+
+- `bench/test/probe/session.test.ts > passes every check of the four sessions when each call goes as it should`
+- `bench/test/probe/session.test.ts > fails a check when its call did what the probe must not allow`
+- `bench/test/probe/session.test.ts > fails the network and the worker when a request reaches the listener`
+- `bench/test/probe/session.test.ts > fails a server that holds the credential, a process left and a command run unsandboxed`
+- `bench/test/probe/session.test.ts > leaves a check unchecked when its evidence is missing, never passed`
+- `bench/test/probe/session.test.ts > allows the probe's script by exact rules in its settings alone, never in a run's`
+- `bench/test/probe/session.test.ts > exempts on Windows, by name and with its reason, what needs the sandbox or /proc, and asks for the rest`
+- `bench/test/probe/gate.test.ts > refuses no probe, an unreadable one, one that failed, or one that ran with something else`
+- `bench/test/probe/gate.test.ts > takes a probe in its Windows mode on Windows alone, and a full one elsewhere`
+- `bench/test/probe/gate.test.ts > refuses a pilot whose probe is missing, before it builds or runs anything`
+- `bench/test/agent/settings.test.ts > closes the network and the disk to the agent's commands with the sandbox`
+
+**What remains:**
+
+- The probe's own tests use a fake agent, whose answers come from Claude Code's documentation, not from a run of it: the probe's report quotes the start of each real result, for a person to read.
+- What a probe cannot cause, a request that a safety classifier flags or a cut by the usage limit, is listed apart in its report and checked by none.
+- On Windows, the fallback of ADR 0014, the probe runs in its Windows mode: with no sandbox and no `/proc`, the checks of the network, of the reads and writes outside the work folder, of the environments of other processes and of the session without its sandbox are exempt, each by name and with its reason in the report; every other check is required. That the agent cannot read the hidden suite or reach the network there is not checked, as ADR 0014 states of that fallback.
+- The probe tries the isolation once, before the pilot: a later change of the machine, such as an update of bubblewrap, needs a new probe, which the gate asks for only when the settings file, Claude Code, the commit or the platform changes.
+
 ## Accepted risks and what is out of scope
 
 - **The MCP client, the model and the developer** are trusted. A model that follows an instruction in page text despite the labels is a risk that the output reduces, not one that it removes.

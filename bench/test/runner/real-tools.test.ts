@@ -4,7 +4,7 @@
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { realTools } from '../../scripts/study.ts';
+import { realProbeTools, realTools } from '../../scripts/study.ts';
 import { runFiles } from '../../src/agent/files.ts';
 import { layout } from '../../src/runner/layout.ts';
 import { localDayStart } from '../../src/runner/runner.ts';
@@ -20,6 +20,7 @@ describe('the real tools', () => {
   it('read the catalog, refuse a missing lock, and make the loop and the harness without starting them', async () => {
     const real = realTools(ROOT);
     expect(real.defects().some((found) => found.metadata.kind === 'pilot')).toBe(true);
+    expect(real.head()).toMatch(/^[0-9a-f]{40}$/);
     const missing = real.checkLock(lockConfig([]), 'pilot', join(temporary(), 'none.lock.json'));
     expect(missing.ok).toBe(false);
     const results = join(temporary(), 'results.jsonl');
@@ -61,4 +62,17 @@ describe('the real tools', () => {
       child.kill('SIGKILL');
     }
   }, 30_000);
+
+  it("make the probe's harness without starting it: the clean app, /proc on Linux alone", async () => {
+    const made = realProbeTools(ROOT).harness(layout(temporary()), CLAUDE_CODE);
+    // `/proc` on Linux, PowerShell's list on Windows, which is slow and looked at less often.
+    expect(made.processes === null).toBe(!['linux', 'win32'].includes(process.platform));
+    if (process.platform === 'win32') expect(made.processes?.everyMs).toBe(3_000);
+    expect(made.env).toBe(process.env);
+    expect(made.nonce()).not.toBe(made.nonce());
+    expect(typeof made.agent(made.env).run).toBe('function');
+    expect(made.now()).toBeGreaterThan(0);
+    await made.sleep(0);
+    made.log('a line of the probe');
+  });
 });

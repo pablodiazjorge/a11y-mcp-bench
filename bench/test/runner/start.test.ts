@@ -7,109 +7,19 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { main } from '../../scripts/study.ts';
 import { readRuns } from '../../src/runs/store.ts';
 import {
-  CREDENTIAL_VARIABLES,
   ensureInstall,
   INSTALL_DONE,
   outputsFolder,
   runnerEntries,
   startStudy,
   StartRefused,
-  type LockInputs,
-  type ServerInfo,
   type StartTools,
 } from '../../src/runner/start.ts';
 import { layout } from '../../src/runner/layout.ts';
-import type { RunCheck } from '../../src/study/before-run.ts';
-import { appendRun } from '../../src/runs/store.ts';
-import {
-  BASELINE,
-  cleanUp,
-  defect,
-  fakeAgent,
-  harness,
-  settings,
-  temporary,
-  TOKEN,
-} from './support.ts';
+import { cleanUp, defect, fakeAgent, harness, settings, temporary } from './support.ts';
+import { credentialIn, SETTINGS, tools } from './start-tools.ts';
 
 afterEach(cleanUp);
-
-const SETTINGS = 'bench/study/test.json';
-
-/** The credential file of the tests, in their home folder, as the runner asks outside Windows. */
-const credentialIn = (home: string) => join(home, 'credential');
-
-/** Tools of the outside, as doubles, in a checkout and a home of their own; and what they did. */
-function tools(changes: Partial<StartTools> = {}, settingsChanges = {}) {
-  const root = temporary();
-  const home = temporary();
-  mkdirSync(join(root, 'bench', 'study'), { recursive: true });
-  writeFileSync(credentialIn(home), `${CREDENTIAL_VARIABLES.subscription}=${TOKEN}\n`);
-  writeFileSync(join(root, SETTINGS), JSON.stringify(settings(settingsChanges)));
-  const done: string[] = [];
-  const inputs: LockInputs = {
-    claudeCode: { executable: '/clone/node_modules/claude', version: '2.1.332' },
-    browser: {
-      path: '/cache/ms-playwright/chromium_headless_shell-1255/linux64/shell',
-      version: '159.0.8154.6',
-      folder: '/cache/ms-playwright',
-    },
-    cManifest: '/clone/node_modules/c/package.json',
-    re2Binary: '/clone/node_modules/re2/build/Release/re2.node',
-  };
-  let built = false;
-  const info: ServerInfo = {
-    node: '/usr/bin/node',
-    files: { b: '/clone/b.js', c: '/clone/node_modules/c/cli.js', cManifest: inputs.cManifest },
-    versions: { 'wcag-evidence-mcp': '0.1.0+2e6aef2', 'mcp-accessibility-scanner': '6.0.0' },
-  };
-  const value: StartTools = {
-    root,
-    env: { OTHER: 'kept' },
-    fileMode: () => 0o100600,
-    platform: 'linux',
-    home,
-    defects: () => [defect('alpha'), defect('beta')],
-    installApp: (folder) => {
-      done.push('install');
-      mkdirSync(folder, { recursive: true });
-      return Promise.resolve(folder);
-    },
-    lockInputs: () => inputs,
-    // As the real one, which needs B's build.
-    servers: () => {
-      if (!built) throw new Error("B's build is not at /clone/b.js");
-      return info;
-    },
-    writeLock: (_config, mode, path) => {
-      done.push(`write ${mode}`);
-      writeFileSync(path, '{}');
-    },
-    checkLock: (config, mode, lockFile): RunCheck => {
-      done.push(`check ${mode} ${String(lockFile !== undefined)} ${String(config.entries.length)}`);
-      return { ok: true, mode, lockSha256: 'd'.repeat(64) };
-    },
-    buildServer: () => {
-      built = true;
-      done.push('build');
-      return Promise.resolve({ ok: true, output: '' });
-    },
-    baseline: (ms) => {
-      done.push(`baseline ${String(ms)}`);
-      return Promise.resolve({ ok: true, baseline: BASELINE });
-    },
-    harness: () => harness(fakeAgent()).harness,
-    loop: (results) => ({
-      append: (row) => {
-        appendRun(results, row);
-      },
-      sleep: () => Promise.resolve(),
-    }),
-    log: (line) => done.push(`log ${line}`),
-    ...changes,
-  };
-  return { tools: value, done, root, home };
-}
 
 describe('outputsFolder', () => {
   it('lies outside the checkout, inside the home folder, and names no task', () => {

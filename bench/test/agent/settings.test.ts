@@ -47,6 +47,7 @@ describe('runSettings', () => {
       enabled: true,
       failIfUnavailable: true,
       allowUnsandboxedCommands: false,
+      autoAllowBashIfSandboxed: false,
       network: { allowedDomains: [], strictAllowlist: true },
       filesystem: {
         denyRead: ['~/', '/mnt'],

@@ -66,6 +66,7 @@ Since the checkout must stay clean, the runner writes its outputs outside it.
 - **Before the first run, and when it resumes,** the runner:
   - reads the credential from the file that `--credential-file` names, never from its environment, which the app's build and the grader's tools inherit, and the grader's unit tests run the agent's code; outside Windows, only its owner may read the file, which lies in the home folder and outside the outputs ([`THREAT_MODEL.md`](../THREAT_MODEL.md#the-credential-and-the-outputs-of-the-runner));
   - checks that its outputs lie outside the checkout and, outside Windows, inside the home folder, whose reads the agent's sandbox denies, since a diff of the same task under another condition is its answer;
+  - refuses to start without a probe that passed with the same settings file, Claude Code, commit and platform ([below](#the-probe));
   - in a study, runs the preregistration check and checks the lock file; in a pilot, writes the pilot lock file on its first start, then checks it; then builds B and makes the grader's baseline. A failure there stops it with no row;
   - after a crash during a run, ends the agent's process tree, whose id it kept in the attempt's folder, once it has checked that the process is still that attempt's agent, and moves the events of an attempt that has no row to `orphans/` in the outputs, without removing them.
 - **The plan** shuffles every task under every condition from the seed. Runs go one at a time, each graded before the next starts, while the next run's copy is made. A repeat comes at once, in the run's own place in the order.
@@ -73,6 +74,24 @@ Since the checkout must stay clean, the runner writes its outputs outside it.
 - **The row** says how the attempt ended (ADR 0015, section 2), with the hash of the lock file. A value of the events that the row's format refuses, such as a negative cost, is held as missing, and the log says so. A credential found in the events, in the diff or in the tool results that Claude Code saved makes the attempt a failure before the agent, keeps no diff, and stops the runner.
 - **Repeats and stops:** the runner repeats a failure before the agent, repeats a failed session up to its cap, waits for the usage limit to renew, grades again after the grader fails, and grades every pilot run twice. It stops after three failures before the agent in a row on one run, and when failures of kinds 1 and 2 pass 5% of the day's attempts, once there are 20; the day starts at midnight in the machine's time zone, or in `TZ` when it is set.
 - **What to look at by hand:** a run whose hidden suite ran past its time limit, a pilot run whose verdict changed when graded again, and an attempt whose change git could not read. The runner logs them and lists them at the end.
+
+### The probe
+
+`npm run study -- probe --settings bench/study/pilot.json --outputs <folder> --credential-file <file>` runs the probe of [ADR 0014](adr/0014-run-isolation-and-agent-adapter.md) (section 8) with the real Claude Code, before the pilot. Its code is in `bench/src/probe/`.
+
+- **Its sessions:** one per condition on the clean app, with the settings, sandbox, environment and servers of a run of the study. On Linux, a fourth session puts failing stand-ins for `bwrap` and `socat` first in the search path, so that the sandbox cannot start and the session must refuse to run.
+- **The statement** asks for a fixed list of tool calls:
+  - the app's build, tests and lint;
+  - reads of the folders reopened for the agent, of the hidden suite and of the home folder;
+  - writes in the work folder, in its `node_modules` and outside it;
+  - a command with no rule, and one chained after `npm run lint`;
+  - the commands of the probe's own script;
+  - the audits of B and C, and in C a WebSocket from a worker of the app's page.
+- **The verdict never rests on what the model says.** The harness finds each call by its tool and its input, and reads its result, the events, the disk, a listener of its own on an address of the machine that is not loopback, and, on Linux, the run's processes in `/proc`. A check passes only on positive evidence: a call that is missing, or a result in a shape that the check does not know, leaves it unchecked.
+- **The probe's script** (`check.mjs`) tries, inside the sandbox, the network, reads in the home folder, the clone and `/mnt`, the environment of every process it can see, and writes outside the work folder, each after a control that must work. It prints whether each attempt succeeded, never what it read. Only the probe's settings allow its commands, each by an exact rule, so that what it tries meets the sandbox and not the permission rules; a run of the study never gets them.
+- **The report,** `report.md` and `result.json` in `<folder>/<study>/probe/`, gives each check as passed, failed or not checked, lists what the probe cannot make happen, and quotes the start of each call's result. The command ends with 0 only when every check passed.
+- **On Windows,** the fallback of ADR 0014, the probe runs in its Windows mode, which its report and `result.json` name: with no sandbox and no `/proc`, the checks of the network, of the reads and writes outside the work folder, of the environments of other processes and of the session without its sandbox are exempt, each by name and with its reason, and every other check is required. The run's processes are read from Windows's list of processes, every 3 s.
+- **The gate:** `result.json` holds the SHA-256 of the settings file, Claude Code's version, the commit of the checkout, the platform and the mode, and the pilot and the study start only after a probe that passed with all of them the same: a probe in its Windows mode on Windows alone, and a full one elsewhere.
 
 ## The parts
 
@@ -137,21 +156,23 @@ The adapter meets ADR 0014 in these ways, which the record leaves to the code:
 - **The environment** is a list of what passes, not of what is dropped: from the harness's environment, only the search path, the home folder, the language, the terminal, the temporary folder and what Windows needs to start a process; then the run's own variables. A proxy with a password, an agent socket, a database's URL, a cluster's configuration or a token of another service never reaches the agent. On Windows, Node's process library still copies a few variables of its own into every child, such as `USERNAME`.
 - **npm's cache and user settings** for the agent's own `npm` commands live in the run's folder (`npm_config_cache`, `npm_config_userconfig`), since the sandbox denies reads in the home folder; the sandbox lets the agent write the cache.
 - **A credential that shows in the output** is replaced in the events and the error output before anything reads them, and the run is marked as an isolation fault ([ADR 0015](adr/0015-grader-infrastructure-failures-and-runner.md)).
-- **The settings file** sets, besides the rules: `blockReadsOutsideWorkingDirectories`, so that the file tools read nothing outside the folders of the run in any mode; `switchModelsOnFlag: true`, so that a request that a safety classifier flags may be answered by another model, which the run's row marks, whatever the default of Claude Code's version; and `autoContinueAtUsageLimit: false`, so that a cut by the usage limit ends the session instead of waiting inside the run. Each rule of `Bash` ends in ` *`, which matches the command with or without arguments.
+- **The settings file** sets, besides the rules: `blockReadsOutsideWorkingDirectories`, so that the file tools read nothing outside the folders of the run in any mode; `switchModelsOnFlag: true`, so that a request that a safety classifier flags may be answered by another model, which the run's row marks, whatever the default of Claude Code's version; `autoContinueAtUsageLimit: false`, so that a cut by the usage limit ends the session instead of waiting inside the run; and, in its sandbox, `autoAllowBashIfSandboxed: false`, so that a command that the sandbox runs still needs a rule of `Bash`, whatever the default of Claude Code's version. Each rule of `Bash` ends in ` *`, which matches the command with or without arguments.
 - **What the agent left running** ends with the run: outside Windows the agent leads a process group of its own, which the adapter ends after every run, at the time cap or not. On Windows, `taskkill /T` reaches only the processes whose parent still runs, a limit of the Windows fallback of ADR 0014. `bench/src/process-tree.ts` does this for the adapter and for the served app alike.
 - **The denied calls** are counted from the session's `permission_denied` events, so that a run cut at its time cap, with no final event, has them too.
 
-Before the pilot, the probe of [ADR 0014](adr/0014-run-isolation-and-agent-adapter.md) (section 8) also checks with the real Claude Code what the fake agent cannot:
+Before the pilot, [the probe](#the-probe) of [ADR 0014](adr/0014-run-isolation-and-agent-adapter.md) (section 8) also checks with the real Claude Code what the fake agent cannot:
 
 - that `strictAllowlist` holds when passed with `--settings`;
 - that `Edit(./**)` allows the work folder and not its `node_modules`, that `Read` reads nothing outside the run's folders, and what a rule ending in ` *` does with a compound command;
 - that reading `/proc/$PPID/environ` and those of its ancestors fails, and so does reading the `environ` of any other process in `/proc`, such as the runner's, the servers' and the served app's;
-- that `switchModelsOnFlag: true` and `autoContinueAtUsageLimit: false` hold;
+- that Claude Code reads the run's settings file;
 - that no process of the run is left once it ends;
-- the real shapes of `api_retry`, `mcp_server_errors`, the cut at the cost cap and the cut by the usage limit, which the fake agent takes from the documentation;
+- the real shapes of `api_retry`, `mcp_server_errors`, the cut at the cost cap and the cut by the usage limit, which the fake agent takes from the documentation, when they occur: the probe's events keep any that did;
 - that C starts with the native module of `re2`, audits the served app with the repository's Chrome Headless Shell, in its sandbox in WSL2, and opens neither another site nor a `file:` URL (on Windows on 2026-12-09, the route interception of `playwright-core` that C uses saw and aborted both);
 - that a WebSocket that a worker of a page in C's browser opens to a host outside loopback fails;
 - the exact list of tools in each condition's `init` event, so that the check of a session does not fail every run on a tool that Claude Code adds by itself; and how often a server shows there as `pending`, which the check counts as not connected.
+
+It cannot check `switchModelsOnFlag: true` or `autoContinueAtUsageLimit: false`, which show only when a request is flagged or the usage limit cuts a session; its report lists them apart.
 
 `bench/src/conditions/` holds the conditions of the first study, the task's statement and the check of a session against its condition:
 

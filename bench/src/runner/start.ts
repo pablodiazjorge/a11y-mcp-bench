@@ -18,6 +18,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, join } from 'node:path';
 import type { ClaudeCodeBinary } from '../agent/binary.ts';
 import type { Credential } from '../agent/port.ts';
+import type { SandboxPolicy } from '../agent/settings.ts';
 import type { ServerBrowser } from '../conditions/browser.ts';
 import type { ServerFiles } from '../conditions/conditions.ts';
 import type { Defect } from '../defects/catalog.ts';
@@ -29,6 +30,7 @@ import type { RunCheck } from '../study/before-run.ts';
 import { lockConfig, type RunnerEntry } from '../study/inputs.ts';
 import type { LockConfig, Mode } from '../study/lock.ts';
 import { isInside, realPathOf } from '../workspace/folders.ts';
+import { probeRefusal, settingsSha256 } from '../probe/gate.ts';
 import type { Harness, Study } from './attempt.ts';
 import { layout, type Layout } from './layout.ts';
 import { planRuns } from './plan.ts';
@@ -76,6 +78,8 @@ export interface StartTools {
   readonly defects: () => readonly Defect[];
   readonly installApp: (folder: string) => Promise<string>;
   readonly lockInputs: () => LockInputs;
+  /** The commit of the checkout, `git rev-parse HEAD`, which the probe's result holds. */
+  readonly head: () => string;
   /** The servers, which need B's build. */
   readonly servers: () => ServerInfo;
   readonly writeLock: (config: LockConfig, mode: Mode, path: string) => void;
@@ -95,8 +99,16 @@ export interface StartTools {
 /** A refusal to start, with what to fix. */
 export class StartRefused extends Error {}
 
+/**
+ * The sandbox of the agent's commands on `platform` (ADR 0014, section 1): reads denied in the home
+ * folder, which holds the clone and the outputs, and under `/mnt`; none on Windows, the fallback.
+ */
+export function sandboxOf(platform: NodeJS.Platform): SandboxPolicy | null {
+  return platform === 'win32' ? null : { denyRead: ['~/', '/mnt'] };
+}
+
 /** What `act` gives, or a refusal that says what failed, `what`, and why. */
-function refusing<T>(what: string, act: () => T): T {
+export function refusing<T>(what: string, act: () => T): T {
   try {
     return act();
   } catch (error) {
@@ -280,6 +292,13 @@ export async function startStudy(
   const { settings, place, tasks } = begin(tools, settingsFile, outputs);
   await ensureInstall(tools, place, settings.mode);
   const inputs = refusing('the inputs of the lock cannot be found', () => tools.lockInputs());
+  const refusal = probeRefusal(place.outputs, {
+    settingsSha256: settingsSha256(readFileSync(join(tools.root, settingsFile))),
+    claudeCode: inputs.claudeCode.version,
+    head: tools.head(),
+    platform: tools.platform,
+  });
+  if (refusal !== null) throw new StartRefused(`the ${settings.mode} may not run: ${refusal}`);
   const config = studyConfig(inputs, place, settings, settingsFile);
   const lockFile = settings.mode === 'pilot' ? place.pilotLock : undefined;
   if (lockFile !== undefined && !existsSync(lockFile)) {
@@ -317,7 +336,7 @@ export async function startStudy(
     },
     lockSha256: check.lockSha256,
     servers: { node: info.node, files: info.files, browser: inputs.browser },
-    sandbox: tools.platform === 'win32' ? null : { denyRead: ['~/', '/mnt'] },
+    sandbox: sandboxOf(tools.platform),
   };
   if (tools.platform === 'win32') {
     tools.log(

@@ -71,6 +71,7 @@ export interface RunSettings {
     readonly enabled: true;
     readonly failIfUnavailable: true;
     readonly allowUnsandboxedCommands: false;
+    readonly autoAllowBashIfSandboxed: false;
     readonly network: {
       readonly allowedDomains: readonly string[];
       readonly strictAllowlist: true;
@@ -139,6 +140,9 @@ export function runSettings(input: SettingsInput): RunSettings {
       // The sandbox runs nothing unsandboxed when it cannot start, unless told to fail.
       failIfUnavailable: true,
       allowUnsandboxedCommands: false,
+      // A command that the sandbox runs still needs a rule of `Bash`, whatever the default of
+      // Claude Code's version; the probe checks it with a command that has none.
+      autoAllowBashIfSandboxed: false,
       network: { allowedDomains: [], strictAllowlist: true },
       filesystem: {
         denyRead: [...input.sandbox.denyRead],
