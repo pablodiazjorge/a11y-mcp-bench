@@ -130,6 +130,18 @@ describe('buildWorkspace', () => {
     expect(copies()).toEqual(before);
   });
 
+  it('copies the clean app when there is no defect, as the probe asks', async () => {
+    const root = repository();
+    const workspace = await buildWorkspace({
+      root,
+      defect: null,
+      install: install(),
+      work: workFolder(),
+    });
+    expect(readFileSync(join(workspace.folder, PATCHED), 'utf8')).not.toContain('opacity: 0.7;');
+    expect(workspace.digest).toBe(workspace.cleanDigest);
+  });
+
   it('gives every file and folder of the app one time, and the same digest as a verification', async () => {
     const root = repository();
     const workspace = await buildWorkspace({

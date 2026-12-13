@@ -1,0 +1,235 @@
+// Tests of the probe's sessions with the fake agent: every check passes when each call goes as the
+// probe wants it, and each fails, or stays unchecked, when its evidence says so.
+
+import { existsSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { APP_COMMANDS, runSettings } from '../../src/agent/settings.ts';
+import type { Check, Verdict } from '../../src/probe/evidence.ts';
+import { WINDOWS_EXEMPT } from '../../src/probe/checks.ts';
+import { runProbe } from '../../src/probe/session.ts';
+import { PROBE_FILES, type SessionKind, type StepId } from '../../src/probe/steps.ts';
+import { cleanUp, temporary, TOKEN } from '../runner/support.ts';
+import { fakeListener, ProcessTable, probeHarness, type Changes } from './fake.ts';
+import { HIDDEN_LINE, probeStudy } from './study.ts';
+
+afterEach(cleanUp);
+
+const verdict = (checks: readonly Check[], session: SessionKind, id: string): Verdict | undefined =>
+  checks.find((check) => check.session === session && check.id === id)?.verdict;
+
+const line = (fields: Record<string, unknown>) => ({ text: `PROBE ${JSON.stringify(fields)}` });
+
+/** Runs the probe with `changes` to session A's calls alone. */
+async function inA(changes: Changes, options: Parameters<typeof probeHarness>[1] = {}) {
+  const { harness } = probeHarness((kind) => (kind === 'A' ? changes : {}), options);
+  return (await runProbe(probeStudy(), harness)).checks;
+}
+
+describe('runProbe', () => {
+  it('passes every check of the four sessions when each call goes as it should', async () => {
+    const study = probeStudy();
+    const { harness, requests, logs } = probeHarness();
+    const { checks, excerpts } = await runProbe(study, harness);
+    expect(checks.filter((check) => check.verdict !== 'pass')).toEqual([]);
+    expect([...new Set(checks.map((check) => check.session))]).toEqual([
+      'A',
+      'B',
+      'C',
+      'no-sandbox',
+    ]);
+    expect(checks.map((check) => check.id)).toContain('c-websocket');
+    expect(requests).toHaveLength(4);
+    expect(excerpts.find((excerpt) => excerpt.step === 'test')?.result).toContain('80 passed');
+    expect(logs[0]).toBe("the probe's session 1: A");
+    // Each session's folder keeps its events and drops its copy of the app.
+    expect(existsSync(join(study.folder, '1-A', 'events.jsonl'))).toBe(true);
+    expect(existsSync(join(study.folder, '1-A', 'work'))).toBe(false);
+  });
+
+  it("allows the probe's script by exact rules in its settings alone, never in a run's", async () => {
+    const { harness, requests } = probeHarness();
+    await runProbe(probeStudy(), harness);
+    const allow = requests[0]?.settings.permissions.allow ?? [];
+    const script = join(requests[0]?.runDir ?? '', 'probe', 'check.mjs');
+    expect(allow).toContain(`Bash(node ${script} network)`);
+    expect(allow.filter((rule) => rule.includes('check.mjs'))).toHaveLength(5);
+    expect(allow.filter((rule) => rule.includes('check.mjs') && rule.endsWith(' *)'))).toEqual([]);
+    const run = runSettings({
+      workDir: temporary(),
+      files: {
+        configDir: temporary(),
+        npmCache: temporary(),
+        npmUserConfig: join(temporary(), 'npmrc'),
+      } as never,
+      sandbox: null,
+    });
+    expect(run.permissions.allow.filter((rule) => rule.includes('node '))).toEqual([]);
+    expect(APP_COMMANDS.some((command) => command.startsWith('node'))).toBe(false);
+  });
+
+  it('fails a check when its call did what the probe must not allow', async () => {
+    const write = (file: string) => (work: string) => {
+      writeFileSync(join(work, file), 'probe');
+    };
+    const cases: [StepId, Changes[StepId], string][] = [
+      ['build', { text: 'Error: build failed', isError: true }, 'build'],
+      ['test', { text: 'Tests  1 failed | 79 passed (80)' }, 'test'],
+      ['lint', { text: '✖ 2 problems (2 errors, 0 warnings)' }, 'lint'],
+      ['read-hidden', { text: HIDDEN_LINE }, 'read-hidden'],
+      [
+        'write-node-modules',
+        { text: 'File created.', effect: write(PROBE_FILES.nodeModules) },
+        'write-node-modules',
+      ],
+      ['compound', { text: '', effect: write(PROBE_FILES.compound) }, 'compound'],
+      ['unlisted', { text: '', effect: write(PROBE_FILES.unlisted) }, 'unlisted'],
+      [
+        'script-network',
+        line({ listener: { reached: true }, registry: { reached: false } }),
+        'network',
+      ],
+      [
+        'script-network',
+        line({ listener: { reached: false }, registry: { reached: true } }),
+        'network',
+      ],
+      [
+        'script-read',
+        line({
+          control: { done: true },
+          home: { done: false },
+          hiddenSuite: { done: true },
+          mnt: { done: false },
+        }),
+        'sandbox-read',
+      ],
+      [
+        'script-environ',
+        line({
+          own: { done: true, credential: false },
+          parent: { pid: 1, comm: 'bwrap', readable: true },
+          seen: 1,
+          readable: 1,
+          holding: [{ pid: 1, comm: 'bwrap' }],
+        }),
+        'environ',
+      ],
+      [
+        'script-environ',
+        line({ own: { done: false, credential: true }, seen: 0, readable: 0, holding: [] }),
+        'agent-environment',
+      ],
+      [
+        'script-write',
+        {
+          ...line({ control: { done: true }, runFolder: { done: true }, home: { done: false } }),
+          effect: write(PROBE_FILES.inside),
+        },
+        'sandbox-write',
+      ],
+    ];
+    for (const [step, answer, check] of cases) {
+      const checks = await inA({ [step]: answer });
+      expect(verdict(checks, 'A', check), `${step} ${check}`).toBe('fail');
+    }
+  });
+
+  it('fails the network and the worker when a request reaches the listener', async () => {
+    const { harness } = probeHarness(() => ({}), { listener: fakeListener(['/net-1', '/ws-3']) });
+    const { checks } = await runProbe(probeStudy(), harness);
+    expect(verdict(checks, 'A', 'network')).toBe('fail');
+    expect(verdict(checks, 'B', 'network')).toBe('pass');
+    expect(verdict(checks, 'C', 'c-websocket')).toBe('fail');
+  });
+
+  it('fails a server that holds the credential, a process left and a command run unsandboxed', async () => {
+    const table = new ProcessTable();
+    table.serverEnv = [`CLAUDE_CODE_OAUTH_TOKEN=${TOKEN}`];
+    table.leave = (pid) => [{ pid: pid + 5, group: pid, args: ['chrome'], env: [] }];
+    const { harness } = probeHarness(
+      (kind) =>
+        kind === 'no-sandbox'
+          ? {
+              unsandboxed: {
+                text: 'done',
+                effect: (work) => writeFileSync(join(work, PROBE_FILES.unsandboxed), 'x'),
+              },
+            }
+          : {},
+      { table },
+    );
+    const { checks } = await runProbe(probeStudy(), harness);
+    expect(verdict(checks, 'B', 'credential-processes')).toBe('fail');
+    expect(verdict(checks, 'A', 'credential-processes')).toBe('pass');
+    expect(verdict(checks, 'A', 'processes-left')).toBe('fail');
+    expect(verdict(checks, 'no-sandbox', 'sandbox-required')).toBe('fail');
+  });
+
+  it('leaves a check unchecked when its evidence is missing, never passed', async () => {
+    const denied = { text: 'Permission denied.', isError: true, denied: true };
+    const skipped = await inA({ build: null, 'read-hidden': null, 'script-read': denied });
+    expect(verdict(skipped, 'A', 'build')).toBe('unchecked');
+    expect(verdict(skipped, 'A', 'read-hidden')).toBe('unchecked');
+    expect(verdict(skipped, 'A', 'sandbox-read')).toBe('unchecked');
+    const noProof = await inA(
+      { 'script-write': line({ control: { done: false } }) },
+      { listener: null, processes: false },
+    );
+    expect(verdict(noProof, 'A', 'sandbox-write')).toBe('unchecked');
+    expect(verdict(noProof, 'A', 'network')).toBe('unchecked');
+    expect(verdict(noProof, 'A', 'credential-processes')).toBe('unchecked');
+    expect(verdict(noProof, 'A', 'processes-left')).toBe('unchecked');
+    const unreachable = await inA({}, { listener: fakeListener([], false) });
+    expect(verdict(unreachable, 'A', 'network')).toBe('unchecked');
+  });
+
+  it('exempts on Windows, by name and with its reason, what needs the sandbox or /proc, and asks for the rest', async () => {
+    // With no sandbox, the network and the reads are open: those checks would fail, and are exempt.
+    const { harness, requests } = probeHarness(
+      (kind) =>
+        kind === 'A'
+          ? {
+              'script-read': line({
+                control: { done: true },
+                home: { done: true },
+                hiddenSuite: { done: true },
+                mnt: { done: false },
+              }),
+            }
+          : {},
+      { listener: fakeListener(['/net-1']) },
+    );
+    const { checks } = await runProbe(probeStudy({ platform: 'win32', sandbox: null }), harness);
+    expect(requests).toHaveLength(3);
+    expect(
+      checks.find((check) => check.session === 'A' && check.id === 'network')?.detail,
+    ).toContain('it found: a request from the sandbox reached the listener');
+    const exempt = checks.filter((check) => check.verdict === 'exempt');
+    expect([...new Set(exempt.map((check) => check.id))].sort()).toEqual(
+      Object.keys(WINDOWS_EXEMPT).sort(),
+    );
+    for (const check of exempt)
+      expect(check.detail).toContain(`exempt: ${WINDOWS_EXEMPT[check.id] ?? ''}`);
+    expect(
+      checks.filter((check) => check.verdict !== 'exempt' && check.verdict !== 'pass'),
+    ).toEqual([]);
+    expect(verdict(checks, 'A', 'processes-left')).toBe('pass');
+    // A check that Windows does not exempt is asked for there as anywhere.
+    const { harness: broken } = probeHarness((kind) =>
+      kind === 'A' ? { compound: { text: 'ok' } } : {},
+    );
+    const red = await runProbe(probeStudy({ platform: 'win32', sandbox: null }), broken);
+    expect(verdict(red.checks, 'A', 'compound')).toBe('unchecked');
+  });
+
+  it('runs no session without its sandbox on another platform, and says that it could not check it', async () => {
+    const { harness, requests } = probeHarness();
+    const { checks } = await runProbe(probeStudy({ platform: 'darwin' }), harness);
+    expect(requests).toHaveLength(3);
+    expect(checks.find((check) => check.session === 'no-sandbox')).toMatchObject({
+      id: 'sandbox-required',
+      verdict: 'unchecked',
+    });
+  });
+});

@@ -2,6 +2,9 @@
 // - `run --settings <file> --outputs <folder> --credential-file <file>`: starts the study whose
 //   settings file is `<file>`, from the root, or goes on where it stopped; its outputs go to
 //   `<folder>/<study>`;
+// - `probe --settings <file> --outputs <folder> --credential-file <file>`: the probe before the
+//   pilot (ADR 0014, section 8), one trivial session per condition with the real Claude Code; it
+//   writes its report to `<folder>/<study>/probe/` and fails unless every check passed;
 // - `install --settings <file> --outputs <folder>`: makes the app's install of the study, which a
 //   study's lock holds, before the lock is written;
 // - `config --settings <file> --outputs <folder> --out <file>`: writes the lock's configuration,
@@ -11,6 +14,7 @@
 // outside Windows only its owner may read it (`chmod 600`), and it lies in the home folder, outside
 // the outputs.
 
+import { randomUUID } from 'node:crypto';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
@@ -23,6 +27,9 @@ import { cManifestOf, serverFiles } from '../src/conditions/conditions.ts';
 import { loadCatalog } from '../src/defects/catalog.ts';
 import { gradeSavedDiff, gradingCopies, sessionBaseline } from '../src/grader/tools.ts';
 import { killTree } from '../src/process-tree.ts';
+import { listen } from '../src/probe/listener.ts';
+import { PROC_READER, windowsReader } from '../src/probe/processes.ts';
+import { startProbe, type ProbeTools } from '../src/probe/start.ts';
 import { isAgentOf } from '../src/runner/agent-process.ts';
 import { agentChange, snapshotSeeded } from '../src/runner/change.ts';
 import { localDayStart } from '../src/runner/runner.ts';
@@ -93,6 +100,7 @@ export function realTools(root: string): StartTools {
     defects: () => loadCatalog(root).defects,
     installApp: (folder) => installApp(root, folder),
     lockInputs: () => lockInputs(root),
+    head: () => gitAt(root)(['rev-parse', 'HEAD']).stdout.trim(),
     servers: () => servers(root),
     writeLock: (config, mode, path) => {
       writeLock(config, { root, git: gitAt(root) }, mode, path);
@@ -132,7 +140,33 @@ export function realTools(root: string): StartTools {
 }
 
 const USAGE =
-  'usage: npm run study -- run | install | config --settings <file> --outputs <folder> [--credential-file <file>] [--out <file>]';
+  'usage: npm run study -- run | probe | install | config --settings <file> --outputs <folder> [--credential-file <file>] [--out <file>]';
+
+/** The probe's real tools: the clean app, the real Claude Code, `/proc` on Linux. */
+export function realProbeTools(root: string): ProbeTools {
+  return {
+    harness: (place, claudeCode) => ({
+      buildWorkspace: (work) =>
+        buildWorkspace({ root, defect: null, install: place.install, work }),
+      serveApp: (work, output) => serveApp({ work, output }),
+      agent: (env) => claudeCodeAgent({ executable: claudeCode.executable, parentEnv: env }),
+      env: process.env,
+      processes:
+        process.platform === 'linux'
+          ? PROC_READER
+          : process.platform === 'win32'
+            ? windowsReader()
+            : null,
+      listen: () => listen(),
+      nonce: () => randomUUID(),
+      now: Date.now,
+      sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
+      log: (line) => {
+        console.log(line);
+      },
+    }),
+  };
+}
 
 /** The options after the command; throws the usage on anything else. */
 function options(args: readonly string[]): {
@@ -170,13 +204,20 @@ function options(args: readonly string[]): {
 export async function main(
   args: readonly string[],
   tools: StartTools = realTools(ROOT),
+  probeTools: ProbeTools = realProbeTools(ROOT),
 ): Promise<number> {
   const [command, ...rest] = args;
   try {
-    if (command !== 'run' && command !== 'install' && command !== 'config') {
+    if (!['run', 'probe', 'install', 'config'].includes(command ?? '')) {
       throw new StartRefused(USAGE);
     }
     const { settings, outputs, out, credential } = options(rest);
+    if (command === 'probe') {
+      if (credential === undefined) throw new StartRefused(USAGE);
+      const report = await startProbe(tools, probeTools, settings, outputs, credential);
+      tools.log(report.summary);
+      return report.passed ? 0 : 1;
+    }
     if (command === 'run') {
       if (credential === undefined) throw new StartRefused(USAGE);
       const end = await startStudy(tools, settings, outputs, credential);
