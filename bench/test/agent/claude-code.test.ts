@@ -190,6 +190,16 @@ describe('runClaudeCode', () => {
     expect(transcript.result?.modelUsage['claude-sonnet-5-5']?.costUsd).toBe(0.12);
   });
 
+  it("tells the runner the agent's process id as it starts, for a resume after a crash", async () => {
+    const run = request();
+    play(run, 'fix');
+    const pids: number[] = [];
+    await claudeCodeAgent(fake()).run({ ...run, onStart: (pid) => pids.push(pid) });
+    expect(pids).toHaveLength(1);
+    expect(pids[0]).toBeGreaterThan(0);
+    expect(pids[0]).not.toBe(process.pid);
+  });
+
   it('gives an API key, and never the token, in the mode with an API key', async () => {
     const run = request({
       credential: { kind: 'api-key', key: KEY },

@@ -409,9 +409,14 @@ export function attemptRows(study: Study): AttemptRow[] {
   });
 }
 
-/** The runs whose last record holds a mark of isolation for a person to review. */
+/**
+ * The runs whose last record holds a mark for a person to review: one of isolation, or a change
+ * that git could not read, whose app is saved in place of the diff.
+ */
 export function flaggedRuns(study: Study): RunRecord[] {
-  return study.latest.filter((record) => (record.agent?.isolationFlags.length ?? 0) > 0);
+  return study.latest.filter(
+    (record) => (record.agent?.isolationFlags.length ?? 0) > 0 || record.grade?.unreadable === true,
+  );
 }
 
 /** An attempt whose verdict changed when it was graded again. */

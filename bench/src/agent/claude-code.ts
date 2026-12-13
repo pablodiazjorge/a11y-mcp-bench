@@ -132,6 +132,7 @@ interface Launch {
   readonly graceMs: number;
   readonly kill: (pid: number | undefined, platform: NodeJS.Platform) => void;
   readonly timer: Timer;
+  readonly onStart: ((pid: number) => void) | undefined;
 }
 
 interface Outcome {
@@ -155,6 +156,7 @@ function launch(run: Launch): Promise<Outcome> {
       detached: run.platform !== 'win32',
       windowsHide: true,
     });
+    if (child.pid !== undefined) run.onStart?.(child.pid);
     let timedOut = false;
     let startError: string | null = null;
     let outputError: string | null = null;
@@ -251,6 +253,7 @@ export async function runClaudeCode(
     graceMs: options.graceMs ?? 5_000,
     kill: options.kill ?? killTree,
     timer: options.timer ?? clockTimer,
+    onStart: request.onStart,
   });
   if (outcome.outputError !== null) {
     throw new Error(`The run's output could not be written: ${outcome.outputError}`);

@@ -158,6 +158,6 @@ Every attempt of every run, from every record of the file: the runner attempts a
 
 ## Runs flagged for review
 
-Runs whose last record marks, for a person to review, a path outside the run's folder, a command or an access to the network, by the index of the event in the run's raw events:
+Runs whose last record marks something for a person to review: a path outside the run's folder, a command or an access to the network, by the index of the event in the run's raw events, or a change that git could not read, whose app is saved in place of the diff:
 
 - `alt-text`, C, repetition 1: path at event 12.

@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "study": "pilot-1",
+  "mode": "pilot",
+  "seed": 1,
+  "repetitions": 5,
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "timeoutMs": 1800000,
+  "maxBudgetUsd": 5,
+  "gradingStepMs": 600000,
+  "sessionAttempts": 3,
+  "gradingAttempts": 2,
+  "beforeAgentInARow": 3,
+  "dayShare": 0.05,
+  "dayMinimum": 20,
+  "usageWaitMs": 3600000
+}

@@ -2,7 +2,7 @@
 // refuses. The rules that tie its parts together are in `record-rules.test.ts`.
 
 import { describe, expect, it } from 'vitest';
-import { CONDITIONS, MODEL_ID, runKey } from '../../src/runs/record.ts';
+import { CONDITIONS, MODEL_ID, NO_BYTES_SHA256, runKey } from '../../src/runs/record.ts';
 import { changed, grade, problems, record, session, sessionResult } from './fixtures.ts';
 
 /** A local path, joined from pieces so that the repository's check of personal data skips it. */
@@ -28,6 +28,15 @@ describe('runRecordSchema', () => {
       result: sessionResult({ modelUsage: { 'claude-sonnet-5-5': tokens } }),
     });
     expect(problems(record({ agent }))).toEqual([]);
+  });
+
+  it('accepts a result event that gives no subtype, as the adapter reads it', () => {
+    expect(
+      problems(record({ agent: session({ result: sessionResult({ subtype: null }) }) })),
+    ).toEqual([]);
+    expect(
+      problems(record({ agent: session({ result: sessionResult({ subtype: '' }) }) })),
+    ).toEqual(['agent.result.subtype']);
   });
 
   it('accepts each type of infrastructure failure, with what the run could record', () => {
@@ -257,12 +266,51 @@ describe('runRecordSchema', () => {
     }
   });
 
+  it('marks a change that could not be read only as not fixed, with no part run and no diff', () => {
+    const unread = {
+      fixed: false,
+      parts: {
+        expectedFailures: 'not-run',
+        regressions: 'not-run',
+        build: 'not-run',
+        unitTests: 'not-run',
+        lint: 'not-run',
+      },
+      diffSha256: NO_BYTES_SHA256,
+      unreadable: true,
+    } as const;
+    expect(problems(record({ grade: grade(unread) }))).toEqual([]);
+    for (const wrong of [
+      { fixed: true },
+      { parts: { ...unread.parts, build: 'failed' } },
+      { diffSha256: 'a'.repeat(64) },
+    ] as const) {
+      expect(
+        problems(record({ grade: grade({ ...unread, ...wrong }) })),
+        JSON.stringify(wrong),
+      ).toContain('grade.unreadable');
+    }
+    expect(problems(record({ grade: { ...grade(), unreadable: false } as never }))).toEqual([
+      'grade.unreadable',
+    ]);
+  });
+
   it('refuses a hash of the diff that is not a SHA-256 in lowercase hexadecimal', () => {
     for (const hash of ['A'.repeat(64), 'a'.repeat(63), 'g'.repeat(64)]) {
       expect(problems(record({ grade: grade({ diffSha256: hash }) })), hash).toEqual([
         'grade.diffSha256',
       ]);
     }
+  });
+});
+
+describe('the hash of the lock file', () => {
+  it('is in every row, as a SHA-256 in lowercase hexadecimal', () => {
+    expect(problems(record({ lockSha256: 'f'.repeat(64) }))).toEqual([]);
+    for (const hash of ['F'.repeat(64), 'f'.repeat(63), '']) {
+      expect(problems(record({ lockSha256: hash })), hash).toEqual(['lockSha256']);
+    }
+    expect(problems(changed('lockSha256', undefined))).toEqual(['lockSha256']);
   });
 });
 

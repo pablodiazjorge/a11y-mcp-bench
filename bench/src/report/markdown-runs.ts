@@ -3,7 +3,7 @@
 // changed (in a pilot's report) and the marks of isolation.
 
 import { table } from '../power-markdown.ts';
-import { INFRASTRUCTURE_FAILURES } from '../runs/record.ts';
+import { INFRASTRUCTURE_FAILURES, type RunRecord } from '../runs/record.ts';
 import type { Study } from './outcomes.ts';
 import { FAILURE_HEADERS, runName, share, totalOf } from './format.ts';
 import {
@@ -160,6 +160,18 @@ function attempts(study: Study): string[] {
   ];
 }
 
+/** What `record` marks for a person to review. */
+function marks(record: RunRecord): string[] {
+  return [
+    ...(record.agent?.isolationFlags ?? []).map(
+      ({ kind, event }) => `${kind} at event ${String(event)}`,
+    ),
+    ...(record.grade?.unreadable === true
+      ? ['a change that git could not read, whose app is saved in place of the diff']
+      : []),
+  ];
+}
+
 function flagged(study: Study): string[] {
   const runs = flaggedRuns(study);
   return [
@@ -167,16 +179,13 @@ function flagged(study: Study): string[] {
     '## Runs flagged for review',
     '',
     ...(runs.length === 0
-      ? ['No run marks a path outside its folder, a command or an access to the network.']
+      ? [
+          'No run marks a path outside its folder, a command, an access to the network or a change that git could not read.',
+        ]
       : [
-          "Runs whose last record marks, for a person to review, a path outside the run's folder, a command or an access to the network, by the index of the event in the run's raw events:",
+          "Runs whose last record marks something for a person to review: a path outside the run's folder, a command or an access to the network, by the index of the event in the run's raw events, or a change that git could not read, whose app is saved in place of the diff:",
           '',
-          ...runs.map(
-            (record) =>
-              `- ${runName(record)}: ${(record.agent?.isolationFlags ?? [])
-                .map(({ kind, event }) => `${kind} at event ${String(event)}`)
-                .join(', ')}.`,
-          ),
+          ...runs.map((record) => `- ${runName(record)}: ${marks(record).join(', ')}.`),
         ]),
   ];
 }

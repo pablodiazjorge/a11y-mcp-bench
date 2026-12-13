@@ -50,6 +50,11 @@ export interface AgentRunRequest {
   /** The cap on the run's wall time, after which the whole process tree ends. */
   readonly timeoutMs: number;
   readonly credential: Credential;
+  /**
+   * Told the agent's process id once it starts, which outside Windows also names its process group,
+   * so that a runner that crashes can end that group when it resumes.
+   */
+  readonly onStart?: (pid: number) => void;
 }
 
 /**
