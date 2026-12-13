@@ -2,15 +2,22 @@
 
 The repository has seven parts, and the dependencies between them run one way. `npm run check:deps` checks the main boundaries as part of the local gate (`npm run ci`). This page shows who takes part in a study, what each part may depend on, how the server is split inside and how that is checked.
 
-The reasons are in seven ADRs (architecture decision records):
+The reasons are in these ADRs (architecture decision records):
 
 - [ADR 0001](adr/0001-scope-and-non-goals.md): what the project measures and what it leaves out.
 - [ADR 0002](adr/0002-methodology.md): how a study is run and graded.
 - [ADR 0003](adr/0003-monorepo-layout.md): the layout and the boundaries between the parts.
 - [ADR 0004](adr/0004-server-architecture.md): the server's SDK, the parts inside it and what its tools return.
-- [ADR 0005](adr/0005-url-policy.md): which URLs the server may open.
+- [ADR 0005](adr/0005-url-policy.md): which URLs the server may open, amended by [ADR 0009](adr/0009-local-port-writes.md).
 - [ADR 0006](adr/0006-untrusted-page-text.md): which text from the page reaches the agent, and how.
 - [ADR 0007](adr/0007-keyboard-checks.md): what the keyboard checks measure, how they walk the page and what they cannot see, amended by [ADR 0012](adr/0012-keyboard-checks-amended.md) and [ADR 0013](adr/0013-focus-not-obscured-edges.md).
+- [ADR 0008](adr/0008-chromium-sandbox.md): when Chromium runs in its sandbox, and when it may run without it.
+- [ADR 0009](adr/0009-local-port-writes.md): which local ports a page may read from and write to.
+- [ADR 0010](adr/0010-reference-app-architecture.md): the reference app, its routes, building blocks and budgets.
+- [ADR 0011](adr/0011-seeding-defects-as-patches.md): how the defects are seeded, as patches with their tests, amended by [ADR 0014](adr/0014-run-isolation-and-agent-adapter.md).
+- [ADR 0014](adr/0014-run-isolation-and-agent-adapter.md): how a run is isolated, and how the agent is called.
+- [ADR 0015](adr/0015-grader-infrastructure-failures-and-runner.md): how a run is graded, which failed runs are repeated, and the runner.
+- [ADR 0016](adr/0016-study-lock.md): the preregistration check and the lock file of a study's inputs.
 
 ## A study
 
@@ -43,7 +50,7 @@ sequenceDiagram
 
 ### The study lock
 
-Before the first run of a study, and whenever it resumes, the harness refuses to start unless the checkout is the preregistration's and the study's inputs are those of its lock file. `checkBeforeRun`, in `bench/src/study/before-run.ts`, makes both checks, and `npm run study-lock` writes the lock file and runs the same check.
+Before the first run of a study, and whenever it resumes, the harness refuses to start unless the checkout is the preregistration's and the study's inputs are those of its lock file ([ADR 0016](adr/0016-study-lock.md)). `checkBeforeRun`, in `bench/src/study/before-run.ts`, makes both checks, and `npm run study-lock` writes the lock file and runs the same check.
 
 - **The preregistration check:** the checkout is clean, with no untracked file and no file that git is told to skip (`--skip-worktree` or `--assume-unchanged`); `origin` is the project's repository on GitHub; `HEAD` is the commit of the tag `prereg/study-1`, here and on GitHub, which `git ls-remote` reads at start; that commit is in `main` on GitHub; and git tracks the lock file.
 - **The lock file** lists the inputs: those in git, such as `fixtures/defects/ground-truth.json` and the tool contract, by the id of their object in the commit; those outside it, such as the Claude Code binary and Chromium, by the SHA-256 of their bytes, leaving out the cache folders that its entry names; and, as plain values, the model, the effort and the version of Node. A mismatch names what differs, and each run records the hash of the lock file.
@@ -105,7 +112,7 @@ The benchmark, in `bench`, is an npm workspace. `bench/src/stats.ts` holds the s
 
 While a rebuild writes its output, requests to the app wait, for 60 s at most, so that no page loads a half-written build. The Angular CLI logs the end of a rebuild before it writes the files, so the harness waits for the files too.
 
-The build runs outside the agent's sandbox, on the agent's files, so it must run none of the agent's code: the app has no server rendering or prerendering, and a rebuild does not read `angular.json`, `postcss.config.json` or `.postcssrc.json` again, which the build reads only when it starts (observed on 2026-12-09 with Angular CLI 22.3). An edit to them during the run does not change the served build, and the grader puts `angular.json` back (ADR 0015).
+The build runs outside the agent's sandbox, on the agent's files, so it must run none of the agent's code: the app has no server rendering or prerendering, and a rebuild does not read `angular.json`, `postcss.config.json` or `.postcssrc.json` again, which the build reads only when it starts (observed on 2026-12-09 with Angular CLI 22.3). An edit to them during the run does not change the served build, and the grader puts `angular.json` back ([ADR 0015](adr/0015-grader-infrastructure-failures-and-runner.md)).
 
 `bench/src/agent/` holds the agent port, the contract between the runner and the agent under test, and its one adapter, for Claude Code ([ADR 0014](adr/0014-run-isolation-and-agent-adapter.md)). The adapter starts the Claude Code that `bench/package.json` pins, from the binary of its platform package, in print mode with the run's own settings, MCP configuration and environment, ends its whole process tree at the time cap, and reads its events into the run's transcript, from which the runner fills the run's row. Its tests start a fake agent instead, `bench/test/agent/fake-claude.ts`, with no model and no network.
 
@@ -113,7 +120,7 @@ The adapter meets ADR 0014 in these ways, which the record leaves to the code:
 
 - **The environment** is a list of what passes, not of what is dropped: from the harness's environment, only the search path, the home folder, the language, the terminal, the temporary folder and what Windows needs to start a process; then the run's own variables. A proxy with a password, an agent socket, a database's URL, a cluster's configuration or a token of another service never reaches the agent. On Windows, Node's process library still copies a few variables of its own into every child, such as `USERNAME`.
 - **npm's cache and user settings** for the agent's own `npm` commands live in the run's folder (`npm_config_cache`, `npm_config_userconfig`), since the sandbox denies reads in the home folder; the sandbox lets the agent write the cache.
-- **A credential that shows in the output** is replaced in the events and the error output before anything reads them, and the run is marked as an isolation fault (ADR 0015).
+- **A credential that shows in the output** is replaced in the events and the error output before anything reads them, and the run is marked as an isolation fault ([ADR 0015](adr/0015-grader-infrastructure-failures-and-runner.md)).
 - **The settings file** sets, besides the rules: `blockReadsOutsideWorkingDirectories`, so that the file tools read nothing outside the folders of the run in any mode; `switchModelsOnFlag: true`, so that a request that a safety classifier flags may be answered by another model, which the run's row marks, whatever the default of Claude Code's version; and `autoContinueAtUsageLimit: false`, so that a cut by the usage limit ends the session instead of waiting inside the run. Each rule of `Bash` ends in ` *`, which matches the command with or without arguments.
 - **What the agent left running** ends with the run: outside Windows the agent leads a process group of its own, which the adapter ends after every run, at the time cap or not. On Windows, `taskkill /T` reaches only the processes whose parent still runs, a limit of the Windows fallback of ADR 0014. `bench/src/process-tree.ts` does this for the adapter and for the served app alike.
 - **The denied calls** are counted from the session's `permission_denied` events, so that a run cut at its time cap, with no final event, has them too.
@@ -132,17 +139,17 @@ Before the pilot, the probe of [ADR 0014](adr/0014-run-isolation-and-agent-adapt
 
 `bench/src/conditions/` holds the conditions of the first study, the task's statement and the check of a session against its condition:
 
-- **The servers.** B runs from the build of the tag's checkout, and C from the package that `bench` pins, each found through its manifest (ADR 0016). C gets the Chrome Headless Shell that B launches, B's window of 1280 by 800 CSS pixels, service workers blocked, the app's origin alone, a proxy address where nothing listens, for every host but loopback, so that what C does not filter, such as a worker's WebSocket, cannot reach the network; no folder to upload files from; and a folder for its reports in the run's folder, which the agent may read. B gets the shell's folder explicitly, since the agent's environment does not pass the variables that would name it. No server gets a credential.
+- **The servers.** B runs from the build of the tag's checkout, and C from the package that `bench` pins, each found through its manifest ([ADR 0016](adr/0016-study-lock.md)). C gets the Chrome Headless Shell that B launches, B's window of 1280 by 800 CSS pixels, service workers blocked, the app's origin alone, a proxy address where nothing listens, for every host but loopback, so that what C does not filter, such as a worker's WebSocket, cannot reach the network; no folder to upload files from; and a folder for its reports in the run's folder, which the agent may read. B gets the shell's folder explicitly, since the agent's environment does not pass the variables that would name it. No server gets a credential.
 - **The statement** is the sentence of ADR 0011 that names the page and the three fixed sentences of ADR 0014 (section 9), with the run's port. A test checks that it names no tool of either server and none of the agent's.
-- **The check of a session** fails, as a failure before the agent (ADR 0015), a server that is not its condition's or did not connect, a server entry that Claude Code skipped, a plugin that does not ship inside Claude Code, a built-in tool that the run did not ask for (except the two that read an MCP server's resources, which Claude Code adds in B and C), and an MCP tool of another server, listed or called. A session without an `init` event is a failed session, kind 2 of ADR 0015, not a failure of this check.
+- **The check of a session** fails, as a failure before the agent ([ADR 0015](adr/0015-grader-infrastructure-failures-and-runner.md)), a server that is not its condition's or did not connect, a server entry that Claude Code skipped, a plugin that does not ship inside Claude Code, a built-in tool that the run did not ask for (except the two that read an MCP server's resources, which Claude Code adds in B and C), and an MCP tool of another server, listed or called. A session without an `init` event is a failed session, kind 2 of ADR 0015, not a failure of this check.
 - **C's tests** read its installed files and never start it: `re2`, which C loads at start, needs a native module that npm does not build here ([AGENTS.md](../AGENTS.md#dependencies)).
 
 `bench/src/report/` makes the report of a results file, and `npm run report -- <file>` prints it, or writes it with `--out <file>`. The same file gives the same report.
 
-- **What it reads:** the last row of each run, checked against `fixtures/defects/ground-truth.json`, and every attempt, for a table of its own. A run whose last row is an infrastructure failure does not count (ADR 0015).
+- **What it reads:** the last row of each run, checked against `fixtures/defects/ground-truth.json`, and every attempt, for a table of its own. A run whose last row is an infrastructure failure does not count ([ADR 0015](adr/0015-grader-infrastructure-failures-and-runner.md)).
 - **What it gives,** in Markdown: the runs by condition, by stratum, by what the hidden test shares with this project's server (`sharedWithServer`) and by task; B and C against A with each analysis of [`analyses.md`](../bench/power/analyses.md); the verdict by part; the use of the MCP servers; and the models that answered.
 - **What it leaves to the preregistration:** which analysis is primary and how the p-values are adjusted, so it marks none and adjusts none. The runs planned per task, the strata in the paired analyses and whether a run that another model answered counts, comparing models by their id without a date are options with no default for a study: its report fails until flags or its preregistration give all three, and it prints the ones it used.
-- **A pilot's report** gives only the descriptive tables, with no paired analysis and no p-value, since a pilot's runs never enter an analysis ([ADR 0002](adr/0002-methodology.md), rule 5). It adds the attempts whose verdict changed when they were graded again, which the pilot measures (ADR 0015).
+- **A pilot's report** gives only the descriptive tables, with no paired analysis and no p-value, since a pilot's runs never enter an analysis ([ADR 0002](adr/0002-methodology.md), rule 5). It adds the attempts whose verdict changed when they were graded again, which the pilot measures ([ADR 0015](adr/0015-grader-infrastructure-failures-and-runner.md)).
 
 The tool contract, `packages/wcag-evidence-mcp/tools.contract.json`, is what the server shows an MCP client: see [The tool contract](#the-tool-contract). The harness reads it as a file and never imports the server's code.
 
