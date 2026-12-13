@@ -9,12 +9,13 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, sep } from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   copyTools,
   discardCopy,
@@ -48,9 +49,28 @@ const VITEST = [
 ].join('\n');
 
 const cleanups: (() => void)[] = [];
+let temp: string | undefined;
+
+/**
+ * Points the system's temporary folder, for each test, at a new folder of its own, as the tests of
+ * `builder.ts` do: other test files make and remove copies in the shared one at the same time, so a
+ * test that counts the copies left there could count theirs.
+ */
+beforeEach(() => {
+  temp = realpathSync.native(mkdtempSync(join(tmpdir(), 'copy-test-')));
+  for (const name of ['TMPDIR', 'TMP', 'TEMP']) vi.stubEnv(name, temp);
+});
+
 afterEach(() => {
   for (const cleanup of cleanups.splice(0)) cleanup();
   vi.unstubAllEnvs();
+  if (temp === undefined) return;
+  // Last, once each test removed its own copies; a copy that a failed test left goes as copies go.
+  for (const name of readdirSync(temp)) {
+    if (name.startsWith('a11y-mcp-bench-defect-')) removeCopy(join(temp, name));
+  }
+  rmSync(temp, { recursive: true, force: true });
+  temp = undefined;
 });
 
 /**
