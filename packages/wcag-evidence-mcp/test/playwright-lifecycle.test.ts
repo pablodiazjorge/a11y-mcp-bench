@@ -272,6 +272,23 @@ describe('a visit', { timeout: TIMEOUT_MS }, () => {
     await recorded.browsers.at(-1)?.close();
   });
 
+  // A crashed renderer answers no call of the DevTools Protocol, as the keyboard walk saw under load.
+  it('reports a page that crashes during the visit at once, not at the limit of the visit', async () => {
+    const visit = await browser.visit(`${site.origin}/`, async () => {
+      const page = recorded.browsers.at(-1)?.contexts()[0]?.pages()[0];
+      if (page === undefined) throw new Error('the visit has no page');
+      const session = await page.context().newCDPSession(page);
+      void session.send('Page.crash').catch(() => undefined);
+      // As the next call of the walk, which a crashed page never answers.
+      await session.send('Runtime.evaluate', { expression: '1' });
+    });
+
+    expect(visit).toStrictEqual({
+      ok: false,
+      failure: { reason: 'browser-unavailable', message: 'the page crashed during the visit' },
+    });
+  });
+
   it('reports a page that cannot be loaded', async () => {
     const gone = await startSite('127.0.0.1');
     await gone.close();
