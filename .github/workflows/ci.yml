@@ -54,7 +54,24 @@ jobs:
       - name: Allow the user namespaces of Chromium's sandbox
         if: runner.os == 'Linux'
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      # A crashed page ends its visit as soon as Chromium reports the crash (THREAT_MODEL.md). On
+      # this runner, systemd-coredump takes the core dump of a crashed renderer, and Chromium
+      # reported no crash of one in its sandbox within 2 minutes, longer than a visit. With a core
+      # pattern that is a relative file name, the kernel dumps no process that its sandbox made
+      # undumpable, and Chromium reported the crash in 4 ms (measured on ubuntu-latest on
+      # 2026-12-13).
+      - name: Keep the system's handler of core dumps away from crashed renderers
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.core_pattern=core
+      # With that pattern, a process that can be dumped would write a file named core into its
+      # folder, the checkout; a limit of 0 keeps any such file out.
+      - name: Run the gate, with no core dump written into the checkout
+        if: runner.os == 'Linux'
+        run: |
+          ulimit -c 0
+          npm run ci:full
       - run: npm run ci:full
+        if: runner.os != 'Linux'
 
   # Lighthouse on the production build of the reference app (ADR 0010, decision 5): its desktop
   # budgets block, and its mobile figures go to the job's summary (why mobile only reports:
