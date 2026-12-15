@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { auditedRules, auditRoute, fit, OUTPUT_CAP, type AuditOutput } from '../src/core/audit.ts';
 import { findingHash } from '../src/core/finding-id.ts';
 import type { EngineFinding } from '../src/core/rule-engine.ts';
-import type { BrowserPort, LoadedPage } from '../src/core/browser.ts';
+import { PAGE_CRASHED, type BrowserPort, type LoadedPage } from '../src/core/browser.ts';
 import {
   createBrowserDouble,
   createRuleEngineDouble,
@@ -201,6 +201,10 @@ describe('auditRoute', () => {
       () => Promise.resolve({ ok: false, failure: { reason: 'timeout' } }),
     ],
     [
+      'a page that crashed during the walk',
+      () => Promise.resolve({ ok: false, failure: PAGE_CRASHED }),
+    ],
+    [
       'a walk that throws',
       (use) => {
         const keyboard = { ...emptyKeyboard(), focused: () => Promise.reject(new Error('gone')) };
@@ -233,7 +237,7 @@ describe('auditRoute', () => {
       // So that a bug in the walk does not pass for a page that was not checked.
       expect(logged).toHaveLength(1);
       expect(logged[0]).toMatch(
-        /^the keyboard walk (did not open the page: timeout|failed: Error: gone)$/,
+        /^the keyboard walk (did not open the page: (timeout|browser-unavailable: the page crashed during the visit)|failed: Error: gone)$/,
       );
 
       expect(visits).toBe(2);

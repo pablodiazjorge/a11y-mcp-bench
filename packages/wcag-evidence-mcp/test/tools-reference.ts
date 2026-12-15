@@ -87,6 +87,16 @@ const ERROR_CASES: readonly ErrorCase[] = [
   },
   {
     request: 'tools/call audit_route',
+    when: 'The page crashes while it loads or while axe-core audits it',
+    params: auditRoute({ url: LOCAL_PAGE }),
+    browser: failingBrowser({
+      reason: 'browser-unavailable',
+      message: 'the page crashed during the visit',
+      crashed: true,
+    }),
+  },
+  {
+    request: 'tools/call audit_route',
     when: 'The system does not allow the browser its sandbox',
     params: auditRoute({ url: LOCAL_PAGE }),
     browser: failingBrowser({

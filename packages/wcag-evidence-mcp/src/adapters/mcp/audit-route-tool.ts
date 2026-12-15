@@ -110,6 +110,11 @@ function explain(failure: VisitFailure, asked: string, identity: ServerIdentity)
     case 'timeout':
       return 'The page did not load, or the audit did not finish, within the time limit.';
     case 'browser-unavailable':
+      // A crashed page does not mean a missing browser, so advice to install one would mislead the
+      // agent.
+      if (failure.crashed === true) {
+        return 'The page crashed during the audit, so it was not audited. Nothing needs to be installed, and auditing the page again may work. A page that crashes every time cannot be audited: the cause can be the page, the browser or the machine, such as too little memory.';
+      }
       // Playwright's message can hold a local path, with the name of the user account.
       return failure.sandbox === true
         ? `The browser could not start in its sandbox, which this system does not allow, as on Ubuntu 23.10 and later without user namespaces, in some containers or when the server runs as root. Running without the sandbox is the user's decision, not the agent's: whoever starts the server can set ${NO_SANDBOX_VARIABLE}=1 in its environment, and a page that exploits a flaw of the browser could then run code on this machine.`
