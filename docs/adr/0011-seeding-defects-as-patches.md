@@ -1,6 +1,6 @@
 # 0011. Seeding defects as patches
 
-- **Status:** Accepted; its decision 7 is amended by [ADR 0014](0014-run-isolation-and-agent-adapter.md)
+- **Status:** Accepted; its decision 7 is amended by [ADR 0014](0014-run-isolation-and-agent-adapter.md), and its decisions 1, 3 and 9 by [ADR 0017](0017-study-1-analysis-and-preregistration.md)
 - **Decided:** 2026-12-05
 
 ## Context

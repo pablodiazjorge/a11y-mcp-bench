@@ -14,10 +14,11 @@ The reasons are in these ADRs (architecture decision records):
 - [ADR 0008](adr/0008-chromium-sandbox.md): when Chromium runs in its sandbox, and when it may run without it.
 - [ADR 0009](adr/0009-local-port-writes.md): which local ports a page may read from and write to.
 - [ADR 0010](adr/0010-reference-app-architecture.md): the reference app, its routes, building blocks and budgets.
-- [ADR 0011](adr/0011-seeding-defects-as-patches.md): how the defects are seeded, as patches with their tests, amended by [ADR 0014](adr/0014-run-isolation-and-agent-adapter.md).
+- [ADR 0011](adr/0011-seeding-defects-as-patches.md): how the defects are seeded, as patches with their tests, amended by [ADR 0014](adr/0014-run-isolation-and-agent-adapter.md) and [ADR 0017](adr/0017-study-1-analysis-and-preregistration.md).
 - [ADR 0014](adr/0014-run-isolation-and-agent-adapter.md): how a run is isolated, and how the agent is called.
 - [ADR 0015](adr/0015-grader-infrastructure-failures-and-runner.md): how a run is graded, which failed runs are repeated, and the runner.
 - [ADR 0016](adr/0016-study-lock.md): the preregistration check and the lock file of a study's inputs.
+- [ADR 0017](adr/0017-study-1-analysis-and-preregistration.md): the analysis of study 1 and what its preregistration freezes.
 
 ## A study
 
