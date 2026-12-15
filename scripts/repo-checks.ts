@@ -11,6 +11,12 @@ import { readMarkdown } from './markdown.ts';
 import { checkComponentStyles } from './repo-checks.app.ts';
 import { checkCitedTests, checkPinnedActions } from './repo-checks.evidence.ts';
 import { checkIgnoreScripts, checkInstallScripts } from './repo-checks.install.ts';
+import {
+  escapeName,
+  isRepositoryOwner,
+  ownerPathPattern,
+  ownerPromptPattern,
+} from './repo-checks.owner.ts';
 
 export interface Problem {
   file: string;
@@ -47,8 +53,17 @@ export interface IndexEntry {
 export type DiskEntry = Uint8Array | 'folder' | { link: Uint8Array } | undefined;
 
 export interface CheckOptions {
-  /** Name of the local user account. Left out on CI, where the account has a generic name. */
+  /**
+   * Name of the local user account, looked for as a word, unless it is the owner's. Left out on
+   * CI, where the account has a generic name.
+   */
   userName?: string | undefined;
+  /**
+   * Owner of the repository on GitHub, whose name is looked for inside a path and in a terminal's
+   * prompt wherever the checks run, CI included. It is looked for only there, also when it is the
+   * name of the local user account, because the repository's URLs and license cite it.
+   */
+  owner?: string | undefined;
   /** Tells whether git ignores what is inside a folder at the root of the repository. */
   isIgnored: (folder: string) => boolean;
 }
@@ -285,19 +300,28 @@ function isAllowedEmail(address: string): boolean {
 }
 
 function userNamePattern(userName: string): RegExp {
-  const escaped = userName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // Not `\b`, which does not work next to a name that starts or ends with a symbol.
-  return new RegExp(`(?<![A-Za-z0-9_])${escaped}(?![A-Za-z0-9_])`, 'i');
+  return new RegExp(`(?<![A-Za-z0-9_])${escapeName(userName)}(?![A-Za-z0-9_])`, 'i');
 }
 
 /**
  * Finds local user paths, email addresses and, when it is given, the name of the local user,
- * in the text of the files and in their names. The messages name the kind of data and never
- * repeat it, because CI logs are public.
+ * in the text of the files and in their names. The name of the repository's `owner` is looked for
+ * only inside a path and in a terminal's prompt, also when it is the local user's. The messages
+ * name the kind of data and never repeat it, because CI logs are public.
  */
-export function checkPersonalData(files: PublishedFiles, userName?: string): Problem[] {
+export function checkPersonalData(
+  files: PublishedFiles,
+  userName?: string,
+  owner?: string,
+): Problem[] {
+  const ownerKnown = owner !== undefined && owner.length >= MIN_USER_NAME_LENGTH;
+  const ownerPath = ownerKnown ? ownerPathPattern(owner) : undefined;
+  const ownerPrompt = ownerKnown ? ownerPromptPattern(owner) : undefined;
   const namePattern =
-    userName !== undefined && userName.length >= MIN_USER_NAME_LENGTH
+    userName !== undefined &&
+    userName.length >= MIN_USER_NAME_LENGTH &&
+    !isRepositoryOwner(userName, owner)
       ? userNamePattern(userName)
       : undefined;
   const kinds = (text: string, emails: boolean): string[] => {
@@ -305,6 +329,11 @@ export function checkPersonalData(files: PublishedFiles, userName?: string): Pro
     for (const [kind, pattern] of USER_PATHS) {
       if (pattern.test(text)) found.add(kind);
     }
+    // A path that those patterns missed, such as one right after `-I` or `+`.
+    if (found.size === 0 && ownerPath?.test(text) === true) {
+      found.add("a path with the owner's name");
+    }
+    if (ownerPrompt?.test(text) === true) found.add("a terminal's prompt with the owner's name");
     // Every address is looked at, so an allowed one cannot hide another.
     if (emails && [...text.matchAll(EMAIL)].some(([address]) => !isAllowedEmail(address))) {
       found.add('an email address');
@@ -543,7 +572,7 @@ export function runChecks(files: PublishedFiles, options: CheckOptions): Problem
     ...files.problems,
     ...checkIgnoredFolders(files.paths, options.isIgnored),
     ...checkRequiredFiles(files.paths),
-    ...checkPersonalData(files, options.userName),
+    ...checkPersonalData(files, options.userName, options.owner),
     ...checkSecrets(files.texts),
     ...checkBilingualParity(files),
     ...checkRelativeLinks(files),

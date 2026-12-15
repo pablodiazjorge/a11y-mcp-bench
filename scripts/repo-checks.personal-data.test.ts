@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isRepositoryOwner, repositoryOwner } from './repo-checks.owner.ts';
 import {
   checkPersonalData,
   checkSecrets,
@@ -196,6 +197,113 @@ describe('checkPersonalData: the local user name and file names', () => {
   it('does not look for a user name that is missing or shorter than three characters', () => {
     expect(checkPersonalData(oneFile('to be or not to be'), 'be')).toEqual([]);
     expect(checkPersonalData(oneFile('to be or not to be'))).toEqual([]);
+  });
+
+  it("reads the repository's owner from its URL and knows it in any case", () => {
+    expect(repositoryOwner('git+https://github.com/Zelda/a11y-mcp-bench.git')).toBe('Zelda');
+    expect(repositoryOwner('git@github.com:zelda/a11y-mcp-bench.git')).toBe('zelda');
+    expect(repositoryOwner('https://gitlab.com/zelda/repo.git')).toBeUndefined();
+    expect(repositoryOwner(undefined)).toBeUndefined();
+    expect(isRepositoryOwner('zelda', 'Zelda')).toBe(true);
+    expect(isRepositoryOwner('zelda', 'ganon')).toBe(false);
+    expect(isRepositoryOwner('zelda', undefined)).toBe(false);
+  });
+
+  it("looks for the repository's owner only inside a path, not in its URLs or its license", () => {
+    const files = oneFile(
+      [
+        'https://github.com/zelda/a11y-mcp-bench',
+        'Copyright (c) 2026 zelda',
+        'https://github.com/users/zelda/projects/1',
+        'https://www.npmjs.com/~zelda',
+        'cd ~zeldas',
+        'built by ganon',
+      ].join('\n'),
+    );
+
+    expect(checkPersonalData(files, 'zelda', 'zelda')).toEqual([]);
+    expect(checkPersonalData(files, undefined, 'zelda')).toEqual([]);
+    expect(report(checkPersonalData(files, 'ganon', 'zelda'))).toEqual([
+      'notes.txt:6: contains the local user name',
+    ]);
+    expect(checkPersonalData(files, 'zelda', 'ganon')).toHaveLength(4);
+  });
+
+  const ownerHome = ['', 'home', 'zelda'].join('/');
+  const wslHome = ['\\\\wsl.localhost', 'Ubuntu', 'home', 'zelda', 'repo'].join('\\');
+  it.each([
+    ['an include option', `-I${ownerHome}/include`],
+    ['a redirection', `2>${ownerHome}/log`],
+    ['a pipe', `a|${ownerHome}/x`],
+    ['a line of a diff', `+${ownerHome}/x`],
+    ['a line of a diff on macOS', `+${['', 'Users', 'zelda'].join('/')}/x`],
+    ['an encoded URL', ['%2Fhome%2F', 'zelda', '%2Fx'].join('')],
+    ['an encoded URL on macOS', ['%2FUsers%2F', 'zelda'].join('')],
+    ['an encoded Windows path', ['C:%5CUsers%5C', 'zelda'].join('')],
+    ['a home of a shell', ['~', 'zelda', '/x'].join('')],
+    ['a share of WSL', wslHome],
+    ['an older share of WSL', ['\\\\wsl$', 'Ubuntu', 'home', 'zelda', 'x'].join('\\')],
+    ['a share of WSL in JSON', JSON.stringify(wslHome)],
+    [
+      'a Windows path with no drive in JSON',
+      JSON.stringify(['', 'Users', 'zelda', 'r'].join('\\')),
+    ],
+    ['a doubled slash', ['', 'home', '', 'zelda', 'repo'].join('/')],
+    ['escaped slashes in JSON', `"${['', 'home', 'zelda', 'repo'].join('\\/')}"`],
+  ])("finds the owner's name in %s, which the patterns of a local path miss", (_, text) => {
+    // On the owner's machine, on CI and on another machine.
+    for (const userName of ['zelda', undefined, 'ganon']) {
+      expect(report(checkPersonalData(oneFile(text), userName, 'zelda'))).toEqual([
+        "notes.txt:1: contains a path with the owner's name",
+      ]);
+    }
+  });
+
+  it.each([
+    ['WSL', ['zelda@DESKTOP-AB12CD', '~/repo$ npm test'].join(':')],
+    ['Git Bash', ['zelda@DESKTOP-AB12CD', 'MINGW64', '~/repo'].join(' ')],
+  ])("finds the owner's name in a prompt of %s, which gives away the machine's name", (_, text) => {
+    for (const userName of ['zelda', undefined, 'ganon']) {
+      expect(report(checkPersonalData(oneFile(text), userName, 'zelda'))).toEqual([
+        "notes.txt:1: contains a terminal's prompt with the owner's name",
+      ]);
+    }
+  });
+
+  it("does not take the owner's SSH remote, address or a longer name for a prompt", () => {
+    const text = [
+      'git remote add origin git@github.com:zelda/a11y-mcp-bench.git',
+      `Co-authored-by: Zelda <${address('zelda', 'users.noreply.github.com')}>`,
+      'first.zelda@DESKTOP-AB12CD:~/repo$',
+      'zeldas@DESKTOP-AB12CD:~/repo$',
+    ].join('\n');
+
+    expect(checkPersonalData(oneFile(text), undefined, 'zelda')).toEqual([]);
+  });
+
+  it("still finds a local path with the owner's name, by the patterns of a local path", () => {
+    const home = ['', 'home', 'zelda'].join('/');
+    const lines = [
+      `cd ${home}/repo`,
+      `${home}/repo`,
+      `"${home}/repo"`,
+      `file://${home}/repo`,
+      ['', 'mnt', 'c', 'Users', 'zelda'].join('/'),
+      ['C:', 'Users', 'zelda', 'repo'].join('\\'),
+      ['', 'Users', 'zelda', 'repo'].join('/'),
+    ];
+    const files = oneFile(lines.join('\n'));
+
+    // One problem per line: the owner's rule adds nothing where these patterns report.
+    expect(report(checkPersonalData(files, 'zelda', 'zelda'))).toEqual([
+      'notes.txt:1: contains a home path',
+      'notes.txt:2: contains a home path',
+      'notes.txt:3: contains a home path',
+      'notes.txt:4: contains a home path',
+      'notes.txt:5: contains a local user path',
+      'notes.txt:6: contains a local user path',
+      'notes.txt:7: contains a local user path',
+    ]);
   });
 
   it('checks the names of the files too, whatever they hold', () => {

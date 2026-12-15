@@ -391,8 +391,8 @@ describe('checkIgnoredFolders', () => {
 });
 
 describe('runChecks', () => {
-  it('finds nothing in a sound repository', () => {
-    const files = published({
+  const sound = (extra: Record<string, string> = {}): PublishedFiles =>
+    published({
       ...Object.fromEntries(REQUIRED_FILES.map((file) => [file, 'Text.\n'])),
       'CLAUDE.md': '@AGENTS.md\n',
       'package.json': '{}',
@@ -400,9 +400,22 @@ describe('runChecks', () => {
       'package-lock.json': '{ "packages": {} }',
       'README.md': '# Title\n\n[Spanish](README.es.md)\n',
       'README.es.md': '# Titulo\n\n[English](README.md)\n',
+      ...extra,
     });
 
-    expect(runChecks(files, { isIgnored: () => true })).toEqual([]);
+  it('finds nothing in a sound repository', () => {
+    expect(runChecks(sound(), { isIgnored: () => true })).toEqual([]);
+  });
+
+  it("looks for the repository's owner only inside a path", () => {
+    const files = sound({ LICENSE: 'Copyright (c) 2026 zelda\n' });
+
+    expect(runChecks(files, { userName: 'zelda', owner: 'zelda', isIgnored: () => true })).toEqual(
+      [],
+    );
+    expect(report(runChecks(files, { userName: 'zelda', isIgnored: () => true }))).toEqual([
+      'LICENSE:1: contains the local user name',
+    ]);
   });
 
   it('runs every check and sorts the problems by file and line', () => {

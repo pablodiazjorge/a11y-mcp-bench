@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { collectPublishedFiles } from './check-repo.ts';
+import { checkedNames, collectPublishedFiles } from './check-repo.ts';
 import { formatProblem } from './repo-checks.ts';
 
 const LINK =
@@ -66,6 +66,27 @@ function addEntry(root: string, mode: string, path: string): void {
 
 const problems = (root: string): string[] =>
   collectPublishedFiles(root).problems.map(formatProblem);
+
+describe('checkedNames', () => {
+  it("gives the local account's name, except on CI, and the owner that package.json names", () => {
+    const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'check-repo-owner-')));
+    try {
+      writeFileSync(
+        join(root, 'package.json'),
+        JSON.stringify({ repository: { url: 'git+https://github.com/zelda/a11y-mcp-bench.git' } }),
+      );
+      expect(checkedNames(root, false, 'ganon')).toEqual({ userName: 'ganon', owner: 'zelda' });
+      expect(checkedNames(root, false, 'zelda')).toEqual({ userName: 'zelda', owner: 'zelda' });
+      // The owner's name is looked for inside a path on CI too.
+      expect(checkedNames(root, true, 'ganon')).toEqual({ userName: undefined, owner: 'zelda' });
+      writeFileSync(join(root, 'package.json'), '{}');
+      expect(checkedNames(root, false, 'zelda')).toEqual({ userName: 'zelda', owner: undefined });
+      expect(checkedNames(root, true, 'zelda')).toEqual({ userName: undefined, owner: undefined });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
 
 describe('collectPublishedFiles', () => {
   it('finds nothing in a repository of regular files', () => {
