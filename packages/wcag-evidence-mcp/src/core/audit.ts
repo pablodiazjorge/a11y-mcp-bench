@@ -303,7 +303,9 @@ async function walked(
       started,
     );
     if (visit.ok) return visit.value;
-    ports.log?.(`the keyboard walk did not open the page: ${visit.failure.reason}`);
+    // The log stays on this machine, so it keeps the browser's own message.
+    const detail = 'message' in visit.failure ? `: ${visit.failure.message}` : '';
+    ports.log?.(`the keyboard walk did not open the page: ${visit.failure.reason}${detail}`);
   } catch (error) {
     // The walk read something it could not use, such as a page that changed under it, or has a bug.
     const kind = error instanceof Error ? error.name : typeof error;

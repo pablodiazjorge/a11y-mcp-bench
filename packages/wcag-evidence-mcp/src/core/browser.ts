@@ -272,9 +272,22 @@ export type VisitFailure =
   /**
    * The browser could not be started, was closed, or closed or crashed during the visit, or the
    * page's renderer crashed. `sandbox` is there when the browser could not start in its sandbox,
-   * which the system does not allow (ADR 0008).
+   * which the system does not allow (ADR 0008). `crashed` is there when the page's renderer
+   * crashed: the browser was running, so nothing is missing from the machine.
    */
-  | { readonly reason: 'browser-unavailable'; readonly message: string; readonly sandbox?: true };
+  | {
+      readonly reason: 'browser-unavailable';
+      readonly message: string;
+      readonly sandbox?: true;
+      readonly crashed?: true;
+    };
+
+/** The failure of a visit whose page crashed, marked so that no one is told to install a browser. */
+export const PAGE_CRASHED = {
+  reason: 'browser-unavailable',
+  message: 'the page crashed during the visit',
+  crashed: true,
+} as const satisfies VisitFailure;
 
 export type Visit<T> =
   { readonly ok: true; readonly value: T } | { readonly ok: false; readonly failure: VisitFailure };

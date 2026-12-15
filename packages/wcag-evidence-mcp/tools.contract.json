@@ -953,6 +953,20 @@
     },
     {
       "request": "tools/call audit_route",
+      "when": "The page crashes while it loads or while axe-core audits it",
+      "params": { "name": "audit_route", "arguments": { "url": "http://localhost:4200/" } },
+      "answer": {
+        "isError": true,
+        "content": [
+          {
+            "type": "text",
+            "text": "The page crashed during the audit, so it was not audited. Nothing needs to be installed, and auditing the page again may work. A page that crashes every time cannot be audited: the cause can be the page, the browser or the machine, such as too little memory."
+          }
+        ]
+      }
+    },
+    {
+      "request": "tools/call audit_route",
       "when": "The system does not allow the browser its sandbox",
       "params": { "name": "audit_route", "arguments": { "url": "http://localhost:4200/" } },
       "answer": {

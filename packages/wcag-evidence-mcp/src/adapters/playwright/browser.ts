@@ -10,12 +10,12 @@ import {
   type Page,
   type Request,
 } from 'playwright-core';
-import type {
-  BrowserPort,
-  LoadedPage,
-  RefusedRequest,
-  Visit,
-  VisitFailure,
+import {
+  PAGE_CRASHED,
+  type BrowserPort,
+  type LoadedPage,
+  type RefusedRequest,
+  type Visit,
 } from '../../core/browser.ts';
 import type { Log } from '../../core/log.ts';
 import {
@@ -26,6 +26,7 @@ import {
   isLocalAddress,
   type UrlRejection,
 } from '../../core/url-policy.ts';
+import { closedDuringVisit, failed, firstLine, refusedHop } from './failures.ts';
 import { createKeyboardDriver, type IsolatedWorld } from './keyboard.ts';
 import { watchRedirects } from './redirects.ts';
 
@@ -297,11 +298,11 @@ export function createPlaywrightBrowser(options: PlaywrightBrowserOptions): Brow
       };
       // A page whose renderer crashed answers no more calls of the DevTools Protocol, so the visit
       // would otherwise wait for its limit: it ends at the crash instead.
-      let pageCrashed = false;
+      let crashedPage = false;
       const crashed = new Promise<'crashed'>((resolve) => {
         context.on('page', (page) =>
           page.once('crash', () => {
-            pageCrashed = true;
+            crashedPage = true;
             resolve('crashed');
           }),
         );
@@ -309,18 +310,26 @@ export function createPlaywrightBrowser(options: PlaywrightBrowserOptions): Brow
       try {
         const page = await Promise.race([open(context, asked.url, deadline), expired, crashed]);
         if (page === 'expired' || timedOut) return failed({ reason: 'timeout' });
-        if (page === 'crashed') return closedDuringVisit('the page crashed');
-        if (!page.ok) return (await browserGone()) ? closedDuringVisit() : page;
+        if (page === 'crashed') return failed(PAGE_CRASHED);
+        if (!page.ok) {
+          // The crash's event can come after the failed load that it caused, and a crash causes
+          // no other failure of the opening.
+          const gone = await browserGone();
+          if (crashedPage && page.failure.reason === 'load-failed') return failed(PAGE_CRASHED);
+          return gone ? closedDuringVisit() : page;
+        }
         const used = use(page.value).then((value) => ({ value }));
         const outcome = await Promise.race([used, expired, crashed]);
         if (outcome === 'expired') return failed({ reason: 'timeout' });
-        if (outcome === 'crashed') return closedDuringVisit('the page crashed');
+        if (outcome === 'crashed') return failed(PAGE_CRASHED);
         return { ok: true, value: outcome.value };
       } catch (error) {
         if (timedOut) return failed({ reason: 'timeout' });
-        if (pageCrashed) return closedDuringVisit('the page crashed');
+        if (crashedPage) return failed(PAGE_CRASHED);
         if (error instanceof PageNavigated) return failed({ reason: 'navigated' });
-        if (await browserGone()) return closedDuringVisit();
+        const gone = await browserGone();
+        if (crashedPage) return failed(PAGE_CRASHED);
+        if (gone) return closedDuringVisit();
         throw error;
       } finally {
         clearTimeout(timer);
@@ -505,21 +514,4 @@ async function within<T, F>(promise: Promise<T>, ms: number, fallback: F): Promi
   } finally {
     clearTimeout(timer);
   }
-}
-
-function closedDuringVisit(what = 'the browser closed'): Visit<never> {
-  return failed({ reason: 'browser-unavailable', message: `${what} during the visit` });
-}
-
-function refusedHop(hop: { readonly url: string; readonly reason: UrlRejection }): Visit<never> {
-  return failed({ reason: 'url-policy', url: hop.url, rejection: hop.reason });
-}
-
-function failed(failure: VisitFailure): Visit<never> {
-  return { ok: false, failure };
-}
-
-function firstLine(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error);
-  return message.split('\n', 1)[0] ?? message;
 }

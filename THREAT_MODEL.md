@@ -184,10 +184,14 @@ DNS rebinding, a name that resolves first to this machine and then elsewhere, do
 - `packages/wcag-evidence-mcp/test/png.test.ts > refuses data that inflates to more than the image holds`
 - `packages/wcag-evidence-mcp/test/playwright-lifecycle.test.ts > starts again on the next visit after it crashed`
 - `packages/wcag-evidence-mcp/test/playwright-lifecycle.test.ts > reports a browser that closes during the visit, which is not the caller failing`
-- `packages/wcag-evidence-mcp/test/playwright-lifecycle.test.ts > reports a page that crashes during the visit at once, not at the limit of the visit`
+- `packages/wcag-evidence-mcp/test/playwright-crash.test.ts > reports a page that crashes during the visit at once, not at the limit of the visit`
+- `packages/wcag-evidence-mcp/test/playwright-crash.test.ts > reports a page that crashes while it loads`
+- `packages/wcag-evidence-mcp/test/playwright-crash.test.ts > reports a crash that Chromium reports while the page still loads`
+- `packages/wcag-evidence-mcp/test/playwright-crash.test.ts > reports a page whose crash comes after the load that it broke has failed`
+- `packages/wcag-evidence-mcp/test/playwright-crash.test.ts > reports a page whose crash comes after the failure that it caused`
 - `packages/wcag-evidence-mcp/test/stdio.test.ts > exits with 1 when a fatal transport error stops it while stdin is still open`, for a line longer than the SDK reads
 
-**What remains.** A call can take its full 2 minutes, and the walk's time grows with the page: past about 850 elements that Tab reaches, the keyboard criteria go to `notChecked` ([architecture](docs/architecture.md#the-keyboard-walk)). A page that crashes during the audit of axe-core fails the call with `browser-unavailable`, as when the browser closes: its `message` says that the page crashed, and the text that the agent reads says that the browser is not available. On GitHub's `ubuntu-latest` runner, where `systemd-coredump` takes the core dumps, Chromium reported no crash of a renderer in its sandbox within 2 minutes, so there a visit whose page crashes ends at its limit; with `kernel.core_pattern=core`, it reported the crash in 4 ms, and in WSL2 in about 290 ms (measured on 2026-12-13).
+**What remains.** A call can take its full 2 minutes, and the walk's time grows with the page: past about 850 elements that Tab reaches, the keyboard criteria go to `notChecked` ([architecture](docs/architecture.md#the-keyboard-walk)). A page that crashes during the audit of axe-core fails the call with `browser-unavailable`, as when the browser closes: its `message` says that the page crashed, and so does the text that the agent reads, which asks to install nothing. On GitHub's `ubuntu-latest` runner, where `systemd-coredump` takes the core dumps, Chromium reported no crash of a renderer in its sandbox within 2 minutes, so there a visit whose page crashes ends at its limit; with `kernel.core_pattern=core`, it reported the crash in 4 ms, and in WSL2 in about 290 ms (measured on 2026-12-13).
 
 ### Side effects of an audit
 

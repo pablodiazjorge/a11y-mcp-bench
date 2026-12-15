@@ -287,6 +287,15 @@ describe('a page that was not opened', () => {
       'The browser is not available: it could not be started, or it closed during the audit. If it is not installed, the user can install it with npx -y test-server@1.2.3 install-browser when the server runs from npm, or with npm run browser:install when it runs from a clone of the repository.',
     ],
     [
+      'a page that crashed during the audit',
+      {
+        reason: 'browser-unavailable',
+        message: 'the page crashed during the visit',
+        crashed: true,
+      },
+      'The page crashed during the audit, so it was not audited. Nothing needs to be installed, and auditing the page again may work. A page that crashes every time cannot be audited: the cause can be the page, the browser or the machine, such as too little memory.',
+    ],
+    [
       'a browser that cannot start in its sandbox',
       { reason: 'browser-unavailable', message: `No usable sandbox! ${PLANTED}`, sandbox: true },
       "The browser could not start in its sandbox, which this system does not allow, as on Ubuntu 23.10 and later without user namespaces, in some containers or when the server runs as root. Running without the sandbox is the user's decision, not the agent's: whoever starts the server can set WCAG_EVIDENCE_MCP_NO_SANDBOX=1 in its environment, and a page that exploits a flaw of the browser could then run code on this machine.",
