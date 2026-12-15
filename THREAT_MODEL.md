@@ -307,6 +307,9 @@ DNS rebinding, a name that resolves first to this machine and then elsewhere, do
 - `scripts/repo-checks.evidence.test.ts > reports %s, which it does not read, rather than skip it`
 - `scripts/repo-checks.personal-data.test.ts > fails on a file with a personal path`
 - `scripts/repo-checks.personal-data.test.ts > reports the local user name as a whole word, in any case`
+- `scripts/repo-checks.personal-data.test.ts > still finds a local path with the owner's name, by the patterns of a local path`
+- `scripts/repo-checks.personal-data.test.ts > finds the owner's name in %s, which the patterns of a local path miss`, the forms of a path that only the owner's rule finds
+- `scripts/repo-checks.personal-data.test.ts > finds the owner's name in a prompt of %s, which gives away the machine's name`
 - `scripts/repo-checks.personal-data.test.ts > reports %s`, the cases of `checkSecrets`
 
 **No test** for `save-exact` in `package.json`, which npm applies when it adds a package, nor for Dependabot's cooldown, which GitHub applies, nor for the Chromium download, which Playwright makes.
@@ -314,6 +317,7 @@ DNS rebinding, a name that resolves first to this machine and then elsewhere, do
 **What remains:**
 
 - A compromised version older than 7 days passes.
+- **The name of the local user account** is not looked for on CI, whose machines use generic names, such as `runner`. There, a path with a name other than the owner's is found only by the patterns of a local path, which miss some forms, such as a home path right after `-I` or `+`. The owner's name is looked for only inside a path or a terminal's prompt, everywhere, CI included, since the repository's URLs and license cite it: outside them it is not found, also when it is the name of the local account, as in the author's WSL2.
 - **A user who installs the published package** runs the install scripts of its runtime dependencies, with that user's own npm settings and versions that npm resolves then, without this repository's lockfile or minimum age. Today none of the locked runtime packages has one (`@modelcontextprotocol/server`, `@modelcontextprotocol/core`, `axe-core`, `playwright-core` and `zod`), but a later version of one could add one.
 - **A script that `npm run` names** still runs, and so does the code of a dependency that a tool or the server loads: `ignore-scripts` stops only what npm runs on its own at install, around a script and at pack.
 - **Tools that the documents run with `npx`,** such as MCP Inspector in [docs/inspector.md](docs/inspector.md), install outside the lockfile, with no minimum age and no check of install scripts by this repository.

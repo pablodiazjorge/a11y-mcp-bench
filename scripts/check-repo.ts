@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { lstatSync, readFileSync, readlinkSync } from 'node:fs';
 import { userInfo } from 'node:os';
 import { join, resolve } from 'node:path';
+import { isRepositoryOwner, repositoryOwner } from './repo-checks.owner.ts';
 import {
   formatProblem,
   parseIndexEntries,
@@ -77,15 +78,43 @@ export function collectPublishedFiles(root: string): PublishedFiles {
   );
 }
 
+/**
+ * The names that the checks look for: that of the local user account, `account`, except on CI,
+ * whose machines use generic names, such as "runner", that also appear in prose; and that of the
+ * repository's owner, which the root's `package.json` names, on CI too.
+ */
+export function checkedNames(
+  root: string,
+  onCi: boolean,
+  account: string,
+): { userName: string | undefined; owner: string | undefined } {
+  const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+    repository?: { url?: string };
+  };
+  return { userName: onCi ? undefined : account, owner: repositoryOwner(manifest.repository?.url) };
+}
+
 if (import.meta.main) {
   const root = resolve(import.meta.dirname, '..');
   const files = collectPublishedFiles(root);
 
-  // CI machines use generic account names, such as "runner", that also appear in prose.
   const onCi = process.env.CI !== undefined;
-  if (onCi) console.log('CI is set: the name of the local user account is not checked');
+  const { userName, owner } = checkedNames(root, onCi, userInfo().username);
+  if (onCi) {
+    const others =
+      owner === undefined
+        ? ''
+        : ", only the repository owner's inside a path or a terminal's prompt";
+    console.log(`CI is set: the name of the local user account is not checked${others}`);
+  }
+  if (userName !== undefined && isRepositoryOwner(userName, owner)) {
+    console.log(
+      "the local user account is the repository's owner: its name is checked only inside a path or a terminal's prompt",
+    );
+  }
   const problems = runChecks(files, {
-    userName: onCi ? undefined : userInfo().username,
+    userName,
+    owner,
     isIgnored: (folder) => {
       // The question is about a file inside the folder, because a pattern such as `dist/`
       // only matches a folder, and the folder may not exist. `--no-index` asks the ignore
