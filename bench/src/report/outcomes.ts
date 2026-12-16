@@ -1,7 +1,8 @@
 // What the report reads from a results file: the last record of each run, checked against the
 // ground truth of the defects, and each task's outcome under each condition. The report adds no
 // rule of its own (ADR 0015): what the preregistration fixes, such as the runs planned per task,
-// comes in as an option, and the report prints the options that it used.
+// comes in as an option, from the study's settings file or from flags (ADR 0017, decision 12),
+// and the report prints the options that it used.
 
 import * as z from 'zod';
 import { FORMAT } from '../defects/ground-truth.ts';
@@ -38,6 +39,9 @@ export function parseGroundTruth(text: string): ReportTask[] {
   return parsed.data.tasks;
 }
 
+/** Whether a run that another model answered counts: the two choices of `otherModel`. */
+export const OTHER_MODEL = ['count', 'leave-out'] as const;
+
 /**
  * The choices that the preregistration makes and the report does not. Each analysis reads them,
  * and the report prints them.
@@ -58,18 +62,26 @@ export interface ReportOptions {
    * Whether a run that a model other than the one asked for answered still counts: ADR 0014 marks
    * such a run and leaves to the preregistration how it counts.
    */
-  readonly otherModel: 'count' | 'leave-out';
+  readonly otherModel: (typeof OTHER_MODEL)[number];
+  /**
+   * The cost cap of a run, in USD, the `maxBudgetUsd` of the settings file: the sensitivity
+   * analysis of cost gives it to the runs that report no cost (ADR 0017, decision 8). Null in a
+   * pilot's report, which has no analysis of cost.
+   */
+  readonly costCapUsd: number | null;
 }
 
 /**
  * The options of a pilot's report when none is given: no number of runs planned, every stratum,
- * and a run that another model answered counts. A pilot tests nothing (ADR 0002, rule 5), so they
- * decide no analysis. A study's report has no default: its options are its preregistration's.
+ * a run that another model answered counts, and no cost cap. A pilot tests nothing (ADR 0002,
+ * rule 5), so they decide no analysis. A study's report has no default: its options are its
+ * preregistration's.
  */
 export const PILOT_OPTIONS: ReportOptions = {
   repetitions: null,
   pairedStrata: STRATUM_ORDER,
   otherModel: 'count',
+  costCapUsd: null,
 };
 
 /**
@@ -152,7 +164,7 @@ export interface Study {
 }
 
 function checkOptions(options: ReportOptions): void {
-  const { repetitions, pairedStrata } = options;
+  const { repetitions, pairedStrata, costCapUsd } = options;
   if (repetitions !== null && (!Number.isInteger(repetitions) || repetitions < 1)) {
     throw new RangeError(
       `the runs planned per task must be a positive integer, not ${String(repetitions)}`,
@@ -161,6 +173,11 @@ function checkOptions(options: ReportOptions): void {
   if (pairedStrata.length === 0 || new Set(pairedStrata).size !== pairedStrata.length) {
     throw new RangeError(
       `the paired strata must be one or more, each once: ${pairedStrata.join(', ')}`,
+    );
+  }
+  if (costCapUsd !== null && !(Number.isFinite(costCapUsd) && costCapUsd > 0)) {
+    throw new RangeError(
+      `the cost cap must be a positive number of USD, not ${String(costCapUsd)}`,
     );
   }
 }

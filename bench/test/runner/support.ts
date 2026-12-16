@@ -37,8 +37,15 @@ export function cleanUp(): void {
   }
 }
 
-/** The settings of a pilot of the tests. */
+/**
+ * The settings of a pilot of the tests; with `mode: 'study'`, they give the options of its report
+ * too, which a study's settings need.
+ */
 export function settings(changes: Partial<StudySettings> = {}): StudySettings {
+  const report: Partial<StudySettings> =
+    changes.mode === 'study'
+      ? { pairedStrata: ['axe-core', 'keyboard-and-focus', 'angular-context'], otherModel: 'count' }
+      : {};
   return {
     format: 1,
     study: 'pilot-1',
@@ -56,6 +63,7 @@ export function settings(changes: Partial<StudySettings> = {}): StudySettings {
     dayShare: 0.05,
     dayMinimum: 20,
     usageWaitMs: 3_600_000,
+    ...report,
     ...changes,
   };
 }

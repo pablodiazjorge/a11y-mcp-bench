@@ -1,9 +1,10 @@
-// The power simulation of study 1's primary test, the exact McNemar test on the tasks that each
-// condition fixed. Study 1 plans three conditions (ADR 0001): no MCP server (A), this project's
-// server (B) and a third-party server (C). The simulation models one comparison, a server
-// condition against A, written B here. It answers two questions before the study runs: how likely
-// the test is to detect an effect of a given size (its power), and how often it reports an effect
-// that is not there (its false-positive rate, at effect 0).
+// The power simulation of the exact McNemar test on the tasks that each condition fixed, which
+// ADR 0011 first planned as study 1's primary test; ADR 0017 takes the Wilcoxon test of
+// `power-analyses.ts` instead. Study 1 plans three conditions (ADR 0001): no MCP server (A), this
+// project's server (B) and a third-party server (C). The simulation models one comparison, a
+// server condition against A, written B here. It answers two questions before the study runs:
+// how likely the test is to detect an effect of a given size (its power), and how often it
+// reports an effect that is not there (its false-positive rate, at effect 0).
 //
 // Each task gives a pair, its result in A and in B. A pair is discordant when only one condition
 // fixed the task, and the test reads only those pairs: it asks whether they lean to one side more

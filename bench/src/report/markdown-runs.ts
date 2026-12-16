@@ -104,7 +104,7 @@ function models(study: Study): string[] {
     '',
     '## Models',
     '',
-    'Every run with a session, by its last record: the model that it asked for, each model that answered in its messages, and each model in its cost by model, which also counts compaction. A model is the one asked for when their ids match without the date of a snapshot, such as `-20261101`. A run that a model other than the one asked for answered is marked, and the preregistration says how it counts (ADR 0014).',
+    'Every run with a session, by its last record: the model that it asked for, each model that answered in its messages, and each model in its cost by model, which also counts compaction. A model is the one asked for when their ids match without the date of a snapshot, such as `-20261101`. A run that a model other than the one asked for answered is marked, and the options say whether it counts (ADR 0014; ADR 0017, decision 6).',
     '',
     table(
       ['Condition', 'Model', 'Asked for', 'Answered in runs', 'In the cost of runs'],

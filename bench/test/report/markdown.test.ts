@@ -6,7 +6,15 @@ import { renderReport } from '../../src/report/markdown.ts';
 import { parseGroundTruth, readStudy, type ReportOptions } from '../../src/report/outcomes.ts';
 import type { RunRecord } from '../../src/runs/record.ts';
 import { session } from '../runs/fixtures.ts';
-import { EVERY_RUN, GROUND_TRUTH_TEXT, run, studyRecords, unreadableRun } from './fixtures.ts';
+import {
+  axeRecords,
+  axeTasks,
+  EVERY_RUN,
+  GROUND_TRUTH_TEXT,
+  run,
+  studyRecords,
+  unreadableRun,
+} from './fixtures.ts';
 
 const TASKS = parseGroundTruth(GROUND_TRUTH_TEXT);
 
@@ -84,6 +92,7 @@ describe('the report', () => {
       repetitions: 3,
       pairedStrata: ['control', 'axe-core'],
       otherModel: 'leave-out',
+      costCapUsd: 10,
     };
     const text = section(render(studyRecords(), options), '## Options');
     expect(text).toContain(
@@ -92,6 +101,9 @@ describe('the report', () => {
     expect(text).toContain('- **Strata in the paired analyses:** `axe-core`, `control`.');
     expect(text).toContain(
       '- **Runs that a model other than the one asked for answered:** they do not count.',
+    );
+    expect(text).toContain(
+      '- **Cost cap of a run:** 10.00 USD, which the sensitivity analysis of cost gives to the runs that report no cost.',
     );
   });
 
@@ -154,16 +166,22 @@ describe('the report', () => {
       '- A tie, which the majority analysis leaves out: `alt-text` (A and B).',
     );
     // Both tasks that differ favor B by the whole share: 0, 1 and 1 have a standard error of 1/3.
-    expect(text).toContain('| Paired t (`paired-t`) | 3 | 3 | 0 | 2 | t = 2.000 | 0.1835 |');
+    expect(text).toContain(
+      '| Paired t (`paired-t`) | sensitivity | 3 | 3 | 0 | 2 | t = 2.000 | 0.1835 |',
+    );
     const flat = render([records[4]!, records[5]!, records[6]!, records[7]!]);
-    expect(section(flat, '### B against A')).toContain('z = +∞ | < 0.0001 |');
+    expect(section(flat, '### B against A')).toContain('t = +∞ | < 0.0001 |');
+    // Two differences of 1: no interval, since every difference is the same.
+    expect(section(flat, '### B against A')).toContain(
+      'B minus A: +100.0 points, no interval (every difference is the same).',
+    );
     const against = render([
       run('focus-ring', 'A', 1),
       run('focus-ring', 'B', 1, { fixed: false }),
       run('tab-order', 'A', 1),
       run('tab-order', 'B', 1, { fixed: false }),
     ]);
-    expect(section(against, '### B against A')).toContain('z = -∞');
+    expect(section(against, '### B against A')).toContain('t = -∞');
   });
 
   it('says when no run called a tool of its server, and when a cost is unknown', () => {
@@ -181,7 +199,7 @@ describe('the report', () => {
     const records = [run('alt-text', 'A', 1), run('alt-text', 'B', 1)];
     const text = render(records, { ...EVERY_RUN, repetitions: 2 });
     expect(section(text, '### B against A')).toContain(
-      'Tasks that enter: 0.\n\n- Incomplete under A: `alt-text`.',
+      'Tasks that enter: 0. Mean difference in the share of fixed runs, B minus A: n/a, no task.\n\n- Incomplete under A: `alt-text`.',
     );
   });
 
@@ -196,5 +214,96 @@ describe('the report', () => {
     expect(section(render([failed]), '## MCP servers')).toContain(
       '| C | `mcp-accessibility-scanner` | 0 | none | 0 | n/a |',
     );
+  });
+
+  it('marks the primary comparisons that hold, and keeps C in the family when it has no run', () => {
+    // Seven tasks that B fixes and A does not: p = 2 / 2^7, doubled by Holm to 0.0313.
+    const seven = renderReport(readStudy(axeRecords(7, ['A', 'B', 'C']), axeTasks(7), EVERY_RUN));
+    expect(section(seven, '### The primary test')).toContain(
+      '| B against A | 7 | 0 | 7 | W+ = 28 | 0.0156 | 0.0313 | yes |',
+    );
+    // Without C, its comparison has no p-value and counts as 1: B's is still doubled.
+    const alone = renderReport(readStudy(axeRecords(7, ['A', 'B']), axeTasks(7), EVERY_RUN));
+    const primary = section(alone, '### The primary test');
+    expect(primary).toContain('| B against A | 7 | 0 | 7 | W+ = 28 | 0.0156 | 0.0313 | yes |');
+    expect(primary).toContain('| C against A | 0 | 0 | 0 |  | n/a | n/a | n/a |');
+    expect(section(alone, '### C against A').trim()).toBe('No run of C, so no pair.');
+    expect(section(alone, '### B against C').trim()).toBe('No run of C, so no pair.');
+    const none = render(studyRecords().filter(({ condition }) => condition === 'A'));
+    expect(section(none, '### Controls')).toContain(
+      'No comparison against A has runs of both conditions.',
+    );
+    expect(section(none, '## Cost and time')).toContain(
+      'No comparison against A has runs of both conditions.',
+    );
+  });
+
+  it('says when more than 4 tasks leave a primary comparison', () => {
+    // Seven tasks, five of them with no run under B.
+    const records = axeRecords(7, ['A', 'B']).filter(
+      ({ task, condition }) => condition === 'A' || ['t1', 't2'].includes(task),
+    );
+    const text = section(
+      renderReport(readStudy(records, axeTasks(7), EVERY_RUN)),
+      '### B against A',
+    );
+    expect(text).toContain(
+      '- More than 4 tasks leave this primary comparison (ADR 0017, decision 4). The causes are above, and the analysis does not change.',
+    );
+    const four = axeRecords(7, ['A', 'B']).filter(
+      ({ task, condition }) => condition === 'A' || ['t1', 't2', 't3'].includes(task),
+    );
+    expect(renderReport(readStudy(four, axeTasks(7), EVERY_RUN))).not.toContain('More than 4');
+  });
+
+  it('reads the controls as a sign of one more tool when they reach half of the gain', () => {
+    // label-control: A 0/1, B 1/1, a difference of +1, as for the tested tasks.
+    const records = [
+      run('alt-text', 'A', 1, { fixed: false }),
+      run('alt-text', 'B', 1),
+      run('label-control', 'A', 1, { fixed: false }),
+      run('label-control', 'B', 1),
+    ];
+    const options: ReportOptions = { ...EVERY_RUN, pairedStrata: ['axe-core'] };
+    expect(section(render(records, options), '### Controls')).toContain(
+      '| B against A | `label-control` +100.0 | +100.0 points, no interval (one task) | +100.0 points | at least half, in the same direction: part of the gain may come from having one more tool, not from its evidence |',
+    );
+    // With no tested task, there is nothing to read the controls against.
+    const controlsOnly = records.filter(({ task }) => task === 'label-control');
+    expect(section(render(controlsOnly, options), '### Controls')).toContain(
+      '| B against A | `label-control` +100.0 | +100.0 points, no interval (one task) | n/a | n/a |',
+    );
+    expect(section(render(records.slice(0, 2), options), '### Controls')).toContain(
+      '| B against A | none | n/a, no task | +100.0 points | n/a |',
+    );
+  });
+
+  it('gives a condition with no decided task no share, and the other choice for another model', () => {
+    const records = [run('alt-text', 'A', 1), run('alt-text', 'A', 2, { fixed: false })];
+    const text = render(records, { ...EVERY_RUN, otherModel: 'leave-out' });
+    expect(section(text, '### Tasks fixed by the majority of their runs')).toContain(
+      '| A | 0 | none | n/a |',
+    );
+    const both = render(studyRecords(), { ...EVERY_RUN, otherModel: 'leave-out' });
+    expect(section(both, '### B against A')).toContain(
+      '| Wilcoxon signed-rank, runs of another model counted | sensitivity |',
+    );
+  });
+
+  it('gives the interval of a ratio from 6 tasks, and says when no cap is given', () => {
+    const records = axeRecords(6, ['A', 'B']);
+    const text = section(
+      renderReport(readStudy(records, axeTasks(6), { ...EVERY_RUN, costCapUsd: null })),
+      '## Cost and time',
+    );
+    // Every task costs 0.40 USD under B and 0.20 under A: ratios of 2, and an interval of 2 to 2.
+    expect(text).toContain('| B/A, cost | secondary | 6 | 0 | 2.00 | 2.00 to 2.00 | 0.0313 |');
+    expect(text).toContain(
+      'a sensitivity analysis gives them the cost cap of a run, which the options do not give.',
+    );
+    const noCost = run('alt-text', 'B', 1, { session: session({ result: null }, 'B') });
+    const without = section(render([run('alt-text', 'A', 1), noCost]), '## Cost and time');
+    expect(without).toContain('| B/A, cost | secondary | 0 | 1 | n/a | n/a | n/a |');
+    expect(without).toContain('Runs with no cost, B against A: A 0 of 1, B 1 of 1.');
   });
 });

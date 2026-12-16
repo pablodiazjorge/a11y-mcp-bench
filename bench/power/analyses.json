@@ -20,6 +20,95 @@
       ],
       "tasks": [48, 60],
       "runs": [3, 5]
+    },
+    "holmAlpha": 0.025,
+    "grid": {
+      "sigmas": [0.5, 1.5, 2.5],
+      "taus": [0, 0.5, 1],
+      "effects": [0.15, 0.2],
+      "tasks": 48,
+      "runs": 5
+    },
+    "coverage": {
+      "studies": 4000,
+      "confidence": 0.95,
+      "cases": [
+        {
+          "label": "Planned split, no effect",
+          "model": {
+            "sigma": 1.5,
+            "tau": 0.5,
+            "strata": [
+              { "name": "axe", "share": 0.4, "baseRate": 0.6, "effect": 0 },
+              { "name": "keyboard", "share": 0.35, "baseRate": 0.4, "effect": 0 },
+              { "name": "angular", "share": 0.15, "baseRate": 0.3, "effect": 0 },
+              { "name": "control", "share": 0.1, "baseRate": 0.5, "effect": 0, "tested": false }
+            ]
+          },
+          "tasks": 48,
+          "runs": 5
+        },
+        {
+          "label": "Planned split, mixed effect",
+          "model": {
+            "sigma": 1.5,
+            "tau": 0.5,
+            "strata": [
+              { "name": "axe", "share": 0.4, "baseRate": 0.6, "effect": 0.15 },
+              { "name": "keyboard", "share": 0.35, "baseRate": 0.4, "effect": 0.25 },
+              { "name": "angular", "share": 0.15, "baseRate": 0.3, "effect": 0.1 },
+              { "name": "control", "share": 0.1, "baseRate": 0.5, "effect": 0, "tested": false }
+            ]
+          },
+          "tasks": 48,
+          "runs": 5
+        },
+        {
+          "label": "Planned split, mixed effect, worst cell",
+          "model": {
+            "sigma": 0.5,
+            "tau": 1,
+            "strata": [
+              { "name": "axe", "share": 0.4, "baseRate": 0.6, "effect": 0.15 },
+              { "name": "keyboard", "share": 0.35, "baseRate": 0.4, "effect": 0.25 },
+              { "name": "angular", "share": 0.15, "baseRate": 0.3, "effect": 0.1 },
+              { "name": "control", "share": 0.1, "baseRate": 0.5, "effect": 0, "tested": false }
+            ]
+          },
+          "tasks": 48,
+          "runs": 5
+        },
+        {
+          "label": "Five controls, no effect",
+          "model": {
+            "sigma": 1.5,
+            "tau": 0.5,
+            "strata": [{ "name": "axe", "share": 1, "baseRate": 0.5, "effect": 0 }]
+          },
+          "tasks": 5,
+          "runs": 5
+        },
+        {
+          "label": "Five controls, +10",
+          "model": {
+            "sigma": 1.5,
+            "tau": 0.5,
+            "strata": [{ "name": "axe", "share": 1, "baseRate": 0.5, "effect": 0.1 }]
+          },
+          "tasks": 5,
+          "runs": 5
+        },
+        {
+          "label": "Five controls, no effect, tau = 1",
+          "model": {
+            "sigma": 1.5,
+            "tau": 1,
+            "strata": [{ "name": "axe", "share": 1, "baseRate": 0.5, "effect": 0 }]
+          },
+          "tasks": 5,
+          "runs": 5
+        }
+      ]
     }
   },
   "rows": [
@@ -3880,6 +3969,352 @@
         },
         "fixRate": { "a": 0.475354, "b": 0.63758867 }
       }
+    }
+  ],
+  "plannedHolm": [
+    {
+      "allocation": [19, 17, 7, 5],
+      "tasks": 48,
+      "runs": 3,
+      "exact": { "majority": 0.54099701, "sign": 0.72801692 },
+      "monteCarlo": {
+        "seed": "12180097776763212523",
+        "power": {
+          "majority": { "rejections": 5433, "power": 0.5433, "standardError": 0.00498122 },
+          "each-run": { "rejections": 8587, "power": 0.8587, "standardError": 0.00348331 },
+          "sign": { "rejections": 7245, "power": 0.7245, "standardError": 0.00446766 },
+          "wilcoxon": { "rejections": 8319, "power": 0.8319, "standardError": 0.00373955 },
+          "clustered-mcnemar": { "rejections": 8382, "power": 0.8382, "standardError": 0.00368267 },
+          "paired-normal": { "rejections": 8625, "power": 0.8625, "standardError": 0.00344374 },
+          "paired-t": { "rejections": 8470, "power": 0.847, "standardError": 0.00359987 }
+        },
+        "fixRate": { "a": 0.47589306, "b": 0.63836042 }
+      }
+    },
+    {
+      "allocation": [19, 17, 7, 5],
+      "tasks": 48,
+      "runs": 5,
+      "exact": { "majority": 0.65837276, "sign": 0.88709033 },
+      "monteCarlo": {
+        "seed": "12178131849972349705",
+        "power": {
+          "majority": { "rejections": 6668, "power": 0.6668, "standardError": 0.00471357 },
+          "each-run": { "rejections": 9767, "power": 0.9767, "standardError": 0.00150855 },
+          "sign": { "rejections": 8884, "power": 0.8884, "standardError": 0.00314874 },
+          "wilcoxon": { "rejections": 9588, "power": 0.9588, "standardError": 0.00198753 },
+          "clustered-mcnemar": { "rejections": 9607, "power": 0.9607, "standardError": 0.00194308 },
+          "paired-normal": { "rejections": 9685, "power": 0.9685, "standardError": 0.00174665 },
+          "paired-t": { "rejections": 9626, "power": 0.9626, "standardError": 0.0018974 }
+        },
+        "fixRate": { "a": 0.47488125, "b": 0.63800708 }
+      }
+    },
+    {
+      "allocation": [24, 21, 9, 6],
+      "tasks": 60,
+      "runs": 3,
+      "exact": { "majority": 0.66768446, "sign": 0.8446153 },
+      "monteCarlo": {
+        "seed": "858855929525003821",
+        "power": {
+          "majority": { "rejections": 6711, "power": 0.6711, "standardError": 0.00469814 },
+          "each-run": { "rejections": 9363, "power": 0.9363, "standardError": 0.00244218 },
+          "sign": { "rejections": 8473, "power": 0.8473, "standardError": 0.00359698 },
+          "wilcoxon": { "rejections": 9200, "power": 0.92, "standardError": 0.00271293 },
+          "clustered-mcnemar": { "rejections": 9260, "power": 0.926, "standardError": 0.00261771 },
+          "paired-normal": { "rejections": 9365, "power": 0.9365, "standardError": 0.0024386 },
+          "paired-t": { "rejections": 9284, "power": 0.9284, "standardError": 0.00257824 }
+        },
+        "fixRate": { "a": 0.47460556, "b": 0.63699222 }
+      }
+    },
+    {
+      "allocation": [24, 21, 9, 6],
+      "tasks": 60,
+      "runs": 5,
+      "exact": { "majority": 0.7873474, "sign": 0.95209156 },
+      "monteCarlo": {
+        "seed": "853222031943186007",
+        "power": {
+          "majority": { "rejections": 7831, "power": 0.7831, "standardError": 0.00412134 },
+          "each-run": { "rejections": 9930, "power": 0.993, "standardError": 0.00083373 },
+          "sign": { "rejections": 9503, "power": 0.9503, "standardError": 0.00217324 },
+          "wilcoxon": { "rejections": 9863, "power": 0.9863, "standardError": 0.00116242 },
+          "clustered-mcnemar": { "rejections": 9871, "power": 0.9871, "standardError": 0.00112843 },
+          "paired-normal": { "rejections": 9900, "power": 0.99, "standardError": 0.00099499 },
+          "paired-t": { "rejections": 9877, "power": 0.9877, "standardError": 0.00110221 }
+        },
+        "fixRate": { "a": 0.475354, "b": 0.63758867 }
+      }
+    }
+  ],
+  "grid": [
+    {
+      "sigma": 0.5,
+      "tau": 0,
+      "effect": 0.15,
+      "seed": "6799049715731167887",
+      "wilcoxon": {
+        "alpha": { "rejections": 8941, "power": 0.8941, "standardError": 0.0030771 },
+        "holm": { "rejections": 8300, "power": 0.83, "standardError": 0.00375633 }
+      }
+    },
+    {
+      "sigma": 0.5,
+      "tau": 0.5,
+      "effect": 0.15,
+      "seed": "10612619756429057590",
+      "wilcoxon": {
+        "alpha": { "rejections": 8315, "power": 0.8315, "standardError": 0.0037431 },
+        "holm": { "rejections": 7429, "power": 0.7429, "standardError": 0.00437035 }
+      }
+    },
+    {
+      "sigma": 0.5,
+      "tau": 1,
+      "effect": 0.15,
+      "seed": "2269161533036365612",
+      "wilcoxon": {
+        "alpha": { "rejections": 7013, "power": 0.7013, "standardError": 0.00457688 },
+        "holm": { "rejections": 5893, "power": 0.5893, "standardError": 0.00491961 }
+      }
+    },
+    {
+      "sigma": 1.5,
+      "tau": 0,
+      "effect": 0.15,
+      "seed": "7323583053298163960",
+      "wilcoxon": {
+        "alpha": { "rejections": 9539, "power": 0.9539, "standardError": 0.00209702 },
+        "holm": { "rejections": 9190, "power": 0.919, "standardError": 0.00272835 }
+      }
+    },
+    {
+      "sigma": 1.5,
+      "tau": 0.5,
+      "effect": 0.15,
+      "seed": "1045128810941611321",
+      "wilcoxon": {
+        "alpha": { "rejections": 9177, "power": 0.9177, "standardError": 0.00274821 },
+        "holm": { "rejections": 8646, "power": 0.8646, "standardError": 0.0034215 }
+      }
+    },
+    {
+      "sigma": 1.5,
+      "tau": 1,
+      "effect": 0.15,
+      "seed": "4278719362224290315",
+      "wilcoxon": {
+        "alpha": { "rejections": 8082, "power": 0.8082, "standardError": 0.00393717 },
+        "holm": { "rejections": 7171, "power": 0.7171, "standardError": 0.00450408 }
+      }
+    },
+    {
+      "sigma": 2.5,
+      "tau": 0,
+      "effect": 0.15,
+      "seed": "11389749729174419641",
+      "wilcoxon": {
+        "alpha": { "rejections": 9872, "power": 0.9872, "standardError": 0.00112411 },
+        "holm": { "rejections": 9665, "power": 0.9665, "standardError": 0.00179938 }
+      }
+    },
+    {
+      "sigma": 2.5,
+      "tau": 0.5,
+      "effect": 0.15,
+      "seed": "12880354113593316972",
+      "wilcoxon": {
+        "alpha": { "rejections": 9673, "power": 0.9673, "standardError": 0.0017785 },
+        "holm": { "rejections": 9387, "power": 0.9387, "standardError": 0.0023988 }
+      }
+    },
+    {
+      "sigma": 2.5,
+      "tau": 1,
+      "effect": 0.15,
+      "seed": "18359346370679037294",
+      "wilcoxon": {
+        "alpha": { "rejections": 8920, "power": 0.892, "standardError": 0.0031038 },
+        "holm": { "rejections": 8238, "power": 0.8238, "standardError": 0.0038099 }
+      }
+    },
+    {
+      "sigma": 0.5,
+      "tau": 0,
+      "effect": 0.2,
+      "seed": "3540186595782911383",
+      "wilcoxon": {
+        "alpha": { "rejections": 9902, "power": 0.9902, "standardError": 0.00098509 },
+        "holm": { "rejections": 9784, "power": 0.9784, "standardError": 0.00145373 }
+      }
+    },
+    {
+      "sigma": 0.5,
+      "tau": 0.5,
+      "effect": 0.2,
+      "seed": "3236866733062054660",
+      "wilcoxon": {
+        "alpha": { "rejections": 9732, "power": 0.9732, "standardError": 0.00161498 },
+        "holm": { "rejections": 9502, "power": 0.9502, "standardError": 0.00217532 }
+      }
+    },
+    {
+      "sigma": 0.5,
+      "tau": 1,
+      "effect": 0.2,
+      "seed": "16336275253219764306",
+      "wilcoxon": {
+        "alpha": { "rejections": 9239, "power": 0.9239, "standardError": 0.00265158 },
+        "holm": { "rejections": 8687, "power": 0.8687, "standardError": 0.00337728 }
+      }
+    },
+    {
+      "sigma": 1.5,
+      "tau": 0,
+      "effect": 0.2,
+      "seed": "1589596959387202014",
+      "wilcoxon": {
+        "alpha": { "rejections": 9989, "power": 0.9989, "standardError": 0.00033148 },
+        "holm": { "rejections": 9963, "power": 0.9963, "standardError": 0.00060715 }
+      }
+    },
+    {
+      "sigma": 1.5,
+      "tau": 0.5,
+      "effect": 0.2,
+      "seed": "17970275911643178049",
+      "wilcoxon": {
+        "alpha": { "rejections": 9940, "power": 0.994, "standardError": 0.00077227 },
+        "holm": { "rejections": 9856, "power": 0.9856, "standardError": 0.00119133 }
+      }
+    },
+    {
+      "sigma": 1.5,
+      "tau": 1,
+      "effect": 0.2,
+      "seed": "17816723104008217299",
+      "wilcoxon": {
+        "alpha": { "rejections": 9646, "power": 0.9646, "standardError": 0.00184789 },
+        "holm": { "rejections": 9350, "power": 0.935, "standardError": 0.00246526 }
+      }
+    },
+    {
+      "sigma": 2.5,
+      "tau": 0,
+      "effect": 0.2,
+      "seed": "9630509327119849153",
+      "wilcoxon": {
+        "alpha": { "rejections": 9997, "power": 0.9997, "standardError": 0.00017318 },
+        "holm": { "rejections": 9987, "power": 0.9987, "standardError": 0.00036032 }
+      }
+    },
+    {
+      "sigma": 2.5,
+      "tau": 0.5,
+      "effect": 0.2,
+      "seed": "15646555862698554898",
+      "wilcoxon": {
+        "alpha": { "rejections": 9990, "power": 0.999, "standardError": 0.00031607 },
+        "holm": { "rejections": 9970, "power": 0.997, "standardError": 0.0005469 }
+      }
+    },
+    {
+      "sigma": 2.5,
+      "tau": 1,
+      "effect": 0.2,
+      "seed": "122549513235810636",
+      "wilcoxon": {
+        "alpha": { "rejections": 9912, "power": 0.9912, "standardError": 0.00093395 },
+        "holm": { "rejections": 9797, "power": 0.9797, "standardError": 0.00141025 }
+      }
+    }
+  ],
+  "coverage": [
+    {
+      "label": "Planned split, no effect",
+      "tasks": 48,
+      "tested": 43,
+      "runs": 5,
+      "sigma": 1.5,
+      "tau": 0.5,
+      "seed": "2573248756970616937",
+      "truth": 0,
+      "covered": 3795,
+      "noInterval": 0,
+      "coverage": 0.94875,
+      "medianHalfWidth": 0.08661127
+    },
+    {
+      "label": "Planned split, mixed effect",
+      "tasks": 48,
+      "tested": 43,
+      "runs": 5,
+      "sigma": 1.5,
+      "tau": 0.5,
+      "seed": "12178131849972349705",
+      "truth": 0.18139535,
+      "covered": 3818,
+      "noInterval": 0,
+      "coverage": 0.9545,
+      "medianHalfWidth": 0.08991486
+    },
+    {
+      "label": "Planned split, mixed effect, worst cell",
+      "tasks": 48,
+      "tested": 43,
+      "runs": 5,
+      "sigma": 0.5,
+      "tau": 1,
+      "seed": "10473410488621272786",
+      "truth": 0.18139535,
+      "covered": 3815,
+      "noInterval": 0,
+      "coverage": 0.95375,
+      "medianHalfWidth": 0.11635635
+    },
+    {
+      "label": "Five controls, no effect",
+      "tasks": 5,
+      "tested": 5,
+      "runs": 5,
+      "sigma": 1.5,
+      "tau": 0.5,
+      "seed": "7854544173635901845",
+      "truth": 0,
+      "covered": 3817,
+      "noInterval": 18,
+      "coverage": 0.95425,
+      "medianHalfWidth": 0.32378636
+    },
+    {
+      "label": "Five controls, +10",
+      "tasks": 5,
+      "tested": 5,
+      "runs": 5,
+      "sigma": 1.5,
+      "tau": 0.5,
+      "seed": "10393219030688292618",
+      "truth": 0.1,
+      "covered": 3830,
+      "noInterval": 15,
+      "coverage": 0.9575,
+      "medianHalfWidth": 0.32378636
+    },
+    {
+      "label": "Five controls, no effect, tau = 1",
+      "tasks": 5,
+      "tested": 5,
+      "runs": 5,
+      "sigma": 1.5,
+      "tau": 1,
+      "seed": "9409806399939210871",
+      "truth": 0,
+      "covered": 3854,
+      "noInterval": 6,
+      "coverage": 0.9635,
+      "medianHalfWidth": 0.39264863
     }
   ]
 }

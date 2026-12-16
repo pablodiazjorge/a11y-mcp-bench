@@ -2,13 +2,14 @@
 
 `npm run report` writes this report from a results file and the ground truth of the defects, and the same files give the same report. It reads the last record of each run (a task, a condition and a repetition). A run counts when that record has no infrastructure failure, which is not a run of the agent (ADR 0015).
 
-The report makes none of the choices that belong to the preregistration (ADR 0002, rule 1): which analysis is primary, how the p-values are adjusted for several comparisons and which runs are excluded. No analysis here is marked primary, every p-value is unadjusted, and the options below are the ones that the report was given.
+The report applies the analysis that ADR 0017 fixes for study 1 (ADR 0002, rule 1): the primary test and its adjustment, the label of every other analysis, and which runs enter. It makes no choice of its own: the options below are those of the study's settings file or of the flags that it was given. The tables by condition, stratum, shared definition and task, and those after cost and time, are descriptive, with no test (ADR 0017, decision 8).
 
 ## Options
 
 - **Runs planned per task and condition:** 3. A task with fewer runs that count under a condition is incomplete there, and leaves the paired analyses.
-- **Strata in the paired analyses:** `axe-core`, `keyboard-and-focus`, `angular-context`, `control`.
+- **Strata in the paired analyses:** `axe-core`, `keyboard-and-focus`, `angular-context`.
 - **Runs that a model other than the one asked for answered:** they count.
+- **Cost cap of a run:** 5.00 USD, which the sensitivity analysis of cost gives to the runs that report no cost.
 
 ## Versions
 
@@ -51,7 +52,7 @@ Runs fixed out of the runs that count, and tasks fixed by the majority of their 
 
 ## By what the hidden test shares with this project's server
 
-The same counts, by what a task's hidden test shares with the server of condition B: a definition, such as what counts as visible focus, or the version of axe-core. Through it, B can tell the agent what the grader checks, and the report gives each group apart (ADR 0011, decision 10).
+The same counts, by what a task's hidden test shares with the server of condition B: a definition, such as what counts as visible focus, or the version of axe-core. Through it, B can tell the agent what the grader checks, and the report gives each group apart (ADR 0011, decision 10). C pins the same version of axe-core as B, so that advantage is shared by both servers (ADR 0017, decision 8).
 
 | Shares         | Tasks | A: runs fixed | A: tasks fixed | B: runs fixed | B: tasks fixed | C: runs fixed | C: tasks fixed |
 | -------------- | ----- | ------------- | -------------- | ------------- | -------------- | ------------- | -------------- |
@@ -72,39 +73,88 @@ Each cell gives the runs that fixed the task out of the runs that count, then it
 
 ## Paired comparisons
 
-Each comparison pairs the tasks of the strata in the options. A task enters when runs count under both conditions and neither is incomplete; the others leave it, and are listed. The analyses are those of `bench/power/analyses.md`, on the tests of `bench/src/stats.ts`: the McNemar tests count the pairs that only one condition fixed, a pair being a task by the majority of its runs or two runs with the same repetition; the others read each task's difference in the share of its runs that count and fixed it. The favor columns count those pairs or tasks for each condition. Every p-value is two-sided and unadjusted, and n/a when there are too few pairs for the test.
+The analysis of ADR 0017. Each comparison pairs the tasks of the strata in the options that are complete under both conditions: a task with no run that counts, or fewer than planned, under either condition leaves it, and is listed. A task's difference is the share of its runs that count and fixed it under the second condition minus that under the first. The primary test reads those differences, and the mean difference with its 95% t interval describes their size, unadjusted, without changing the conclusion. The other analyses are secondary or sensitivity analyses, with p-values unadjusted; `each-run` and Miller's normal test are not read (ADR 0017, decisions 4 and 8). Every p-value is two-sided, and n/a when there are too few pairs for the test.
+
+### The primary test
+
+The exact two-sided Wilcoxon signed-rank test on each task's difference, B and C against A, adjusted together with Holm's method; a comparison with no p-value, for want of runs or of tasks, counts as p = 1 in the adjustment. A comparison holds when its adjusted p-value is under 0.05; the conclusion comes from that alone.
+
+| Comparison  | Tasks that enter | Favor the first | Favor the second | Statistic | p-value | p-value after Holm's method | Under 0.05 |
+| ----------- | ---------------- | --------------- | ---------------- | --------- | ------- | --------------------------- | ---------- |
+| B against A | 2                | 0               | 2                | W+ = 3    | 0.5000  | 1.0000                      | no         |
+| C against A | 2                | 0               | 2                | W+ = 3    | 0.5000  | 1.0000                      | no         |
 
 ### B against A
 
-Tasks that enter: 3. Mean difference in the share of fixed runs, B minus A: +33.3 points.
+Tasks that enter: 2. Mean difference in the share of fixed runs, B minus A: +66.7 points, no interval (every difference is the same).
 
 - Incomplete under B: `tab-order`.
 
-| Analysis                                  | Tasks | Pairs | Favor A | Favor B | Statistic          | p-value |
-| ----------------------------------------- | ----- | ----- | ------- | ------- | ------------------ | ------- |
-| Majority (`majority`)                     | 3     | 3     | 0       | 2       |                    | 0.5000  |
-| Every run as a pair (`each-run`)          | 3     | 9     | 1       | 4       |                    | 0.3750  |
-| Sign test (`sign`)                        | 3     | 3     | 1       | 2       |                    | 1.0000  |
-| Wilcoxon signed-rank (`wilcoxon`)         | 3     | 3     | 1       | 2       | W+ = 5             | 0.5000  |
-| Clustered McNemar (`clustered-mcnemar`)   | 3     | 9     | 1       | 4       | chi-square = 1.000 | 0.3173  |
-| Paired, normal (Miller) (`paired-normal`) | 3     | 3     | 1       | 2       | z = 1.000          | 0.3173  |
-| Paired t (`paired-t`)                     | 3     | 3     | 1       | 2       | t = 1.000          | 0.4226  |
+| Analysis                                             | Label       | Tasks | Pairs | Favor A | Favor B | Statistic          | p-value  |
+| ---------------------------------------------------- | ----------- | ----- | ----- | ------- | ------- | ------------------ | -------- |
+| Wilcoxon signed-rank (`wilcoxon`)                    | primary     | 2     | 2     | 0       | 2       | W+ = 3             | 0.5000   |
+| Majority (`majority`)                                | secondary   | 2     | 2     | 0       | 2       |                    | 0.5000   |
+| Sign test (`sign`)                                   | sensitivity | 2     | 2     | 0       | 2       |                    | 0.5000   |
+| Clustered McNemar (`clustered-mcnemar`)              | sensitivity | 2     | 6     | 0       | 2       | chi-square = 2.000 | 0.1573   |
+| Paired t (`paired-t`)                                | sensitivity | 2     | 2     | 0       | 2       | t = +∞             | < 0.0001 |
+| Wilcoxon signed-rank, runs of another model left out | sensitivity | 1     | 1     | 0       | 1       | W+ = 1             | 1.0000   |
 
 ### C against A
 
-Tasks that enter: 3. Mean difference in the share of fixed runs, C minus A: +22.2 points.
+Tasks that enter: 2. Mean difference in the share of fixed runs, C minus A: +33.3 points, no interval (every difference is the same).
 
 - Incomplete under C: `tab-order`.
 
-| Analysis                                  | Tasks | Pairs | Favor A | Favor C | Statistic          | p-value |
-| ----------------------------------------- | ----- | ----- | ------- | ------- | ------------------ | ------- |
-| Majority (`majority`)                     | 3     | 3     | 0       | 1       |                    | 1.0000  |
-| Every run as a pair (`each-run`)          | 3     | 9     | 0       | 2       |                    | 0.5000  |
-| Sign test (`sign`)                        | 3     | 3     | 0       | 2       |                    | 0.5000  |
-| Wilcoxon signed-rank (`wilcoxon`)         | 3     | 3     | 0       | 2       | W+ = 3             | 0.5000  |
-| Clustered McNemar (`clustered-mcnemar`)   | 3     | 9     | 0       | 2       | chi-square = 2.000 | 0.1573  |
-| Paired, normal (Miller) (`paired-normal`) | 3     | 3     | 0       | 2       | z = 2.000          | 0.0455  |
-| Paired t (`paired-t`)                     | 3     | 3     | 0       | 2       | t = 2.000          | 0.1835  |
+| Analysis                                             | Label       | Tasks | Pairs | Favor A | Favor C | Statistic          | p-value  |
+| ---------------------------------------------------- | ----------- | ----- | ----- | ------- | ------- | ------------------ | -------- |
+| Wilcoxon signed-rank (`wilcoxon`)                    | primary     | 2     | 2     | 0       | 2       | W+ = 3             | 0.5000   |
+| Majority (`majority`)                                | secondary   | 2     | 2     | 0       | 1       |                    | 1.0000   |
+| Sign test (`sign`)                                   | sensitivity | 2     | 2     | 0       | 2       |                    | 0.5000   |
+| Clustered McNemar (`clustered-mcnemar`)              | sensitivity | 2     | 6     | 0       | 2       | chi-square = 2.000 | 0.1573   |
+| Paired t (`paired-t`)                                | sensitivity | 2     | 2     | 0       | 2       | t = +∞             | < 0.0001 |
+| Wilcoxon signed-rank, runs of another model left out | sensitivity | 2     | 2     | 0       | 2       | W+ = 3             | 0.5000   |
+
+### B against C
+
+Exploratory, with no test (ADR 0017, decision 2). Tasks that enter: 2. Mean difference in the share of fixed runs, B minus C: +33.3 points, no interval (every difference is the same).
+
+- Incomplete under C: `tab-order`.
+- Incomplete under B: `tab-order`.
+
+### Controls
+
+The tasks of the control stratum, complete under both conditions, where the server has nothing to report. Their differences are given one by one, with their mean and its 95% t interval, and their mean is read against the mean of the tasks in the comparison: when it reaches at least half of it, in the same direction, part of the gain may come from having one more tool, not from its evidence (ADR 0017, decision 7). The reading never changes the conclusion of the primary test. With few controls, such as the 5 of study 1, the interval is wide, so the controls can show only a large effect, not its absence.
+
+| Comparison  | Differences           | Mean of the controls                 | Mean of the tasks in the comparison | Reading                               |
+| ----------- | --------------------- | ------------------------------------ | ----------------------------------- | ------------------------------------- |
+| B against A | `label-control` -33.3 | -33.3 points, no interval (one task) | +66.7 points                        | under half, or in the other direction |
+| C against A | `label-control` 0.0   | 0.0 points, no interval (one task)   | +33.3 points                        | under half, or in the other direction |
+
+### Tasks fixed by the majority of their runs
+
+Descriptive. Of the tasks of the paired strata whose majority is decided, those that each condition fixed in most of their runs, with Wilson's 95% interval, over tasks, which are independent, and never over runs, which are not (ADR 0017, decision 7).
+
+| Condition | Tasks decided | Fixed      | Wilson's 95% interval |
+| --------- | ------------- | ---------- | --------------------- |
+| A         | 3             | 1 (33.3%)  | 6.1% to 79.2%         |
+| B         | 2             | 2 (100.0%) | 34.2% to 100.0%       |
+| C         | 2             | 1 (50.0%)  | 9.5% to 90.5%         |
+
+## Cost and time
+
+Secondary, unadjusted (ADR 0017, decision 8). For each task that enters a comparison, the mean list-price equivalent cost and the mean wall time of its runs that count and report a cost, under each condition; then, over the tasks, the Hodges-Lehmann estimate of the ratio of the second condition to the first, with its exact 95% interval, and the exact Wilcoxon signed-rank test on the logarithms of the ratios, with differences under 0.001 counted as zero. A task has no ratio when a condition has no run that reports a cost. When the runs with no cost pass 5% under either condition, a sensitivity analysis gives them the cost cap of a run, 5.00 USD.
+
+| Comparison                                   | Label       | Tasks | Tasks with no ratio | Ratio | 95% interval       | p-value |
+| -------------------------------------------- | ----------- | ----- | ------------------- | ----- | ------------------ | ------- |
+| B/A, cost                                    | secondary   | 2     | 0                   | 2.00  | n/a, too few tasks | 0.5000  |
+| B/A, time                                    | secondary   | 2     | 0                   | 1.00  | n/a, too few tasks | 1.0000  |
+| B/A, cost with the cap for runs with no cost | sensitivity | 2     | 0                   | 4.40  | n/a, too few tasks | 0.5000  |
+| C/A, cost                                    | secondary   | 2     | 0                   | 1.50  | n/a, too few tasks | 0.5000  |
+| C/A, time                                    | secondary   | 2     | 0                   | 1.00  | n/a, too few tasks | 1.0000  |
+
+Runs with no cost, B against A: A 0 of 6, B 1 of 6.
+
+Runs with no cost, C against A: A 0 of 6, C 0 of 6.
 
 ## Grade by part
 
@@ -133,7 +183,7 @@ Of the runs that count under each condition with an MCP server; A has none. A to
 
 ## Models
 
-Every run with a session, by its last record: the model that it asked for, each model that answered in its messages, and each model in its cost by model, which also counts compaction. A model is the one asked for when their ids match without the date of a snapshot, such as `-20261101`. A run that a model other than the one asked for answered is marked, and the preregistration says how it counts (ADR 0014).
+Every run with a session, by its last record: the model that it asked for, each model that answered in its messages, and each model in its cost by model, which also counts compaction. A model is the one asked for when their ids match without the date of a snapshot, such as `-20261101`. A run that a model other than the one asked for answered is marked, and the options say whether it counts (ADR 0014; ADR 0017, decision 6).
 
 | Condition | Model               | Asked for | Answered in runs | In the cost of runs |
 | --------- | ------------------- | --------- | ---------------- | ------------------- |

@@ -10,12 +10,16 @@
 // - a task's outcome is a strict majority of its runs that count (ADR 0011, decision 3), where
 //   rea-lab's analysis by task counted a tie as solved; here a tie is marked, and the majority
 //   analysis leaves it out;
-// - the paired analyses are those of `bench/power/analyses.md`, each a function of `paired.ts`;
-//   rea-lab's main test, which paired the runs by repetition, is one of them (`each-run`). None is
-//   marked confirmatory and no p-value is adjusted, since the preregistration decides both, and
-//   its other choices come in as options that the report prints;
-// - a rate carries no Wilson interval, which would treat the runs of a task as independent: which
-//   intervals the study reports is for the preregistration to say;
+// - the paired analyses are those of ADR 0017, each a function of `paired.ts` named as
+//   `bench/power/analyses.md` names it: the Wilcoxon test is primary, adjusted with Holm's method
+//   over B and C against A, and each other analysis carries its label. rea-lab's main test, which
+//   paired the runs by repetition (`each-run`), is not read, since its p-value depends on the
+//   repetition number; the choices of the preregistration come in as options that the report
+//   prints;
+// - a rate of runs carries no Wilson interval, which would treat the runs of a task as independent:
+//   the size of a comparison is the mean of the tasks' differences with its t interval, and only
+//   the tasks fixed by majority carry Wilson's interval;
+// - cost and time are compared by the ratio of each task's means, as rea-lab's study 5 did;
 // - an infrastructure failure is not a run of the agent: it is counted by type, and every attempt
 //   has a table of its own;
 // - new tables: by stratum, by what the hidden test shares with this project's server, by task,
@@ -28,7 +32,7 @@ import { table } from '../power-markdown.ts';
 import { INFRASTRUCTURE_FAILURES } from '../runs/record.ts';
 import { STRATUM_ORDER, type Study, type TaskCell } from './outcomes.ts';
 import { distinct, FAILURE_HEADERS, medianOf, seconds, share, totalOf, usd } from './format.ts';
-import { pairedSection } from './markdown-paired.ts';
+import { costSection, pairedSection } from './markdown-paired.ts';
 import { runSections } from './markdown-runs.ts';
 import {
   conditionRows,
@@ -60,7 +64,7 @@ function heading(study: Study): string[] {
 }
 
 function introduction(study: Study): string[] {
-  const { repetitions, pairedStrata, otherModel } = study.options;
+  const { repetitions, pairedStrata, otherModel, costCapUsd } = study.options;
   const strata = STRATUM_ORDER.filter((stratum) => pairedStrata.includes(stratum));
   const pilot = study.mode === 'pilot';
   return [
@@ -69,7 +73,7 @@ function introduction(study: Study): string[] {
     '',
     pilot
       ? "Since a pilot's runs never enter an analysis, this report gives only the descriptive tables: no paired analysis and no p-value. It adds the verdicts that changed when a run was graded again, which the pilot measures (ADR 0015)."
-      : 'The report makes none of the choices that belong to the preregistration (ADR 0002, rule 1): which analysis is primary, how the p-values are adjusted for several comparisons and which runs are excluded. No analysis here is marked primary, every p-value is unadjusted, and the options below are the ones that the report was given.',
+      : "The report applies the analysis that ADR 0017 fixes for study 1 (ADR 0002, rule 1): the primary test and its adjustment, the label of every other analysis, and which runs enter. It makes no choice of its own: the options below are those of the study's settings file or of the flags that it was given. The tables by condition, stratum, shared definition and task, and those after cost and time, are descriptive, with no test (ADR 0017, decision 8).",
     '',
     '## Options',
     '',
@@ -84,6 +88,11 @@ function introduction(study: Study): string[] {
     otherModel === 'count'
       ? '- **Runs that a model other than the one asked for answered:** they count.'
       : '- **Runs that a model other than the one asked for answered:** they do not count.',
+    ...(pilot || costCapUsd === null
+      ? []
+      : [
+          `- **Cost cap of a run:** ${costCapUsd.toFixed(2)} USD, which the sensitivity analysis of cost gives to the runs that report no cost.`,
+        ]),
     '',
     '## Versions',
     '',
@@ -201,7 +210,7 @@ function byGroup(study: Study): string[] {
     '',
     "## By what the hidden test shares with this project's server",
     '',
-    "The same counts, by what a task's hidden test shares with the server of condition B: a definition, such as what counts as visible focus, or the version of axe-core. Through it, B can tell the agent what the grader checks, and the report gives each group apart (ADR 0011, decision 10).",
+    "The same counts, by what a task's hidden test shares with the server of condition B: a definition, such as what counts as visible focus, or the version of axe-core. Through it, B can tell the agent what the grader checks, and the report gives each group apart (ADR 0011, decision 10). C pins the same version of axe-core as B, so that advantage is shared by both servers (ADR 0017, decision 8).",
     '',
     groupTable(study, 'Shares', groupRows(study, sharedGroup, SHARED_GROUPS)),
   ];
@@ -248,7 +257,7 @@ export function renderReport(study: Study): string {
     ...byGroup(study),
     ...byTask(study),
     // A pilot's runs never enter an analysis (ADR 0002, rule 5), so its report tests nothing.
-    ...(study.mode === 'pilot' ? [] : pairedSection(study)),
+    ...(study.mode === 'pilot' ? [] : [...pairedSection(study), ...costSection(study)]),
     ...runSections(study),
   ];
   return `${lines.join('\n')}\n`;

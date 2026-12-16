@@ -161,6 +161,8 @@ describe('a study', () => {
     ['part of a run', { repetitions: 1.5 }, 'must be a positive integer, not 1.5'],
     ['no paired stratum', { pairedStrata: [] }, 'must be one or more'],
     ['a stratum twice', { pairedStrata: ['control', 'control'] }, 'each once: control, control'],
+    ['no cost cap', { costCapUsd: 0 }, 'a positive number of USD, not 0'],
+    ['an endless cost cap', { costCapUsd: Number.POSITIVE_INFINITY }, 'not Infinity'],
   ] as const)('refuses options with %s', (_, change, message) => {
     expect(() => readStudy([], TASKS, { ...EVERY_RUN, ...change })).toThrow(message);
   });

@@ -4,7 +4,7 @@
 // last record is still a failure, a run cut by the time limit, a refusal, a run that another model
 // answered and a mark of isolation.
 
-import { STRATUM_ORDER, type ReportOptions } from '../../src/report/outcomes.ts';
+import { STRATUM_ORDER, type ReportOptions, type ReportTask } from '../../src/report/outcomes.ts';
 import { NO_BYTES_SHA256, type Condition, type RunRecord } from '../../src/runs/record.ts';
 import { grade, record, session, sessionResult } from '../runs/fixtures.ts';
 
@@ -32,19 +32,25 @@ export const GROUND_TRUTH_TEXT = `${JSON.stringify(GROUND_TRUTH, null, 2)}\n`;
 
 /**
  * Options that leave out no run that counts, for the tests of each table and analysis: no number
- * of runs planned, every stratum, and a run that another model answered counts.
+ * of runs planned, every stratum, a run that another model answered counts, and the cost cap of
+ * the study's runs.
  */
 export const EVERY_RUN: ReportOptions = {
   repetitions: null,
   pairedStrata: STRATUM_ORDER,
   otherModel: 'count',
+  costCapUsd: 5,
 };
 
-/** The options of the reference report, as a preregistration of the study made by hand would fix. */
+/**
+ * The options of the reference report, as the settings file of the study made by hand would fix
+ * them: every stratum in the paired analyses but the controls, as ADR 0017 asks.
+ */
 export const STUDY_OPTIONS: ReportOptions = {
   repetitions: 3,
-  pairedStrata: STRATUM_ORDER,
+  pairedStrata: ['angular-context', 'keyboard-and-focus', 'axe-core'],
   otherModel: 'count',
+  costCapUsd: 5,
 };
 
 /** The same options as flags of `npm run report`. */
@@ -52,9 +58,11 @@ export const STUDY_FLAGS = [
   '--repetitions',
   '3',
   '--strata',
-  STRATUM_ORDER.join(','),
+  STUDY_OPTIONS.pairedStrata.join(','),
   '--other-model',
   'count',
+  '--cost-cap',
+  '5',
 ];
 
 const COST: Readonly<Record<Condition, number>> = { A: 0.2, B: 0.4, C: 0.3 };
@@ -254,4 +262,26 @@ export function studyRecords(): RunRecord[] {
     }),
   );
   return records;
+}
+
+/**
+ * `count` study tasks of the axe-core stratum, named t1, t2 and so on, for the tests that need
+ * more tasks than the study made by hand.
+ */
+export function axeTasks(count: number): ReportTask[] {
+  return Array.from({ length: count }, (_, index) => ({
+    id: `t${String(index + 1)}`,
+    kind: 'study',
+    stratum: 'axe-core',
+    sharedWithServer: { definition: false, axeCore: false },
+  }));
+}
+
+/** One run of each of `count` such tasks under `conditions`: B fixes each, A and C none. */
+export function axeRecords(count: number, conditions: readonly Condition[]): RunRecord[] {
+  return axeTasks(count).flatMap(({ id }) =>
+    conditions.map((condition) =>
+      run(id, condition, 1, { fixed: condition === 'B', record: { stratum: 'axe-core' } }),
+    ),
+  );
 }
