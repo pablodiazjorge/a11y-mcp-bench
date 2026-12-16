@@ -41,19 +41,32 @@ describe('the real tools', () => {
     // check reads: the attempt's configuration folder, and Claude Code and the settings file.
     const child = spawn(
       process.execPath,
-      ['-e', 'setInterval(() => undefined, 1_000)', CLAUDE_CODE.executable, files.settings],
+      [
+        '-e',
+        "process.stdout.write('running'); setInterval(() => undefined, 1_000)",
+        CLAUDE_CODE.executable,
+        files.settings,
+      ],
       {
         detached: process.platform !== 'win32',
-        stdio: 'ignore',
+        stdio: ['ignore', 'pipe', 'ignore'],
         env: { ...process.env, CLAUDE_CONFIG_DIR: files.configDir },
       },
     );
     const exited = new Promise((done) => child.once('exit', done));
+    // The id comes before the system shows the process's environment and command line, and the
+    // runner checks an agent long after it started, so the checks wait until the process runs.
+    const running = new Promise<void>((done, fail) => {
+      child.stdout.once('data', () => done());
+      child.once('exit', () => fail(new Error('the process ended before it ran')));
+    });
     try {
       const pid = child.pid ?? 0;
       expect(pid).toBeGreaterThan(0);
+      await running;
       // macOS has no `/proc`, so no process passes there.
       expect(made.isAgent(pid, folder)).toBe(process.platform !== 'darwin');
+      // Checked once the process runs, so that its own folder is there to tell apart.
       expect(made.isAgent(pid, temporary())).toBe(false);
       made.endAgent(pid);
       await exited;
