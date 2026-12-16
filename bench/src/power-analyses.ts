@@ -1,15 +1,16 @@
-// The simulation of the analyses that read each task's runs, beside the rule that these tables
-// take as study 1's primary test: the exact McNemar test on one pair per task, decided by the
-// majority of its k runs, one of the rules of `power.ts`. The preregistration fixes the study's
-// own primary test. These analyses use every run, and the question is whether they keep the
-// false-positive rate at the sizes the study may have (20 to 60 tasks) and how much power they
-// give. The model and the random numbers are those of `power.ts`: a study drawn here is the same
-// study that `simulate` draws with the same seed.
+// The simulation of the analyses that read each task's runs, beside the rule that ADR 0011 first
+// planned as study 1's primary test: the exact McNemar test on one pair per task, decided by the
+// majority of its k runs, one of the rules of `power.ts`. ADR 0017 takes the Wilcoxon test below
+// as the primary test instead, and keeps the majority as a secondary analysis. The question here
+// is whether each analysis keeps the false-positive rate at the sizes the study may have (20 to 60
+// tasks) and how much power it gives; `simulateCoverage` adds how often the t interval of the mean
+// difference holds its true value. The model and the random numbers are those of `power.ts`: a
+// study drawn here is the same study that `simulate` draws with the same seed.
 //
 // The analyses, each on the k runs per task and condition (A without the MCP server, B with it):
 //
-// - `majority`: the primary test here, the exact McNemar test on one pair per task, each condition
-//   counted as having fixed the task when it fixed more than half of its runs.
+// - `majority`: the exact McNemar test on one pair per task, each condition counted as having
+//   fixed the task when it fixed more than half of its runs.
 // - `each-run`: the exact McNemar test with every run as its own pair, which treats the runs of a
 //   task as independent.
 // - `sign`: the exact sign test on the per-task differences, the runs that B fixed minus those
@@ -49,12 +50,15 @@ import {
   rejectionLimits,
   rejects,
   taskSampler,
+  taskStrata,
   type Estimate,
   type Study,
 } from './power.ts';
 import {
   mcnemarClustered,
   mcnemarFromCounts,
+  meanInterval,
+  median,
   pairedMean,
   signTest,
   wilcoxonSignedRankExact,
@@ -260,5 +264,88 @@ export function simulateAnalyses(
       'paired-t': estimate(rejections['paired-t'], studies),
     },
     fixRate: { a: fixedA / allRuns, b: fixedB / allRuns },
+  };
+}
+
+/**
+ * The mean difference per run, B minus A, over the tasks of `study` that enter the test: the
+ * value that an interval of the mean difference should hold. The model sets each stratum's mean
+ * rates so that its effect is exact (`power.ts`), so this is the tested strata's effects weighted
+ * by their tasks.
+ */
+export function trueMeanDifference({ model, tasks }: Study): number {
+  const tested = taskStrata(model.strata, tasks)
+    .map((stratum) => model.strata[stratum]!)
+    .filter((stratum) => stratum.tested !== false);
+  if (tested.length === 0) throw new RangeError('no task of the study enters the test');
+  return tested.reduce((sum, stratum) => sum + stratum.effect, 0) / tested.length;
+}
+
+/** How often the t interval of the mean difference holds its true value, by Monte Carlo. */
+export interface CoverageResult {
+  readonly version: number;
+  readonly seed: string;
+  readonly studies: number;
+  readonly confidence: number;
+  readonly study: Study;
+  /** The true mean difference (`trueMeanDifference`), as a rate. */
+  readonly truth: number;
+  /** The studies whose interval holds the truth. */
+  readonly covered: number;
+  /**
+   * The studies whose differences are all the same, which give no interval (`meanInterval`) and
+   * count as not covering.
+   */
+  readonly noInterval: number;
+  /** The median half-width of the intervals, as a rate; NaN when no study gave one. */
+  readonly medianHalfWidth: number;
+}
+
+/**
+ * Simulates `studies` studies with the random numbers of `seed`, takes the t interval at
+ * `confidence` of the mean of the tested tasks' differences in the share of fixed runs, and counts
+ * how often it holds the true mean difference: ADR 0017 (decision 7) reports the size of each
+ * comparison with that interval.
+ */
+export function simulateCoverage(
+  study: Study,
+  studies: number,
+  seed: bigint,
+  confidence: number,
+): CoverageResult {
+  if (!Number.isInteger(studies) || studies < 1) {
+    throw new RangeError(
+      `the number of studies must be a positive integer, not ${String(studies)}`,
+    );
+  }
+  const truth = trueMeanDifference(study);
+  const { outcomes, next } = taskSampler(study, seed);
+  const tested = outcomes.tested.flatMap((enters, task) => (enters ? [task] : []));
+  let covered = 0;
+  let noInterval = 0;
+  const halfWidths: number[] = [];
+  for (let index = 0; index < studies; index++) {
+    next();
+    const differences = tested.map(
+      (task) => (outcomes.runsB[task]! - outcomes.runsA[task]!) / study.runs,
+    );
+    const { interval } = meanInterval(differences, confidence);
+    if (interval === null) {
+      noInterval++;
+      continue;
+    }
+    halfWidths.push((interval.high - interval.low) / 2);
+    if (interval.low <= truth && truth <= interval.high) covered++;
+  }
+  return {
+    version: SIMULATION_VERSION,
+    seed: seed.toString(),
+    studies,
+    confidence,
+    study,
+    truth,
+    covered,
+    noInterval,
+    medianHalfWidth: median(halfWidths),
   };
 }

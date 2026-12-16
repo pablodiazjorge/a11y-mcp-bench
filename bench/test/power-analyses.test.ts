@@ -4,9 +4,14 @@
 
 import { describe, expect, it } from 'vitest';
 import { exactPower, simulate, type Model } from '../src/power.ts';
-import { groupedSignedRankP, simulateAnalyses } from '../src/power-analyses.ts';
+import {
+  groupedSignedRankP,
+  simulateAnalyses,
+  simulateCoverage,
+  trueMeanDifference,
+} from '../src/power-analyses.ts';
 import { randomFrom, xoshiro128StarStar } from '../src/random.ts';
-import { wilcoxonSignedRankExact } from '../src/stats.ts';
+import { meanInterval, wilcoxonSignedRankExact } from '../src/stats.ts';
 
 // These tests simulate thousands of studies: about 2 s alone, several times longer under coverage
 // beside the other test files.
@@ -127,5 +132,65 @@ describe('simulateAnalyses', HEAVY, () => {
   it('refuses a number of studies that is not a positive integer', () => {
     const study = { model: single(0.5, 0.1), tasks: 20, runs: 3 };
     expect(() => simulateAnalyses(study, 0, 1n)).toThrow(RangeError);
+  });
+});
+
+describe('trueMeanDifference', () => {
+  it('weighs the effect of each tested stratum by its tasks', () => {
+    const model: Model = {
+      sigma: 1.5,
+      tau: 0.5,
+      strata: [
+        { name: 'axe', share: 0.5, baseRate: 0.5, effect: 0.2 },
+        { name: 'keyboard', share: 0.25, baseRate: 0.4, effect: 0.1 },
+        { name: 'control', share: 0.25, baseRate: 0.5, effect: 0.3, tested: false },
+      ],
+    };
+    // 4 tasks: 2, 1 and 1; the control leaves the test, so (2 * 0.2 + 0.1) / 3.
+    expect(trueMeanDifference({ model, tasks: 4, runs: 5 })).toBeCloseTo(0.5 / 3, 14);
+  });
+
+  it('refuses a study with no task in the test', () => {
+    const model: Model = {
+      sigma: 1,
+      tau: 0,
+      strata: [{ name: 'control', share: 1, baseRate: 0.5, effect: 0, tested: false }],
+    };
+    expect(() => trueMeanDifference({ model, tasks: 3, runs: 5 })).toThrow('no task');
+  });
+});
+
+describe('simulateCoverage', HEAVY, () => {
+  it('counts the intervals that hold the truth, and those that none could give', () => {
+    const study = { model: single(0.5, 0.1), tasks: 5, runs: 5 };
+    const result = simulateCoverage(study, 500, 3n, 0.95);
+    expect(result).toMatchObject({ studies: 500, confidence: 0.95, seed: '3', truth: 0.1 });
+    // A 95% interval of a mean over 5 tasks holds the truth in about 95% of studies.
+    expect(result.covered / 500).toBeGreaterThan(0.9);
+    expect(result.covered + result.noInterval).toBeLessThanOrEqual(500);
+    // A narrower confidence covers less with the same studies.
+    expect(simulateCoverage(study, 500, 3n, 0.5).covered).toBeLessThan(result.covered);
+  });
+
+  it('gives no interval when every difference is the same, and so counts no coverage', () => {
+    // A rate near 0 in both conditions leaves every difference at 0 in almost every study.
+    const study = { model: single(0.001, 0, 0.1, 0), tasks: 3, runs: 1 };
+    const result = simulateCoverage(study, 200, 9n, 0.95);
+    expect(result.noInterval).toBeGreaterThan(190);
+    expect(result.covered + result.noInterval).toBe(200);
+    expect(meanInterval([0, 0, 0]).interval).toBeNull();
+  });
+
+  it('gives a median half-width of NaN when no study gives an interval', () => {
+    const study = { model: single(0.000001, 0, 0.1, 0), tasks: 2, runs: 1 };
+    const result = simulateCoverage(study, 20, 1n, 0.95);
+    expect(result.noInterval).toBe(20);
+    expect(result.medianHalfWidth).toBeNaN();
+  });
+
+  it('refuses a number of studies that is not a positive integer', () => {
+    expect(() =>
+      simulateCoverage({ model: single(0.5, 0), tasks: 5, runs: 5 }, 0, 1n, 0.95),
+    ).toThrow(RangeError);
   });
 });

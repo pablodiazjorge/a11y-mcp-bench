@@ -2,7 +2,6 @@
 // paper in the comment above it, so that a wrong number cannot pass as a new reference.
 
 import { describe, expect, it } from 'vitest';
-import { ANALYSES } from '../../src/power-analyses.ts';
 import {
   parseGroundTruth,
   readStudy,
@@ -11,15 +10,29 @@ import {
 } from '../../src/report/outcomes.ts';
 import {
   compare,
+  controls,
+  controlsReachHalf,
+  majorityShares,
   majorityTest,
   PAIRED_ANALYSES,
   pairTasks,
+  primaryTest,
+  REPORT_ANALYSES,
   shareDifference,
+  tasksLeftOut,
   type PairedResult,
   type TaskPair,
 } from '../../src/report/paired.ts';
 import type { RunRecord } from '../../src/runs/record.ts';
-import { EVERY_RUN, GROUND_TRUTH_TEXT, STUDY_OPTIONS, studyRecords } from './fixtures.ts';
+import {
+  axeRecords,
+  axeTasks,
+  EVERY_RUN,
+  GROUND_TRUTH_TEXT,
+  run,
+  STUDY_OPTIONS,
+  studyRecords,
+} from './fixtures.ts';
 
 const TASKS = parseGroundTruth(GROUND_TRUTH_TEXT);
 
@@ -53,7 +66,7 @@ describe('B against A, on the study made by hand', () => {
   const result = compare(study(), { first: 'A', second: 'B' });
   const by = results(result);
 
-  it('pairs every task, and gives every analysis in the order of analyses.md', () => {
+  it('pairs every task, and gives each analysis of the report in its order', () => {
     expect(result.entered.map((pair) => pair.task)).toEqual([
       'alt-text',
       'focus-ring',
@@ -61,9 +74,27 @@ describe('B against A, on the study made by hand', () => {
       'label-control',
     ]);
     expect(result.leftOut).toEqual([]);
-    expect(result.results.map((row) => row.analysis)).toEqual(ANALYSES);
-    // The differences, B minus A: 2/3, 2/3, 1/3 and -1/3; their mean is 1/3.
-    expect(result.meanDifference).toBeCloseTo(1 / 3, 12);
+    expect(result.results.map((row) => row.analysis)).toEqual([
+      'wilcoxon',
+      'majority',
+      'sign',
+      'clustered-mcnemar',
+      'paired-t',
+    ]);
+    expect(REPORT_ANALYSES.map(({ label }) => label)).toEqual([
+      'primary',
+      'secondary',
+      'sensitivity',
+      'sensitivity',
+      'sensitivity',
+    ]);
+    // The differences, B minus A: 2/3, 2/3, 1/3 and -1/3; their mean is 1/3. Around it they are
+    // 1/3, 1/3, 0 and -2/3, so the variance is (6/9) / 3 and the standard error sqrt(1/18). The
+    // 0.975 quantile of t with 3 degrees of freedom is 3.182 in the table of the NIST/SEMATECH
+    // e-Handbook (section 1.3.6.7.2), so the interval is 1/3 -/+ 0.750.
+    expect(result.mean?.mean).toBeCloseTo(1 / 3, 12);
+    expect(result.mean?.interval?.low).toBeCloseTo(1 / 3 - 3.182 * Math.sqrt(1 / 18), 3);
+    expect(result.mean?.interval?.high).toBeCloseTo(1 / 3 + 3.182 * Math.sqrt(1 / 18), 3);
   });
 
   it('counts the tasks that one condition fixed by the majority of its runs', () => {
@@ -82,9 +113,8 @@ describe('B against A, on the study made by hand', () => {
 
   it('pairs the runs with the same repetition', () => {
     // 3 + 3 + 2 + 3 = 11 pairs; only A fixed label-control 3, only B alt-text 2 and 3,
-    // focus-ring 1 and 2 and tab-order 2: 1 and 5, so p = 2 · (1 + 6) / 64 = 0.21875.
-    expect(by['each-run']).toMatchObject({ tasks: 4, pairs: 11, favorFirst: 1, favorSecond: 5 });
-    expect(by['each-run']?.pValue).toBeCloseTo(0.21875, 12);
+    // focus-ring 1 and 2 and tab-order 2: label-control leans to A, the three others to B.
+    expect(by['clustered-mcnemar']).toMatchObject({ pairs: 11, favorFirst: 1, favorSecond: 3 });
     // Each task's (only A - only B) / pairs: -2/3, -2/3, -1/2 and 1/3, which add up to -1.5, with
     // squares that add up to 1.25: 2.25 / 1.25 = 1.8.
     expect(by['clustered-mcnemar']).toMatchObject({ tasks: 4, pairs: 11, favorFirst: 1 });
@@ -99,8 +129,6 @@ describe('B against A, on the study made by hand', () => {
     // 1.5 = 8.5. Of the 16 sums of the doubled ranks 7, 7, 3 and 3, 3 are 17 or more: p = 0.375.
     expect(by.wilcoxon).toMatchObject({ statistic: { name: 'W+', value: 8.5 }, pValue: 0.375 });
     // The mean 1/3 over its standard error, sqrt((2/9) / 4), is sqrt(2).
-    expect(by['paired-normal']?.statistic?.value).toBeCloseTo(Math.SQRT2, 12);
-    expect(by['paired-normal']?.pValue).toBeCloseTo(0.15729921, 6);
     expect(by['paired-t']?.statistic?.name).toBe('t');
     expect(by['paired-t']?.statistic?.value).toBeCloseTo(Math.SQRT2, 12);
     expect(by['paired-t']?.pValue).toBeCloseTo(0.25218, 4);
@@ -115,58 +143,54 @@ describe('C against A, on the study made by hand', () => {
   it('leaves the tie out of the majority analysis only', () => {
     // Of the 3 tasks with a majority, only alt-text is discordant, for C: p = 1.
     expect(by.majority).toMatchObject({ tasks: 3, favorFirst: 0, favorSecond: 1, pValue: 1 });
-    expect(by['each-run']).toMatchObject({ tasks: 4, pairs: 11, favorSecond: 2, pValue: 0.5 });
     // Differences 1/3, 1/3, 1/2 - 2/3 = -1/6 and 0: 2 for C, 1 for A, so p = 1.
     expect(by.sign).toMatchObject({ favorFirst: 1, favorSecond: 2, pValue: 1 });
     // Ranks 2.5, 2.5 and 1: W+ = 5, and 2 of the 8 sums of 5, 5 and 2 are 10 or more: p = 0.5.
     expect(by.wilcoxon).toMatchObject({ statistic: { value: 5 }, pValue: 0.5 });
     // The mean is 1/8 and its standard error 1/8.
-    expect(by['paired-normal']?.statistic?.value).toBeCloseTo(1, 12);
+    expect(by['paired-t']?.statistic?.value).toBeCloseTo(1, 12);
     expect(by['clustered-mcnemar']?.statistic?.value).toBeCloseTo(2, 12);
   });
 });
 
 describe('the options of the reference report, with 3 runs planned', () => {
-  // tab-order has 2 runs that count under B and under C, so it is incomplete there and leaves
-  // both comparisons; the other three tasks enter.
+  // The controls leave the paired strata, and tab-order has 2 runs that count under B and under
+  // C, so it is incomplete there and leaves both comparisons: alt-text and focus-ring enter.
   const options = study(studyRecords(), STUDY_OPTIONS);
 
-  it('compares B against A on alt-text, focus-ring and label-control', () => {
+  it('compares B against A on alt-text and focus-ring', () => {
     const result = compare(options, { first: 'A', second: 'B' });
     expect(result.leftOut).toEqual([{ task: 'tab-order', condition: 'B', majority: 'incomplete' }]);
     const by = results(result);
-    // Majority: B alone fixes alt-text and focus-ring, so 0 and 2 and p = 0.5.
-    expect(by.majority).toMatchObject({ tasks: 3, favorFirst: 0, favorSecond: 2, pValue: 0.5 });
-    // 9 pairs of runs: only A fixed label-control 3, only B 4 runs: p = 2 · (1 + 5) / 32.
-    expect(by['each-run']).toMatchObject({ pairs: 9, favorFirst: 1, favorSecond: 4 });
-    expect(by['each-run']?.pValue).toBeCloseTo(0.375, 12);
-    // -2/3, -2/3 and 1/3 add up to -1, with squares that add up to 1.
-    expect(by['clustered-mcnemar']?.statistic?.value).toBeCloseTo(1, 12);
-    // Differences 2/3, 2/3 and -1/3: 2 for B and 1 for A, so p = 1; W+ = 2.5 + 2.5 = 5, and 2
-    // of the 8 sums of the doubled ranks 5, 5 and 2 are 10 or more: p = 0.5.
-    expect(by.sign).toMatchObject({ favorFirst: 1, favorSecond: 2, pValue: 1 });
-    expect(by.wilcoxon).toMatchObject({ statistic: { value: 5 }, pValue: 0.5 });
-    // Mean 1/3, standard error sqrt((1/3) / 3) = 1/3: z = t = 1, and with 2 degrees of freedom
-    // p = 1 - 1 / sqrt(3).
-    expect(result.meanDifference).toBeCloseTo(1 / 3, 12);
-    expect(by['paired-t']?.statistic?.value).toBeCloseTo(1, 12);
-    expect(by['paired-t']?.pValue).toBeCloseTo(1 - 1 / Math.sqrt(3), 6);
+    // Majority: B alone fixes both, so 0 and 2 and p = 0.5.
+    expect(by.majority).toMatchObject({ tasks: 2, favorFirst: 0, favorSecond: 2, pValue: 0.5 });
+    // 6 pairs of runs, all discordant ones for B, 2 per task: each task's difference is -2/3,
+    // so (-4/3)^2 / (8/9) = 2.
+    expect(by['clustered-mcnemar']).toMatchObject({ pairs: 6, favorFirst: 0, favorSecond: 2 });
+    expect(by['clustered-mcnemar']?.statistic?.value).toBeCloseTo(2, 12);
+    // Differences 2/3 and 2/3: both for B, so the sign test gives p = 2 / 4; they share ranks 1
+    // and 2, W+ = 3, and 1 of the 4 sums of 3 and 3 is 6 or more: p = 0.5.
+    expect(by.sign).toMatchObject({ favorFirst: 0, favorSecond: 2, pValue: 0.5 });
+    expect(by.wilcoxon).toMatchObject({ statistic: { value: 3 }, pValue: 0.5 });
+    // Equal differences: a mean of 2/3 with no interval, and a t statistic with no spread.
+    expect(result.mean).toEqual({ n: 2, mean: 2 / 3, interval: null });
+    expect(by['paired-t']).toMatchObject({
+      statistic: { value: Number.POSITIVE_INFINITY },
+      pValue: 0,
+    });
   });
 
-  it('compares C against A on the same tasks, with no tie left', () => {
+  it('compares C against A on the same tasks', () => {
     const result = compare(options, { first: 'A', second: 'C' });
     expect(result.leftOut).toEqual([{ task: 'tab-order', condition: 'C', majority: 'incomplete' }]);
     const by = results(result);
-    expect(by.majority).toMatchObject({ tasks: 3, favorFirst: 0, favorSecond: 1, pValue: 1 });
-    expect(by['each-run']).toMatchObject({ pairs: 9, favorFirst: 0, favorSecond: 2, pValue: 0.5 });
-    // Differences 1/3, 1/3 and 0: the sign test sees 2 for C and none for A, p = 2 / 4; the two
-    // tied sizes share ranks 1 and 2, W+ = 3, and 1 of the 4 sums of 3 and 3 is 6: p = 0.5.
+    // C fixes alt-text by majority, and neither fixes focus-ring: 0 and 1, so p = 1.
+    expect(by.majority).toMatchObject({ tasks: 2, favorFirst: 0, favorSecond: 1, pValue: 1 });
+    // Differences 1/3 and 1/3: p = 0.5 for the sign and Wilcoxon tests, W+ = 3.
     expect(by.sign).toMatchObject({ favorFirst: 0, favorSecond: 2, pValue: 0.5 });
     expect(by.wilcoxon).toMatchObject({ statistic: { value: 3 }, pValue: 0.5 });
-    // Mean 2/9, standard error sqrt((1/27) / 3) = 1/9: z = 2.
-    expect(result.meanDifference).toBeCloseTo(2 / 9, 12);
-    expect(by['paired-normal']?.statistic?.value).toBeCloseTo(2, 12);
-    expect(by['paired-normal']?.pValue).toBeCloseTo(0.04550026, 6);
+    expect(result.mean).toEqual({ n: 2, mean: 1 / 3, interval: null });
+    // One discordant run for C in each task: -1/3 each, so (-2/3)^2 / (2/9) = 2.
     expect(by['clustered-mcnemar']?.statistic?.value).toBeCloseTo(2, 12);
   });
 });
@@ -204,7 +228,7 @@ describe('the tasks of a comparison', () => {
 
 describe('an analysis with too few pairs', () => {
   it('gives no p-value with no task', () => {
-    for (const analysis of ANALYSES) {
+    for (const { analysis } of REPORT_ANALYSES) {
       expect(PAIRED_ANALYSES[analysis]([])).toMatchObject({
         analysis,
         tasks: 0,
@@ -215,19 +239,18 @@ describe('an analysis with too few pairs', () => {
     }
   });
 
-  it('gives the paired tests no p-value with one task, and the others one', () => {
+  it('gives the paired t-test no p-value with one task, and the others one', () => {
     const one = [{ task: 't', first: cell(0, 3), second: cell(3, 3) }];
-    expect(PAIRED_ANALYSES['paired-normal'](one).pValue).toBeNull();
     expect(PAIRED_ANALYSES['paired-t'](one).pValue).toBeNull();
-    // 3 pairs, all for the second condition: p = 2 / 8.
-    expect(PAIRED_ANALYSES['each-run'](one).pValue).toBeCloseTo(0.25, 12);
+    // One difference of 1, the largest rank: p = 2 / 2.
+    expect(PAIRED_ANALYSES.wilcoxon(one).pValue).toBe(1);
     expect(majorityTest(one)).toMatchObject({ favorSecond: 1, pValue: 1 });
   });
 
   it('gives an infinite statistic when every difference is the same', () => {
     const same = ['t', 'u'].map((task) => ({ task, first: cell(0, 1), second: cell(1, 1) }));
-    expect(PAIRED_ANALYSES['paired-normal'](same)).toMatchObject({
-      statistic: { name: 'z', value: Number.POSITIVE_INFINITY },
+    expect(PAIRED_ANALYSES['paired-t'](same)).toMatchObject({
+      statistic: { name: 't', value: Number.POSITIVE_INFINITY },
       pValue: 0,
     });
   });
@@ -235,5 +258,164 @@ describe('an analysis with too few pairs', () => {
   it('leaves a task with a tie under the first condition out of the majority', () => {
     const tie = [{ task: 't', first: cell(1, 2), second: cell(2, 2) }];
     expect(majorityTest(tie)).toMatchObject({ tasks: 0, pValue: null });
+  });
+});
+
+function axeStudy(count: number, conditions: readonly ('A' | 'B' | 'C')[]) {
+  return readStudy(axeRecords(count, conditions), axeTasks(count), EVERY_RUN);
+}
+
+describe('the primary test', () => {
+  it("adjusts the Wilcoxon test of B and C against A together with Holm's method", () => {
+    // With 3 runs planned, both comparisons have p = 0.5 (above): Holm doubles the smaller, 1.
+    const rows = primaryTest(study(studyRecords(), STUDY_OPTIONS));
+    expect(
+      rows.map(({ comparison, pValue, adjusted, holds }) => [
+        `${comparison.second}-${comparison.first}`,
+        pValue,
+        adjusted,
+        holds,
+      ]),
+    ).toEqual([
+      ['B-A', 0.5, 1, false],
+      ['C-A', 0.5, 1, false],
+    ]);
+  });
+
+  it('holds a comparison whose adjusted p-value is under 0.05', () => {
+    // Seven tasks that B fixes and A does not: p = 2 / 2^7 = 0.015625, doubled by Holm to
+    // 0.03125, under 0.05. C fixes none, as A: p = 1.
+    const rows = primaryTest(axeStudy(7, ['A', 'B', 'C']));
+    expect(rows.map(({ pValue, adjusted, holds }) => [pValue, adjusted, holds])).toEqual([
+      [0.015625, 0.03125, true],
+      [1, 1, false],
+    ]);
+  });
+
+  it("tells Holm's method from Bonferroni's", () => {
+    // Seven tasks: B fixes all and A none, p = 2 / 2^7 = 0.015625; C fixes six of them, so six
+    // differences of 1 and a 0, p = 2 / 2^6 = 0.03125. Holm doubles the smaller and keeps the
+    // larger, so both hold; Bonferroni would double both, and C's 0.0625 would not.
+    const records = axeRecords(7, ['A', 'B', 'C']).map((record) =>
+      record.condition === 'C' && record.task !== 't7'
+        ? run(record.task, 'C', 1, { record: { stratum: 'axe-core' } })
+        : record,
+    );
+    const rows = primaryTest(readStudy(records, axeTasks(7), EVERY_RUN));
+    expect(rows.map(({ pValue, adjusted, holds }) => [pValue, adjusted, holds])).toEqual([
+      [0.015625, 0.03125, true],
+      [0.03125, 0.03125, true],
+    ]);
+  });
+
+  it('keeps C against A in the family when C has no run, at p = 1', () => {
+    // Six tasks: p = 2 / 2^6 = 0.03125 for B, doubled to 0.0625 beside a comparison with no p-value,
+    // so it does not hold. Testing B alone needs a field of the settings file that does not exist.
+    const rows = primaryTest(axeStudy(6, ['A', 'B']));
+    expect(
+      rows.map(({ comparison, pValue, adjusted, holds }) => [
+        comparison.second,
+        pValue,
+        adjusted,
+        holds,
+      ]),
+    ).toEqual([
+      ['B', 0.03125, 0.0625, false],
+      ['C', null, null, null],
+    ]);
+  });
+
+  it('counts a comparison with no p-value as 1 in the family, so that it relaxes nothing', () => {
+    // C has runs, but none of a task that A ran, so C against A has no task and no p-value; B
+    // against A is still adjusted as one of two: 0.015625 doubled.
+    const records = axeRecords(7, ['A', 'B']);
+    records.push(run('t8', 'C', 1, { record: { stratum: 'axe-core' } }));
+    const rows = primaryTest(readStudy(records, axeTasks(8), EVERY_RUN));
+    expect(rows.map(({ pValue, adjusted, holds }) => [pValue, adjusted, holds])).toEqual([
+      [0.015625, 0.03125, true],
+      [null, null, null],
+    ]);
+  });
+
+  it('gives both comparisons with no p-value without a run of B or of C', () => {
+    const records = studyRecords().filter(({ condition }) => condition === 'A');
+    expect(primaryTest(study(records)).map(({ adjusted }) => adjusted)).toEqual([null, null]);
+  });
+});
+
+describe('the controls', () => {
+  it('give the difference of each control, and read their mean against the tested tasks', () => {
+    // With 3 runs planned, label-control: B 2/3 and A 3/3, so -1/3; the tested tasks' mean is
+    // +1/3, in the other direction. C fixes it as often as A: 0, under half of +2/9.
+    const options = study(studyRecords(), STUDY_OPTIONS);
+    const b = controls(options, { first: 'A', second: 'B' }, 1 / 3);
+    expect(b.differences).toEqual([{ task: 'label-control', difference: -1 / 3 }]);
+    expect(b.mean).toEqual({ n: 1, mean: -1 / 3, interval: null });
+    expect(b.reading).toBe('evidence');
+    const c = controls(options, { first: 'A', second: 'C' }, 2 / 9);
+    expect(c.differences).toEqual([{ task: 'label-control', difference: 0 }]);
+    expect(c.reading).toBe('evidence');
+    expect(controls(options, { first: 'A', second: 'B' }, -0.5).reading).toBe('tool');
+    expect(controls(options, { first: 'A', second: 'B' }, 0).reading).toBeNull();
+    expect(controls(options, { first: 'A', second: 'B' }, null).reading).toBeNull();
+  });
+
+  it('read nothing with no control complete under both conditions', () => {
+    const records = studyRecords().filter((record) => record.task !== 'label-control');
+    const result = controls(study(records, STUDY_OPTIONS), { first: 'A', second: 'B' }, 1 / 3);
+    expect(result).toMatchObject({ differences: [], mean: null, reading: null });
+    expect(result.leftOut).toEqual([
+      { task: 'label-control', condition: 'A', majority: 'none' },
+      { task: 'label-control', condition: 'B', majority: 'none' },
+    ]);
+  });
+
+  it('reach half at exactly half, in the same direction only', () => {
+    // 0.1 + 0.2 is a hair over 0.3 in floating point, and its half a hair under 0.15.
+    expect(controlsReachHalf(0.15, 0.1 + 0.2)).toBe(true);
+    expect(controlsReachHalf(0.1499, 0.3)).toBe(false);
+    expect(controlsReachHalf(0.3, 0.3)).toBe(true);
+    expect(controlsReachHalf(-0.2, -0.4)).toBe(true);
+    expect(controlsReachHalf(-0.2, 0.4)).toBe(false);
+    expect(controlsReachHalf(0, 0.4)).toBe(false);
+    expect(controlsReachHalf(0.2, 0)).toBe(false);
+  });
+});
+
+describe('the tasks fixed by majority', () => {
+  it("give each condition's share of the decided tasks with Wilson's interval", () => {
+    // With 3 runs planned and no controls: A fixes tab-order of its 3 decided tasks; B fixes its
+    // 2 (tab-order is incomplete); C fixes alt-text of 2.
+    const shares = majorityShares(study(studyRecords(), STUDY_OPTIONS));
+    expect(shares.map(({ condition, decided, fixed }) => [condition, decided, fixed])).toEqual([
+      ['A', 3, 1],
+      ['B', 2, 2],
+      ['C', 2, 1],
+    ]);
+    // Wilson's interval of 2 of 2 starts at 2 / (2 + z^2), with z = 1.96.
+    expect(shares[1]?.interval.low).toBeCloseTo(2 / (2 + 1.959963984540054 ** 2), 12);
+    expect(shares[1]?.interval.high).toBe(1);
+  });
+
+  it('read only the paired strata', () => {
+    const options: ReportOptions = { ...STUDY_OPTIONS, pairedStrata: ['control'] };
+    const shares = majorityShares(study(studyRecords(), options));
+    expect(shares.map(({ decided, fixed }) => [decided, fixed])).toEqual([
+      [1, 1],
+      [1, 1],
+      [1, 1],
+    ]);
+  });
+});
+
+describe('the tasks that leave a comparison', () => {
+  it('count each task once, whatever condition leaves it out', () => {
+    const left = (task: string, condition: 'A' | 'B') => ({
+      task,
+      condition,
+      majority: 'none' as const,
+    });
+    expect(tasksLeftOut({ leftOut: [left('t', 'A'), left('t', 'B'), left('u', 'B')] })).toBe(2);
+    expect(tasksLeftOut({ leftOut: [] })).toBe(0);
   });
 });

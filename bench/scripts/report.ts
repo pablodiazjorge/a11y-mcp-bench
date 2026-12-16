@@ -5,13 +5,15 @@
 // preregistration fixes:
 // - `--repetitions <n>`: the runs planned per task and condition;
 // - `--strata <stratum,…>`: the strata in the paired analyses;
-// - `--other-model count|leave-out`: whether a run that another model answered counts.
-// A study's report needs all three, from these flags or from its preregistration, and has no
-// default, since choosing one would be the report's own decision. A pilot's report takes
-// `PILOT_OPTIONS` for those not given. `--ground-truth <file>` reads another ground truth than the
-// repository's, such as the one at the tag of a preregistration.
+// - `--other-model count|leave-out`: whether a run that another model answered counts;
+// - `--cost-cap <usd>`: the cost cap of a run, for the sensitivity analysis of cost.
+// A study's report needs all four, from these flags or from the study's settings file,
+// `bench/study/<study>.json`, which holds them (ADR 0017, decision 12), and has no default, since
+// choosing one would be the report's own decision. A pilot's report takes `PILOT_OPTIONS` for those
+// not given. `--ground-truth <file>` reads another ground truth than the repository's, such as the
+// one at the tag of a preregistration.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GROUND_TRUTH } from '../src/defects/ground-truth.ts';
@@ -23,6 +25,7 @@ import {
   type ReportOptions,
 } from '../src/report/outcomes.ts';
 import { renderReport } from '../src/report/markdown.ts';
+import { readStudySettings, type StudySettings } from '../src/runner/settings.ts';
 import { readRuns } from '../src/runs/store.ts';
 import { formatAs } from './power.ts';
 
@@ -42,6 +45,33 @@ export interface Context {
   readonly preregistered: (study: string) => Partial<ReportOptions> | null;
 }
 
+/**
+ * The options of the report that a study's settings file fixes (ADR 0017, decision 12): its runs
+ * planned, its paired strata, whether a run of another model counts, and the cost cap of a run.
+ * Null for a pilot's settings, which fix none.
+ */
+export function reportOptionsOf(settings: StudySettings): ReportOptions | null {
+  const { mode, repetitions, pairedStrata, otherModel, maxBudgetUsd } = settings;
+  if (mode !== 'study' || pairedStrata === undefined || otherModel === undefined) return null;
+  return { repetitions, pairedStrata, otherModel, costCapUsd: maxBudgetUsd };
+}
+
+/**
+ * The options that the settings file of `study` in `root` fixes, or null when the study has no
+ * settings file. A file that is not the study's own is an error: the report cannot choose.
+ */
+export function settingsOptions(root: string, study: string): ReportOptions | null {
+  // The name comes from the results file, whose rows hold lowercase words joined by hyphens.
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(study)) throw new Error(`not a study's name: ${study}`);
+  const path = join(root, 'bench', 'study', `${study}.json`);
+  if (!existsSync(path)) return null;
+  const settings = readStudySettings(path);
+  if (settings.study !== study) {
+    throw new Error(`bench/study/${study}.json holds the settings of ${settings.study}`);
+  }
+  return reportOptionsOf(settings);
+}
+
 export const REAL: Context = {
   root: ROOT,
   // `npm run` runs a workspace's script in the workspace's folder, and keeps in `INIT_CWD` the
@@ -51,13 +81,11 @@ export const REAL: Context = {
   print: (text) => {
     console.log(text);
   },
-  // No preregistration exists yet. The one of study 1 will fix these options, in a format of its
-  // own, and this function will read them from it.
-  preregistered: () => null,
+  preregistered: (study) => settingsOptions(ROOT, study),
 };
 
 const USAGE =
-  'usage: npm run report -- <results file> [--out <file>] [--ground-truth <file>] [--repetitions <n>] [--strata <stratum,…>] [--other-model count|leave-out]';
+  'usage: npm run report -- <results file> [--out <file>] [--ground-truth <file>] [--repetitions <n>] [--strata <stratum,…>] [--other-model count|leave-out] [--cost-cap <usd>]';
 
 /** The arguments of the command, read strictly: an unknown or repeated flag is an error. */
 export interface Arguments {
@@ -86,6 +114,13 @@ function repetitionsOf(value: string): number {
   return Number(value);
 }
 
+function costCapOf(value: string): number {
+  if (!/^\d+(\.\d+)?$/.test(value) || Number(value) <= 0) {
+    throw new Error(`--cost-cap takes a positive number of USD, not "${value}"`);
+  }
+  return Number(value);
+}
+
 function otherModelOf(value: string): ReportOptions['otherModel'] {
   if (value !== 'count' && value !== 'leave-out') {
     throw new Error(`--other-model takes count or leave-out, not "${value}"`);
@@ -103,7 +138,14 @@ export function parseArguments(args: readonly string[]): Arguments {
       continue;
     }
     const value = args[index + 1];
-    const known = ['--out', '--ground-truth', '--repetitions', '--strata', '--other-model'];
+    const known = [
+      '--out',
+      '--ground-truth',
+      '--repetitions',
+      '--strata',
+      '--other-model',
+      '--cost-cap',
+    ];
     if (!known.includes(arg) || value === undefined || flags.has(arg)) throw new Error(USAGE);
     flags.set(arg, value);
     index++;
@@ -117,6 +159,8 @@ export function parseArguments(args: readonly string[]): Arguments {
   if (strata !== undefined) options.pairedStrata = strataOf(strata);
   const otherModel = flags.get('--other-model');
   if (otherModel !== undefined) options.otherModel = otherModelOf(otherModel);
+  const costCap = flags.get('--cost-cap');
+  if (costCap !== undefined) options.costCapUsd = costCapOf(costCap);
   return {
     results,
     out: flags.get('--out') ?? null,
@@ -130,6 +174,7 @@ const OPTION_FLAGS = {
   repetitions: '--repetitions',
   pairedStrata: '--strata',
   otherModel: '--other-model',
+  costCapUsd: '--cost-cap',
 } as const satisfies Record<keyof ReportOptions, string>;
 
 /** An option's value as a flag would give it; strata in any order are the same choice. */
@@ -165,6 +210,7 @@ export function resolveOptions(
     repetitions: pick('repetitions'),
     pairedStrata: pick('pairedStrata'),
     otherModel: pick('otherModel'),
+    costCapUsd: pick('costCapUsd'),
   };
   if (missing.length > 0) {
     throw new Error(

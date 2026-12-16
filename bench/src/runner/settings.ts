@@ -1,9 +1,13 @@
 // The settings file of a study or a pilot, `bench/study/<study>.json`: what the preregistration
-// fixes for its runs, committed and frozen by the lock (ADR 0016, decision 1). The runner reads
-// nothing of the kind from its command line, so that two starts of one study cannot differ.
+// fixes for its runs, committed and frozen by the lock (ADR 0016, decision 1), and, for a study,
+// the options of its report (ADR 0017, decision 12). The runner reads nothing of the kind from its
+// command line, so that two starts of one study cannot differ, and the report reads its options
+// from the same file.
 
 import { readFileSync } from 'node:fs';
 import * as z from 'zod';
+import { STRATA } from '../defects/schema.ts';
+import { OTHER_MODEL } from '../report/outcomes.ts';
 import { EFFORTS, MODEL_ID, MODES } from '../runs/record.ts';
 
 const positive = z.int().min(1);
@@ -43,10 +47,30 @@ export const studySettingsSchema = z
      * (ADR 0015, kind 3).
      */
     usageWaitMs: positive,
+    /**
+     * The strata whose tasks enter the paired analyses of the study's report, each once
+     * (ADR 0017: axe-core, keyboard and focus, and Angular context). The controls never do: they
+     * are checked apart (ADR 0011, decision 2).
+     */
+    pairedStrata: z
+      .array(z.enum(STRATA).exclude(['control']))
+      .min(1)
+      .refine((strata) => new Set(strata).size === strata.length, 'each stratum once')
+      .optional(),
+    /** Whether a run that another model answered counts in the report (ADR 0017, decision 6). */
+    otherModel: z.enum(OTHER_MODEL).optional(),
   })
   .refine(({ study, mode }) => mode === 'study' || study.startsWith('pilot'), {
     path: ['study'],
     message: "a pilot's name starts with `pilot`, so that its rows never pass for a study's",
+  })
+  .refine(({ mode, pairedStrata }) => (mode === 'study') === (pairedStrata !== undefined), {
+    path: ['pairedStrata'],
+    message: "a study's settings give the options of its report, and a pilot's give none",
+  })
+  .refine(({ mode, otherModel }) => (mode === 'study') === (otherModel !== undefined), {
+    path: ['otherModel'],
+    message: "a study's settings give the options of its report, and a pilot's give none",
   });
 
 export type StudySettings = z.infer<typeof studySettingsSchema>;

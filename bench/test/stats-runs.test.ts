@@ -7,9 +7,11 @@ import { describe, expect, it } from 'vitest';
 import {
   mcnemarClustered,
   mcnemarFromCounts,
+  meanInterval,
   normalTwoSidedP,
   pairedMean,
   signTest,
+  studentQuantile,
   studentTwoSidedP,
 } from '../src/stats.ts';
 
@@ -124,6 +126,100 @@ describe('studentTwoSidedP', () => {
     expect(() => studentTwoSidedP(Number.NaN, 5)).toThrow(RangeError);
     expect(() => studentTwoSidedP(1, 0)).toThrow(RangeError);
     expect(() => studentTwoSidedP(1, 2.5)).toThrow(RangeError);
+  });
+});
+
+describe('studentQuantile', () => {
+  it('gives the closed forms for 1 and 2 degrees of freedom', () => {
+    // With 1 degree of freedom, t is Cauchy: P(|T| <= t) = (2 / pi) atan(t), so t = tan(pi c / 2).
+    // With 2, P(|T| <= t) = t / sqrt(t^2 + 2), so t = c sqrt(2 / (1 - c^2)).
+    for (const confidence of [0.5, 0.9, 0.95, 0.99]) {
+      expect(studentQuantile(confidence, 1)).toBeCloseTo(Math.tan((Math.PI * confidence) / 2), 9);
+      expect(studentQuantile(confidence, 2)).toBeCloseTo(
+        confidence * Math.sqrt(2 / (1 - confidence ** 2)),
+        12,
+      );
+    }
+  });
+
+  it('gives the 0.975 quantiles of the table of critical values, as printed there', () => {
+    // NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.6.7.2, "Critical values of the
+    // Student's t distribution" (https://www.itl.nist.gov/div898/handbook/eda/section3/eda3672.htm),
+    // to three decimals: 12.706 for 1 degree of freedom, 2.776 for 4 (the study's 5 controls),
+    // 2.228 for 10, 2.042 for 30 and 2.018 for 42 (the study's 43 tasks in the test).
+    for (const [df, printed] of [
+      [1, 12.706],
+      [4, 2.776],
+      [10, 2.228],
+      [30, 2.042],
+      [42, 2.018],
+    ] as const) {
+      expect(studentQuantile(0.95, df)).toBeCloseTo(printed, 3);
+    }
+  });
+
+  it('inverts studentTwoSidedP, at the quantiles that its own tests use', () => {
+    expect(studentQuantile(0.95, 19)).toBeCloseTo(2.093024054408263, 12);
+    expect(studentQuantile(0.95, 29)).toBeCloseTo(2.045229642132703, 12);
+    for (const [confidence, df] of [
+      [0.95, 4],
+      [0.99, 42],
+      [0.999, 1],
+      [0.6, 7],
+    ] as const) {
+      expect(studentTwoSidedP(studentQuantile(confidence, df), df)).toBeCloseTo(1 - confidence, 12);
+    }
+  });
+
+  it('refuses a confidence outside 0 to 1 and degrees of freedom that are not whole', () => {
+    for (const confidence of [0, 1, -0.5, 1.5, Number.NaN]) {
+      expect(() => studentQuantile(confidence, 4)).toThrow('invalid confidence');
+    }
+    expect(() => studentQuantile(0.95, 0)).toThrow('invalid degrees of freedom');
+    expect(() => studentQuantile(0.95, 2.5)).toThrow('invalid degrees of freedom');
+  });
+});
+
+describe('meanInterval', () => {
+  it('gives the mean plus and minus the t quantile times its standard error', () => {
+    // Mean 3 and standard error sqrt(0.5); the 0.975 quantile of 4 degrees of freedom is 2.776
+    // in the table above, so the interval is 3 -/+ 1.963.
+    const result = meanInterval([1, 2, 3, 4, 5]);
+    expect(result.n).toBe(5);
+    expect(result.mean).toBe(3);
+    expect(result.interval?.low).toBeCloseTo(3 - 2.776 * Math.sqrt(0.5), 3);
+    expect(result.interval?.high).toBeCloseTo(3 + 2.776 * Math.sqrt(0.5), 3);
+    // At 90%, the table gives 2.132 for 4 degrees of freedom.
+    expect(meanInterval([1, 2, 3, 4, 5], 0.9).interval?.high).toBeCloseTo(
+      3 + 2.132 * Math.sqrt(0.5),
+      3,
+    );
+  });
+
+  it('is symmetric around the mean and widens with the confidence', () => {
+    const differences = [0.2, -0.4, 0.6, 0, 0.2, 0.8];
+    const at95 = meanInterval(differences);
+    const at99 = meanInterval(differences, 0.99);
+    expect(at95.mean).toBeCloseTo(0.2333333333333333, 14);
+    expect((at95.interval?.low ?? 0) + (at95.interval?.high ?? 0)).toBeCloseTo(2 * at95.mean, 14);
+    expect(at99.interval?.low).toBeLessThan(at95.interval?.low ?? 0);
+    expect(at99.interval?.high).toBeGreaterThan(at95.interval?.high ?? 0);
+  });
+
+  it('gives no interval with one difference, or when every difference is the same', () => {
+    expect(meanInterval([0.4])).toEqual({ n: 1, mean: 0.4, interval: null });
+    // The sum of three 0.2 is not exactly 0.6 in floating point, so the spread around the mean is
+    // a rounding error, not 0: equal differences are found by comparing them, not by the spread.
+    const same = meanInterval([0.2, 0.2, 0.2]);
+    expect(same).toMatchObject({ n: 3, interval: null });
+    expect(same.mean).toBeCloseTo(0.2, 15);
+  });
+
+  it('refuses no difference, a value that is not finite and a confidence outside 0 to 1', () => {
+    expect(() => meanInterval([])).toThrow('at least 1 difference');
+    expect(() => meanInterval([1, Number.NaN])).toThrow(RangeError);
+    expect(() => meanInterval([1, 2], 1)).toThrow('invalid confidence');
+    expect(() => meanInterval([1], 0)).toThrow('invalid confidence');
   });
 });
 

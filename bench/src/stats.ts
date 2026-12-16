@@ -3,7 +3,8 @@
 // median, the exact Wilcoxon signed-rank test of paired differences, the Hodges-Lehmann estimate
 // of their shift with its exact interval, and Holm's adjustment of a family of p-values. For
 // analyses on each task's runs, it adds the exact sign test, the paired test of mean differences
-// and the clustered McNemar test, with the normal and Student's t p-values they read.
+// and the clustered McNemar test, with the normal and Student's t p-values they read, and the
+// mean difference with its t interval, from the quantile of Student's t.
 //
 // Adapted from `bench/stats.ts` of rea-lab, by the same author, under the MIT license:
 // https://github.com/pablodiazjorge/rea-lab/blob/98e4e2731956c3fc2d0237c2106d45509c09e512/bench/stats.ts
@@ -17,7 +18,8 @@
 //   1e-9 as zero and rounded sizes to 9 decimals for its costs in dollars: an explicit tolerance is
 //   clearer, and the analysis passes one for costs and times;
 // - the Wilson interval ends exactly at 0 with no success and at 1 with all;
-// - the tests for each task's runs, from `signTest` on, are new here, not from rea-lab.
+// - the tests for each task's runs, from `signTest` on, and the t interval are new here, not from
+//   rea-lab.
 
 /** A proportion with the low and high ends of its interval. */
 export interface Interval {
@@ -412,6 +414,68 @@ export function studentTwoSidedP(t: number, df: number): number {
     inside = Math.sin(theta) * sum;
   }
   return Math.min(1, Math.max(0, 1 - inside));
+}
+
+/**
+ * The two-sided quantile of Student's t with `df` degrees of freedom: the value t with
+ * P(|T| <= t) = `confidence`, such as about 2.776 for 95% and 4 degrees of freedom. It is the
+ * multiple of the standard error that a t interval adds to each side of the mean. Found by
+ * bisection on `studentTwoSidedP`, which falls as t grows, down to adjacent floating-point values.
+ */
+export function studentQuantile(confidence: number, df: number): number {
+  if (!(confidence > 0 && confidence < 1)) {
+    throw new RangeError(`invalid confidence ${String(confidence)}`);
+  }
+  if (!Number.isInteger(df) || df < 1) {
+    throw new RangeError(`invalid degrees of freedom ${String(df)}`);
+  }
+  const tail = 1 - confidence;
+  let low = 0;
+  let high = 1;
+  while (studentTwoSidedP(high, df) > tail) high *= 2;
+  // Each step halves the bracket; about 60 steps reach adjacent doubles.
+  for (let step = 0; step < 200; step++) {
+    const middle = (low + high) / 2;
+    if (middle === low || middle === high) break;
+    if (studentTwoSidedP(middle, df) > tail) low = middle;
+    else high = middle;
+  }
+  return (low + high) / 2;
+}
+
+/** A mean with its two-sided t interval. */
+export interface MeanInterval {
+  readonly n: number;
+  readonly mean: number;
+  /**
+   * Null with one value, or when every value is the same: there is then no spread from which to
+   * measure the uncertainty of the mean.
+   */
+  readonly interval: { readonly low: number; readonly high: number } | null;
+}
+
+/**
+ * The mean of `differences`, such as each task's difference in the share of fixed runs, with its
+ * t interval at `confidence`: the mean plus and minus the t quantile with n - 1 degrees of freedom
+ * times its standard error (`pairedMean`). ADR 0017 (decision 7) reports the size of each
+ * comparison so, on the scale of the effect, a difference in fix rate per run.
+ */
+export function meanInterval(differences: readonly number[], confidence = 0.95): MeanInterval {
+  requireFinite(differences, 'differences');
+  if (!(confidence > 0 && confidence < 1)) {
+    throw new RangeError(`invalid confidence ${String(confidence)}`);
+  }
+  const n = differences.length;
+  if (n === 0) throw new RangeError('a mean needs at least 1 difference');
+  const [first] = differences;
+  // Equal values are compared, not read from the spread: their sum can round, and leave a spread
+  // of a few units of the last place that would give an interval of no width.
+  if (n === 1 || differences.every((difference) => difference === first)) {
+    return { n, mean: differences.reduce((sum, value) => sum + value, 0) / n, interval: null };
+  }
+  const { mean, standardError } = pairedMean(differences);
+  const margin = studentQuantile(confidence, n - 1) * standardError;
+  return { n, mean, interval: { low: mean - margin, high: mean + margin } };
 }
 
 /** A paired test of the mean difference, with the task (or question) as the unit. */

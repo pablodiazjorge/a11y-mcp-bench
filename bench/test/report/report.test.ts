@@ -4,7 +4,7 @@
 // `tables.test.ts`. After a change to the report's text, rewrite it with
 // `npx vitest run bench/test/report/report.test.ts --update` and read its diff before keeping it.
 
-import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,10 +13,14 @@ import {
   main,
   parseArguments,
   REAL,
+  reportOptionsOf,
   resolveOptions,
   ROOT,
+  settingsOptions,
   type Context,
 } from '../../scripts/report.ts';
+import type { StudySettings } from '../../src/runner/settings.ts';
+import { settings } from '../runner/support.ts';
 import type { RunRecord } from '../../src/runs/record.ts';
 import { appendRun } from '../../src/runs/store.ts';
 import { record } from '../runs/fixtures.ts';
@@ -105,17 +109,22 @@ describe('npm run report', () => {
       '--repetitions',
       '3',
       '--strata',
-      'axe-core,control',
+      'axe-core,angular-context',
       '--other-model',
       'leave-out',
+      '--cost-cap',
+      '7.5',
     ];
     await main(['results.jsonl', ...GROUND, ...options], value);
     expect(printed[0]).toContain('- **Runs planned per task and condition:** 3.');
-    expect(printed[0]).toContain('- **Strata in the paired analyses:** `axe-core`, `control`.');
+    expect(printed[0]).toContain(
+      '- **Strata in the paired analyses:** `axe-core`, `angular-context`.',
+    );
     expect(printed[0]).toContain('they do not count.');
+    expect(printed[0]).toContain('- **Cost cap of a run:** 7.50 USD');
   });
 
-  it('prints through the console, and finds no preregistration yet', () => {
+  it("prints through the console, and reads the repository's settings files", () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     try {
       REAL.print('a line');
@@ -123,7 +132,67 @@ describe('npm run report', () => {
     } finally {
       log.mockRestore();
     }
-    expect(REAL.preregistered('study-1')).toBeNull();
+    // It reads the repository's `bench/study/`: the pilot's file is named `pilot.json`, not after
+    // its study, `pilot-1`, which a pilot's report never needs.
+    expect(REAL.preregistered('pilot-1')).toBeNull();
+    expect(() => REAL.preregistered('pilot')).toThrow('holds the settings of pilot-1');
+  });
+});
+
+describe("the options in a study's settings file", () => {
+  /** Writes the settings of `study` to `bench/study/<name>.json` under the test's folder. */
+  function settingsFile(name: string, changes: Partial<StudySettings> = {}): void {
+    mkdirSync(join(folder, 'bench', 'study'), { recursive: true });
+    const value = settings({ mode: 'study', study: name, maxBudgetUsd: 10, ...changes });
+    writeFileSync(join(folder, 'bench', 'study', `${name}.json`), JSON.stringify(value));
+  }
+
+  it("are a study's runs planned, strata, choice for another model and cost cap", () => {
+    settingsFile('study-9');
+    expect(settingsOptions(folder, 'study-9')).toEqual({
+      repetitions: 1,
+      pairedStrata: ['axe-core', 'keyboard-and-focus', 'angular-context'],
+      otherModel: 'count',
+      costCapUsd: 10,
+    });
+    expect(settingsOptions(folder, 'study-8')).toBeNull();
+  });
+
+  it("are none in a pilot's settings", () => {
+    expect(reportOptionsOf(settings())).toBeNull();
+    expect(reportOptionsOf(settings({ mode: 'study', study: 'study-1' }))).toMatchObject({
+      otherModel: 'count',
+      costCapUsd: 5,
+    });
+  });
+
+  it('refuse a file that holds another study, and a name that is not one', () => {
+    settingsFile('study-9', { study: 'study-7' });
+    expect(() => settingsOptions(folder, 'study-9')).toThrow(
+      'bench/study/study-9.json holds the settings of study-7',
+    );
+    expect(() => settingsOptions(folder, '../study-9')).toThrow("not a study's name: ../study-9");
+  });
+
+  it('give a study its report with no flag, and refuse a flag that contradicts them', async () => {
+    results();
+    settingsFile('study-1', {
+      repetitions: 3,
+      pairedStrata: ['angular-context', 'keyboard-and-focus', 'axe-core'],
+      maxBudgetUsd: 5,
+    });
+    const fromFile: Context = {
+      ...context().value,
+      preregistered: (study) => settingsOptions(folder, study),
+    };
+    const printed: string[] = [];
+    await main(['results.jsonl', ...GROUND], { ...fromFile, print: (text) => printed.push(text) });
+    const flags = context();
+    await main(['results.jsonl', ...STUDY], flags.value);
+    expect(printed).toEqual(flags.printed);
+    await expect(main(['results.jsonl', ...GROUND, '--cost-cap', '6'], fromFile)).rejects.toThrow(
+      '--cost-cap 6 contradicts the preregistration, which fixes 5',
+    );
   });
 });
 
@@ -132,6 +201,7 @@ describe("the options of a study's report", () => {
     ['--repetitions', 0],
     ['--strata', 2],
     ['--other-model', 4],
+    ['--cost-cap', 6],
   ])('fail with no %s and no preregistration that fixes it', async (flag, index) => {
     results();
     const given = STUDY_FLAGS.filter((_, at) => at !== index && at !== index + 1);
@@ -143,7 +213,7 @@ describe("the options of a study's report", () => {
   it('names every option missing', async () => {
     results();
     await expect(main(['results.jsonl', ...GROUND], context().value)).rejects.toThrow(
-      'give --repetitions, --strata, --other-model, or a preregistration that fixes them',
+      'give --repetitions, --strata, --other-model, --cost-cap, or a preregistration that fixes them',
     );
   });
 
@@ -214,6 +284,9 @@ describe('the arguments of npm run report', () => {
     [['--repetitions', '2.5'], 'not "2.5"'],
     [['--strata', 'axe-core,axe'], '--strata takes strata among control, angular-context'],
     [['--other-model', 'drop'], '--other-model takes count or leave-out, not "drop"'],
+    [['--cost-cap', '0'], '--cost-cap takes a positive number of USD, not "0"'],
+    [['--cost-cap', '-1'], 'not "-1"'],
+    [['--cost-cap', 'five'], 'not "five"'],
   ])('refuses %j', (flag, message) => {
     expect(() => parseArguments(['a.jsonl', ...flag])).toThrow(message);
   });

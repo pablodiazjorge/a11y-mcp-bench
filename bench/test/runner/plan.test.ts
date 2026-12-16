@@ -96,9 +96,36 @@ describe('the settings of a study', () => {
     expect(issues({})).toEqual([]);
     expect(issues({ model: 'sonnet' })).toEqual(['model']);
     expect(issues({ study: 'study-1' })).toEqual(['study']);
-    expect(issues({ mode: 'study', study: 'study-1' })).toEqual([]);
     expect(issues({ dayShare: 1 })).toEqual(['dayShare']);
     expect(issues({ seeds: 3 })).toEqual(['']);
+  });
+
+  it("hold the options of a study's report, and none in a pilot's", () => {
+    const pilot: unknown = JSON.parse(
+      readFileSync(join(ROOT, 'bench', 'study', 'pilot.json'), 'utf8'),
+    );
+    const report = {
+      pairedStrata: ['axe-core', 'keyboard-and-focus', 'angular-context'],
+      otherModel: 'count',
+    };
+    const issues = (changes: Record<string, unknown>) => {
+      const parsed = studySettingsSchema.safeParse({ ...(pilot as object), ...changes });
+      return parsed.success ? [] : parsed.error.issues.map((issue) => issue.path.join('.'));
+    };
+    const study = { mode: 'study', study: 'study-1' };
+    expect(issues({ ...study, ...report })).toEqual([]);
+    expect(issues(study)).toEqual(['pairedStrata', 'otherModel']);
+    expect(issues({ ...study, ...report, otherModel: undefined })).toEqual(['otherModel']);
+    expect(issues(report)).toEqual(['pairedStrata', 'otherModel']);
+    expect(issues({ ...study, ...report, pairedStrata: [] })).toEqual(['pairedStrata']);
+    expect(issues({ ...study, ...report, pairedStrata: ['axe-core', 'axe-core'] })).toEqual([
+      'pairedStrata',
+    ]);
+    expect(issues({ ...study, ...report, pairedStrata: ['axe'] })).toEqual(['pairedStrata.0']);
+    expect(issues({ ...study, ...report, pairedStrata: ['axe-core', 'control'] })).toEqual([
+      'pairedStrata.1',
+    ]);
+    expect(issues({ ...study, ...report, otherModel: 'drop' })).toEqual(['otherModel']);
   });
 
   it('name each problem of a file that is not valid', () => {
