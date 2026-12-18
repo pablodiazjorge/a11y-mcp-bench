@@ -377,10 +377,7 @@ export function parseStreamJson(lines: Iterable<string>): Transcript {
     finalText,
     // A refusal shows in the stop reason; when the final event gives none, the main agent's last
     // message does.
-    result:
-      result !== null && result.stopReason === null
-        ? { ...result, stopReason: lastStopReason }
-        : result,
+    result: result?.stopReason === null ? { ...result, stopReason: lastStopReason } : result,
     rateLimits,
     apiRetries,
     invalidLines,
