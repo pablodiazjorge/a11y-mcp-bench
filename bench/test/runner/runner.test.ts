@@ -1,9 +1,10 @@
 // Tests of the runner's loop, end to end with a fake agent and doubles of the copy, the served app
 // and the grader: no build, no browser, no model. Its stops are in `runner-stops.test.ts`.
 
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { runFiles, toolResultsFolder } from '../../src/agent/files.ts';
 import { PENDING_ROW } from '../../src/runner/attempt.ts';
 import { RUN_MARKER } from '../../src/runner/layout.ts';
 import { BEFORE_AGENT, SESSION, USAGE_LIMIT } from '../../src/runner/outcome.ts';
@@ -71,6 +72,62 @@ describe('runSession', () => {
       'mcp-accessibility-scanner',
       'wcag-evidence-mcp',
       'wcag-evidence-mcp',
+    ]);
+  });
+
+  it("drops the sandbox's empty mount points before the diff, and logs which", async () => {
+    const atChange: string[][] = [];
+    const { seen } = await session(
+      (request) => {
+        // As Claude Code's sandbox leaves them, and a file that the agent wrote.
+        for (const name of ['.env', '.npmrc', 'yarn.lock']) {
+          writeFileSync(join(request.workDir, name), '');
+        }
+        writeFileSync(join(request.workDir, 'dump.html'), '<html></html>');
+        return {};
+      },
+      {
+        // A seeded app that holds an empty `.npmrc` of its own, which stays.
+        buildWorkspace: (_built, work) => {
+          mkdirSync(join(work, 'src'), { recursive: true });
+          writeFileSync(join(work, 'src', 'app.ts'), 'export const app = 1;\n');
+          writeFileSync(join(work, '.npmrc'), '');
+          return Promise.resolve({ folder: work, digest: 'd', cleanDigest: 'c', packagesMs: 1 });
+        },
+        change: (_snapshot, work) => {
+          atChange.push(readdirSync(work).sort());
+          return Promise.resolve(Buffer.from('diff --git a/src/app.ts b/src/app.ts\n'));
+        },
+      },
+    );
+    expect(atChange[0]).toEqual(['.npmrc', 'dump.html', 'src']);
+    const logged = seen.log.filter((line) => line.includes('as mount points'));
+    expect(logged).toHaveLength(6);
+    expect(logged[0]).toMatch(/as mount points: \.env, yarn\.lock$/);
+  });
+
+  it("marks the calls that reach outside the run's folders or its served app, each run by its own", async () => {
+    const call = (id: string, name: string, input: unknown) => ({
+      type: 'assistant',
+      parent_tool_use_id: null,
+      message: { content: [{ type: 'tool_use', id, name, input }] },
+    });
+    const { rows } = await session((request) => ({
+      script: {
+        // The copy and the saved tool results are the run's; the attempt's folder holds them.
+        calls: [{ name: 'Read', input: { file_path: join(request.workDir, 'src', 'app.ts') } }],
+        more: [
+          call('m1', 'Read', {
+            file_path: join(toolResultsFolder(runFiles(request.runDir).configDir), 'a.txt'),
+          }),
+          call('m2', 'Read', { file_path: join(request.runDir, 'x') }),
+          call('m3', 'Bash', { command: 'curl -s http://127.0.0.1:4317/cart' }),
+        ],
+      },
+    }));
+    expect(rows[0]?.agent?.isolationFlags).toEqual([
+      { kind: 'path', event: 3 },
+      { kind: 'command', event: 4 },
     ]);
   });
 

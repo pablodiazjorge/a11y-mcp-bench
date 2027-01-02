@@ -21,6 +21,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -32,6 +33,55 @@ export const PATHSPECS: readonly string[] = [
   '.',
   ...[...LEFT_OUT].map((name) => `:(exclude,glob,icase)**/${name}/**`),
 ];
+
+/**
+ * The files that Claude Code's sandbox leaves at the root of the work folder, empty, as the mount
+ * points of the paths it protects there. The list is the one that every diff of pilot-1 added,
+ * 120 of 120, with Claude Code 2.1.332 (observed on 2026-12-18), not one written from memory.
+ */
+export const SANDBOX_MOUNT_POINTS: readonly string[] = [
+  '.env',
+  '.env.development',
+  '.env.development.local',
+  '.env.local',
+  '.env.production',
+  '.env.production.local',
+  '.env.test',
+  '.env.test.local',
+  '.gitmodules',
+  '.npmrc',
+  '.yarnrc',
+  '.yarnrc.yml',
+  'bunfig.toml',
+  'package-lock.json',
+  'pnpm-lock.yaml',
+  'yarn.lock',
+];
+
+/** The names of `SANDBOX_MOUNT_POINTS` that `work` holds, as the seeded app holds them. */
+export const sandboxNamesIn = (work: string): string[] =>
+  SANDBOX_MOUNT_POINTS.filter(
+    (name) => lstatSync(join(work, name), { throwIfNoEntry: false }) !== undefined,
+  );
+
+/**
+ * Removes from `work` the files that the sandbox left as mount points, so that the diff holds the
+ * agent's change alone; returns their names. A file goes only when it is in the list, the seeded app
+ * did not hold it (`seeded`), it is a regular file and it is empty: anything that the agent wrote
+ * stays.
+ */
+export function dropSandboxMountPoints(work: string, seeded: readonly string[]): string[] {
+  const dropped: string[] = [];
+  for (const name of SANDBOX_MOUNT_POINTS) {
+    if (seeded.includes(name)) continue;
+    const path = join(work, name);
+    const found = lstatSync(path, { throwIfNoEntry: false });
+    if (found === undefined || !found.isFile() || found.size !== 0) continue;
+    rmSync(path);
+    dropped.push(name);
+  }
+  return dropped;
+}
 
 /** Attributes that outrank the tree's: no conversion of text, no filter, git's own binary check. */
 const ATTRIBUTES = '* -text -filter -ident -working-tree-encoding !eol !diff !merge\n';

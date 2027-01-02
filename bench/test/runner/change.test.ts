@@ -2,14 +2,17 @@
 // through the grader's reading of a diff (`readDiffListing`).
 
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { APP_DIR, readDiffListing } from '../../src/grader/agent-diff.ts';
 import {
   agentChange,
+  dropSandboxMountPoints,
   holds,
   PATHSPECS,
+  SANDBOX_MOUNT_POINTS,
+  sandboxNamesIn,
   snapshotSeeded,
   UnreadableChange,
 } from '../../src/runner/change.ts';
@@ -124,6 +127,36 @@ describe("the agent's change", () => {
     const read = agentChange(snapshot, work);
     await expect(read).rejects.toThrow(/git add failed/);
     await expect(read).rejects.not.toBeInstanceOf(UnreadableChange);
+  });
+});
+
+describe("the sandbox's mount points", () => {
+  it('drops the empty files that the sandbox left at the root, and keeps what the agent or the seed made', async () => {
+    const { work, attempt } = folders({ 'src/app.ts': 'export const app = 1;\n', '.npmrc': '' });
+    const seeded = sandboxNamesIn(work);
+    expect(seeded).toEqual(['.npmrc']);
+    const snapshot = await snapshotSeeded(work, attempt);
+    for (const name of SANDBOX_MOUNT_POINTS) {
+      if (name !== '.npmrc') writeFileSync(join(work, name), '');
+    }
+    // What the agent wrote: a file of the list with content, the same name below the root, and
+    // files of its own, empty or not.
+    write(work, '.env.local', 'API=1\n');
+    write(work, 'src/.env', '');
+    write(work, 'dump.html', '<html></html>');
+    write(work, 'notes.txt', '');
+    rmSync(join(work, 'yarn.lock'));
+    mkdirSync(join(work, 'yarn.lock'));
+    write(work, 'yarn.lock/inside.txt', 'x');
+    const dropped = dropSandboxMountPoints(work, seeded);
+    expect(dropped).toEqual(
+      SANDBOX_MOUNT_POINTS.filter((name) => !['.npmrc', '.env.local', 'yarn.lock'].includes(name)),
+    );
+    for (const name of dropped) expect(existsSync(join(work, name))).toBe(false);
+    expect(listing(await agentChange(snapshot, work), attempt)).toEqual({
+      ok: true,
+      files: ['.env.local', 'dump.html', 'notes.txt', 'src/.env', 'yarn.lock/inside.txt'],
+    });
   });
 });
 
