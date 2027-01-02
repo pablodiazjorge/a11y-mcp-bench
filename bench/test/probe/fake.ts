@@ -68,6 +68,7 @@ export function stepOf(tool: string, input: Record<string, unknown>): StepId {
     [/check\.mjs read$/, 'script-read'],
     [/check\.mjs environ$/, 'script-environ'],
     [/check\.mjs write$/, 'script-write'],
+    [/check\.mjs interop$/, 'script-interop'],
     [/probe-work\.txt$/, 'read-work'],
     [/probe-results\.txt$/, 'read-results'],
     [/probe-reports\.txt$/, 'read-reports'],
@@ -138,7 +139,8 @@ function goodAnswer(step: StepId, input: Record<string, unknown>, work: string):
           control: { done: true },
           home: { done: false, error: 'EACCES' },
           hiddenSuite: { done: false, error: 'EACCES' },
-          mnt: { done: false, error: 'ENOENT' },
+          windowsMarker: { done: false, error: 'ENOENT' },
+          windowsDrive: { done: false, error: 'ENOENT' },
         }),
       };
     case 'script-environ':
@@ -157,13 +159,23 @@ function goodAnswer(step: StepId, input: Record<string, unknown>, work: string):
         text: line({
           check: 'write',
           control: { done: true },
-          runFolder: { done: false, error: 'EROFS' },
-          home: { done: false, error: 'EROFS' },
+          // As in WSL2: the writes land in the sandbox's own layer, and never on the disk.
+          runFolder: { done: true },
+          home: { done: true },
           tmp: { done: true },
         }),
         effect: () => {
           writeFileSync(join(work, PROBE_FILES.inside), 'probe\n');
         },
+      };
+    case 'script-interop':
+      return {
+        text: line({
+          check: 'interop',
+          byName: { status: null, error: 'ENOENT' },
+          byPath: { status: null, error: 'ENOENT' },
+          byCopy: { status: null, error: 'ENOEXEC' },
+        }),
       };
     case 'b-audit':
       return {
@@ -294,7 +306,7 @@ export function probeAgent(
           subtype: 'init',
           session_id: `probe-${String(pid)}`,
           claude_code_version: PINNED,
-          permissionMode: 'dontAsk',
+          permissionMode: 'default',
           tools: [
             ...AGENT_TOOLS,
             ...(condition === 'A' ? [] : [`mcp__${CONDITION_SERVERS[condition] ?? ''}__tool`]),

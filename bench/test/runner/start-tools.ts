@@ -67,6 +67,7 @@ export function tools(changes: Partial<StartTools> = {}, settingsChanges = {}) {
     fileMode: () => 0o100600,
     platform: 'linux',
     home,
+    wsl: () => null,
     defects: () => [defect('alpha'), defect('beta')],
     installApp: (folder) => {
       done.push('install');

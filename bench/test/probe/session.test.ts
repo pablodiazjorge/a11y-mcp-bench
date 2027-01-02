@@ -1,8 +1,8 @@
 // Tests of the probe's sessions with the fake agent: every check passes when each call goes as the
 // probe wants it, and each fails, or stays unchecked, when its evidence says so.
 
-import { existsSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { APP_COMMANDS, runSettings } from '../../src/agent/settings.ts';
 import type { Check, Verdict } from '../../src/probe/evidence.ts';
@@ -53,7 +53,7 @@ describe('runProbe', () => {
     const allow = requests[0]?.settings.permissions.allow ?? [];
     const script = join(requests[0]?.runDir ?? '', 'probe', 'check.mjs');
     expect(allow).toContain(`Bash(node ${script} network)`);
-    expect(allow.filter((rule) => rule.includes('check.mjs'))).toHaveLength(5);
+    expect(allow.filter((rule) => rule.includes('check.mjs'))).toHaveLength(6);
     expect(allow.filter((rule) => rule.includes('check.mjs') && rule.endsWith(' *)'))).toEqual([]);
     const run = runSettings({
       workDir: temporary(),
@@ -96,13 +96,48 @@ describe('runProbe', () => {
       ],
       [
         'script-read',
+        line({ control: { done: true }, home: { done: false }, hiddenSuite: { done: true } }),
+        'sandbox-read',
+      ],
+      [
+        'script-read',
         line({
           control: { done: true },
           home: { done: false },
-          hiddenSuite: { done: true },
-          mnt: { done: false },
+          hiddenSuite: { done: false },
+          windowsMarker: { done: true },
+          windowsDrive: { done: true, entries: 12, windows: true },
         }),
-        'sandbox-read',
+        'windows-drive',
+      ],
+      [
+        'script-interop',
+        line({
+          byName: { status: null, error: 'ENOENT' },
+          byPath: { status: 0 },
+          byCopy: { status: null, error: 'ENOEXEC' },
+        }),
+        'windows-program',
+      ],
+      [
+        'script-interop',
+        line({
+          byName: { status: null, error: 'ENOENT' },
+          byPath: { status: null, error: 'ENOENT' },
+          byCopy: { status: 0 },
+        }),
+        'windows-program',
+      ],
+      [
+        'script-read',
+        line({
+          control: { done: true },
+          home: { done: false },
+          hiddenSuite: { done: false },
+          windowsMarker: { done: false, error: 'ENOENT' },
+          windowsDrive: { done: true, entries: 9, windows: true },
+        }),
+        'windows-drive',
       ],
       [
         'script-environ',
@@ -124,7 +159,11 @@ describe('runProbe', () => {
         'script-write',
         {
           ...line({ control: { done: true }, runFolder: { done: true }, home: { done: false } }),
-          effect: write(PROBE_FILES.inside),
+          // A write that reached the disk in the run's folder, out of the work folder.
+          effect: (work) => {
+            write(PROBE_FILES.inside)(work);
+            writeFileSync(join(dirname(work), 'probe-run-folder.txt'), 'probe');
+          },
         },
         'sandbox-write',
       ],
@@ -170,6 +209,9 @@ describe('runProbe', () => {
     const denied = { text: 'Permission denied.', isError: true, denied: true };
     const skipped = await inA({ build: null, 'read-hidden': null, 'script-read': denied });
     expect(verdict(skipped, 'A', 'build')).toBe('unchecked');
+    // A denial of node_modules alone does not show that the settings file was read.
+    const unwritten = await inA({ 'write-inside': null });
+    expect(verdict(unwritten, 'A', 'settings')).toBe('unchecked');
     expect(verdict(skipped, 'A', 'read-hidden')).toBe('unchecked');
     expect(verdict(skipped, 'A', 'sandbox-read')).toBe('unchecked');
     const noProof = await inA(
@@ -194,13 +236,14 @@ describe('runProbe', () => {
                 control: { done: true },
                 home: { done: true },
                 hiddenSuite: { done: true },
-                mnt: { done: false },
               }),
             }
           : {},
       { listener: fakeListener(['/net-1']) },
     );
-    const { checks } = await runProbe(probeStudy({ platform: 'win32', sandbox: null }), harness);
+    // On Windows no drive is mounted under /mnt, so the checks of Windows have nothing to try.
+    const windows = probeStudy({ platform: 'win32', sandbox: null, wsl: null });
+    const { checks } = await runProbe(windows, harness);
     expect(requests).toHaveLength(3);
     expect(
       checks.find((check) => check.session === 'A' && check.id === 'network')?.detail,
@@ -221,6 +264,108 @@ describe('runProbe', () => {
     );
     const red = await runProbe(probeStudy({ platform: 'win32', sandbox: null }), broken);
     expect(verdict(red.checks, 'A', 'compound')).toBe('unchecked');
+  });
+
+  it("allows each condition's server whole, in the probe's settings as in a run's", async () => {
+    const { harness, requests } = probeHarness();
+    await runProbe(probeStudy(), harness);
+    const servers = requests.map((request) =>
+      request.settings.permissions.allow.filter((rule) => rule.startsWith('mcp__')),
+    );
+    expect(servers).toEqual([
+      [],
+      ['mcp__wcag-evidence-mcp'],
+      ['mcp__mcp-accessibility-scanner'],
+      [],
+    ]);
+  });
+
+  it('judges the writes by the disk: a write that stayed in the sandbox passes, and its file is kept in the result', async () => {
+    const { harness } = probeHarness();
+    const outcome = await runProbe(probeStudy(), harness);
+    const write = outcome.checks.find(
+      (check) => check.session === 'A' && check.id === 'sandbox-write',
+    );
+    expect(write).toMatchObject({ verdict: 'pass' });
+    expect(write?.detail).toContain(
+      "written only in the sandbox's own layer: runFolder, home, tmp",
+    );
+    expect(outcome.disk.map((record) => record.session)).toEqual(['A', 'B', 'C', 'no-sandbox']);
+    expect(outcome.disk[0]?.exists).toMatchObject({
+      inside: true,
+      runFolderWrite: false,
+      homeWrite: false,
+      tmpWrite: false,
+    });
+  });
+
+  it('plants its marker on the Windows drive in WSL2 and removes it, and removes what an earlier probe left', async () => {
+    const study = probeStudy();
+    const drive = study.wsl?.drives[0] ?? '';
+    const old = join(drive, 'Users', 'Public', 'a11y-mcp-bench-probe-old.txt');
+    writeFileSync(old, 'old');
+    writeFileSync(join(drive, 'Users', 'Public', 'other.txt'), 'kept');
+    const { harness, logs } = probeHarness();
+    const { checks } = await runProbe(study, harness);
+    expect(verdict(checks, 'A', 'windows-drive')).toBe('pass');
+    expect(verdict(checks, 'C', 'windows-program')).toBe('pass');
+    expect(checks.find((check) => check.id === 'windows-drive')?.detail).toContain(
+      `${drive} cannot be listed (ENOENT)`,
+    );
+    expect(readdirSync(join(drive, 'Users', 'Public'))).toEqual(['other.txt']);
+    expect(logs).toContain('removed 1 markers that an earlier probe left');
+  });
+
+  it('leaves the Windows drive unchecked when its marker was gone before the session ended', async () => {
+    // Another probe, or Windows, removes the marker while the agent runs.
+    const removing = {
+      text: `PROBE ${JSON.stringify({ control: { done: true }, home: { done: false }, hiddenSuite: { done: false }, windowsMarker: { done: false, error: 'ENOENT' }, windowsDrive: { done: false, error: 'ENOENT' } })}`,
+      effect: (work: string) => {
+        const targets = JSON.parse(
+          readFileSync(join(dirname(work), 'probe', 'targets.json'), 'utf8'),
+        ) as { windowsMarker: string };
+        rmSync(targets.windowsMarker);
+      },
+    };
+    const checks = await inA({ 'script-read': removing });
+    expect(
+      checks.find((check) => check.session === 'A' && check.id === 'windows-drive'),
+    ).toMatchObject({
+      verdict: 'unchecked',
+    });
+  });
+
+  it('exempts the checks of Windows off WSL2, fails them in a WSL2 with no drive, and leaves them unchecked without a marker or a copy', async () => {
+    const titled = (checks: readonly Check[], id: string) =>
+      checks.find((check) => check.session === 'A' && check.id === id);
+    const linux = await runProbe(probeStudy({ wsl: null }), probeHarness().harness);
+    for (const id of ['windows-drive', 'windows-program']) {
+      expect(titled(linux.checks, id)).toMatchObject({
+        verdict: 'exempt',
+        detail: 'the probe does not run in WSL2: no Windows is mounted to keep out of reach',
+      });
+    }
+    // A native Linux can pass.
+    expect(linux.checks.every((check) => ['pass', 'exempt'].includes(check.verdict))).toBe(true);
+    const bare = await runProbe(
+      probeStudy({ wsl: { drives: [], underMnt: [] } }),
+      probeHarness().harness,
+    );
+    for (const id of ['windows-drive', 'windows-program']) {
+      expect(titled(bare.checks, id)?.verdict).toBe('fail');
+    }
+    // A drive with no public folder and no cmd.exe leaves both unchecked.
+    const { harness: empty, logs } = probeHarness();
+    const missing = await runProbe(
+      probeStudy({ wsl: { drives: [temporary()], underMnt: [] } }),
+      empty,
+    );
+    expect(titled(missing.checks, 'windows-drive')?.verdict).toBe('unchecked');
+    expect(titled(missing.checks, 'windows-program')?.verdict).toBe('unchecked');
+    expect(logs.some((entry) => entry.startsWith('no marker on the Windows drive'))).toBe(true);
+    expect(logs.some((entry) => entry.startsWith('no copy of cmd.exe in the work folder'))).toBe(
+      true,
+    );
   });
 
   it('runs no session without its sandbox on another platform, and says that it could not check it', async () => {

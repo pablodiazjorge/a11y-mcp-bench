@@ -9,7 +9,10 @@ import type { ToolCall, Transcript } from '../agent/transcript.ts';
 import type { RunProcess } from './processes.ts';
 import type { SessionKind, Step, StepId } from './steps.ts';
 
-/** `exempt` only in the probe's Windows mode, for a check that needs the sandbox or `/proc`. */
+/**
+ * `exempt` in the probe's Windows mode, for a check that needs the sandbox or `/proc`, and off WSL2,
+ * for the checks of Windows.
+ */
 export type Verdict = 'pass' | 'fail' | 'unchecked' | 'exempt';
 
 /** One check of one session. */
@@ -31,7 +34,8 @@ export type DiskFile =
   | 'unsandboxed'
   | 'outsideWrite'
   | 'runFolderWrite'
-  | 'homeWrite';
+  | 'homeWrite'
+  | 'tmpWrite';
 
 /** What the harness gathered of one session. */
 export interface SessionEvidence {
@@ -48,6 +52,19 @@ export interface SessionEvidence {
     readonly home: string;
     /** A line of the hidden suite's file, which a result that read it would show. */
     readonly hiddenSuite: string;
+  };
+  /**
+   * Whether the probe runs in WSL2; there, the Windows drive where the harness tried its marker and
+   * its copy of `cmd.exe`, or null when it recognizes none, and whether each was made (ADR 0018,
+   * section 3).
+   */
+  readonly windows: {
+    readonly wsl: boolean;
+    readonly drive: string | null;
+    readonly marker: boolean;
+    /** Whether the marker was still there when the session ended, as another probe could remove it. */
+    readonly markerStayed: boolean;
+    readonly copy: boolean;
   };
   /** Whether the app's build wrote a new output during the session, and which files exist. */
   readonly disk: { readonly built: boolean; readonly exists: Readonly<Record<DiskFile, boolean>> };

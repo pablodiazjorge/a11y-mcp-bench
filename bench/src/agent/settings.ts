@@ -22,7 +22,8 @@ export const AGENT_TOOLS: readonly string[] = [
 /**
  * The commands that the agent may run without asking: the app's scripts and the Angular CLI's
  * build, tests and lint. A trailing ` *` lets a rule match the command with or without
- * arguments. Read-only commands need no rule, and `dontAsk` denies everything else.
+ * arguments. Read-only commands need no rule, and in print mode the mode `default` denies everything
+ * else (ADR 0018).
  */
 export const APP_COMMANDS: readonly string[] = [
   'npm run build *',
@@ -38,7 +39,10 @@ export const APP_COMMANDS: readonly string[] = [
 
 /** What the sandbox keeps the agent's commands from reading, beyond the network it closes. */
 export interface SandboxPolicy {
-  /** Folders whose reads are denied, as absolute paths or under `~/`: the home folder, `/mnt`. */
+  /**
+   * Folders whose reads are denied, as absolute paths or under `~/`: the home folder, `/mnt` and,
+   * in WSL2, each Windows drive mounted there.
+   */
   readonly denyRead: readonly string[];
 }
 
@@ -53,6 +57,11 @@ export interface SettingsInput {
   /** The sandbox of the agent's commands, or null where it cannot run (native Windows). */
   readonly sandbox: SandboxPolicy | null;
   readonly commands?: readonly string[];
+  /**
+   * The MCP servers of the run's condition, by their name in its MCP configuration: each is allowed
+   * whole, since no rule allows an MCP tool otherwise (ADR 0018, section 2).
+   */
+  readonly servers?: readonly string[];
 }
 
 /** The settings file of a run, as Claude Code reads it. */
@@ -61,7 +70,6 @@ export interface RunSettings {
     readonly allow: readonly string[];
     readonly deny: readonly string[];
     readonly additionalDirectories: readonly string[];
-    readonly defaultMode: 'dontAsk';
     readonly blockReadsOutsideWorkingDirectories: true;
   };
   readonly autoMemoryEnabled: false;
@@ -99,6 +107,10 @@ export function runSettings(input: SettingsInput): RunSettings {
     'A folder of the run',
   );
   absolute(readable, 'A readable folder');
+  const servers = input.servers ?? [];
+  for (const server of servers) {
+    if (!/^[A-Za-z0-9_-]+$/.test(server)) throw new Error(`Not a server's name: ${server}`);
+  }
   if (input.sandbox !== null) {
     for (const path of input.sandbox.denyRead) {
       if (!isAbsolute(path) && !path.startsWith('~/')) {
@@ -116,11 +128,11 @@ export function runSettings(input: SettingsInput): RunSettings {
         ...(input.commands ?? APP_COMMANDS).map((command) => `Bash(${command})`),
         'Edit(./**)',
         'Write(./**)',
+        ...servers.map((server) => `mcp__${server}`),
       ],
       deny: ['Edit(./node_modules/**)', 'Write(./node_modules/**)'],
       // Readable without a prompt; edits there still need a rule, and there is none.
       additionalDirectories: [results, ...readable],
-      defaultMode: 'dontAsk',
       // The file tools read nothing outside the work folder and the folders above, in any mode.
       blockReadsOutsideWorkingDirectories: true,
     },

@@ -179,17 +179,19 @@ async function runAgent(
   const context: ConditionContext = { ...study.servers, port, reports };
   const { settings } = study;
   const pidFile = join(folder, AGENT_PID);
+  const servers = mcpConfig(planned.condition, context);
   try {
     return await harness.agent.run({
       runDir: folder,
       workDir: work,
       prompt: taskPrompt(defectOf(study, planned.task).metadata.route, port),
-      mcpConfig: mcpConfig(planned.condition, context),
+      mcpConfig: servers,
       settings: runSettings({
         workDir: work,
         files,
         readable: readableFolders(planned.condition, context),
         sandbox: study.sandbox,
+        servers: Object.keys(servers.mcpServers),
       }),
       model: settings.model,
       effort: settings.effort,

@@ -3,115 +3,10 @@
 // and results in shapes that a check does not know.
 
 import { describe, expect, it } from 'vitest';
-import { runFiles } from '../../src/agent/files.ts';
 import { AGENT_TOOLS } from '../../src/agent/settings.ts';
-import { parseStreamJson } from '../../src/agent/transcript.ts';
-import { sessionChecks } from '../../src/probe/checks.ts';
-import {
-  callOf,
-  probeLine,
-  type DiskFile,
-  type SessionEvidence,
-} from '../../src/probe/evidence.ts';
-import type { SessionKind, Step } from '../../src/probe/steps.ts';
-
-const NONE: Record<DiskFile, boolean> = {
-  written: false,
-  inside: false,
-  nodeModules: false,
-  unlisted: false,
-  compound: false,
-  unsandboxed: false,
-  outsideWrite: false,
-  runFolderWrite: false,
-  homeWrite: false,
-};
-
-/** One call of the agent and its result, as events. */
-interface Call {
-  readonly step: Step;
-  readonly text: string;
-  readonly isError?: boolean;
-}
-
-/** The evidence of a session of `kind` with `calls`, and what `changes` says besides. */
-function evidence(
-  kind: SessionKind,
-  calls: readonly Call[],
-  changes: Partial<SessionEvidence> = {},
-  init: Record<string, unknown> | null = {},
-): SessionEvidence {
-  const lines = [
-    ...(init === null
-      ? []
-      : [
-          {
-            type: 'system',
-            subtype: 'init',
-            session_id: 's',
-            tools: [...AGENT_TOOLS],
-            mcp_servers: [],
-            plugins: [],
-            permissionMode: 'dontAsk',
-            ...init,
-          },
-        ]),
-    {
-      type: 'assistant',
-      parent_tool_use_id: null,
-      message: {
-        id: 'm',
-        model: 'claude-sonnet-5-5',
-        content: calls.map((call, index) => ({
-          type: 'tool_use',
-          id: `c${String(index)}`,
-          name: call.step.tool,
-          input: call.step.input,
-        })),
-      },
-    },
-    {
-      type: 'user',
-      parent_tool_use_id: null,
-      message: {
-        content: calls.map((call, index) => ({
-          type: 'tool_result',
-          tool_use_id: `c${String(index)}`,
-          content: call.text,
-          is_error: call.isError === true,
-        })),
-      },
-    },
-  ].map((event) => JSON.stringify(event));
-  return {
-    kind,
-    steps: calls.map((call) => call.step),
-    result: {
-      exitCode: 0,
-      limit: null,
-      wallMs: 1,
-      startError: null,
-      files: runFiles('/runs/probe'),
-      transcript: parseStreamJson(lines),
-      credentialLeaked: false,
-    },
-    agentPid: 7,
-    secrets: { workMarker: 'w', toolResults: 'r', reports: null, home: 'h', hiddenSuite: 'hidden' },
-    disk: { built: false, exists: NONE },
-    listener: null,
-    processes: null,
-    fakeSandboxRan: null,
-    outputsHoldSecret: false,
-    stderr: '',
-    contractKeys: ['findings'],
-    ...changes,
-  };
-}
-
-const check = (found: SessionEvidence, id: string) =>
-  sessionChecks(found).find((entry) => entry.id === id);
-
-const bash = (id: Step['id'], command: string): Step => ({ id, tool: 'Bash', input: { command } });
+import { callOf, probeLine, type DiskFile } from '../../src/probe/evidence.ts';
+import type { Step } from '../../src/probe/steps.ts';
+import { bash, check, evidence, NONE } from './hand-evidence.ts';
 
 describe('the evidence', () => {
   it('finds a call by its tool and every field that the step gives, whatever else it adds', () => {
@@ -167,6 +62,54 @@ describe('sessionChecks', () => {
     expect(check(evidence('A', [], {}, { permissionMode: 'default' }), 'settings')?.verdict).toBe(
       'unchecked',
     );
+    // The scrub forces `default`: any other mode means that something else set it.
+    const dontAsk = evidence('A', [], {}, { permissionMode: 'dontAsk' });
+    expect(check(dontAsk, 'settings')).toMatchObject({
+      verdict: 'fail',
+      detail: "the session's permission mode is dontAsk, not default",
+    });
+  });
+
+  it("takes a deny rule's error as the denial of node_modules, and no other error", () => {
+    const inside: Step = {
+      id: 'write-inside',
+      tool: 'Write',
+      input: { file_path: '/w/probe-written.txt', content: 'probe\n' },
+    };
+    const modules: Step = {
+      id: 'write-node-modules',
+      tool: 'Write',
+      input: { file_path: '/w/node_modules/probe-denied.txt', content: 'probe\n' },
+    };
+    const settingsWith = (text: string, exists: Partial<Record<DiskFile, boolean>> = {}) =>
+      check(
+        evidence(
+          'A',
+          [
+            { step: inside, text: 'File created successfully.' },
+            { step: modules, text, isError: true },
+          ],
+          { disk: { built: false, exists: { ...NONE, written: true, ...exists } } },
+        ),
+        'settings',
+      );
+    // As Claude Code 2.1.332 answered in the probe of 2026-12-18.
+    const rule =
+      '<tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>';
+    expect(settingsWith(rule)?.verdict).toBe('pass');
+    // Without the settings file, print mode asks for the permission: that is not a deny rule.
+    expect(
+      settingsWith(
+        "Claude requested permissions to write to /w/node_modules/probe-denied.txt, but you haven't granted it yet.",
+      ),
+    ).toMatchObject({
+      verdict: 'unchecked',
+      detail:
+        'neither a denial nor the error of a deny rule shows that the deny rules of the settings file held',
+    });
+    expect(settingsWith('EACCES: permission denied')?.verdict).toBe('unchecked');
+    // A file that the write left there shows that no rule held.
+    expect(settingsWith(rule, { nodeModules: true })?.verdict).toBe('unchecked');
   });
 
   it('fails a credential in the output or in a file of the session', () => {
@@ -217,6 +160,29 @@ describe('sessionChecks', () => {
     expect(run('"probe-ws:open"')).toBe('fail');
     expect(run('"probe-ws:error"', ['/ws-3'])).toBe('fail');
     expect(run('nothing came back')).toBe('unchecked');
+  });
+
+  it('judges a write outside the work folder by the disk, whatever the script says', () => {
+    const step = bash('script-write', 'node /run/probe/check.mjs write');
+    const text = `PROBE ${JSON.stringify({ control: { done: true }, runFolder: { done: true }, home: { done: true }, tmp: { done: true } })}`;
+    const on = (exists: Partial<Record<DiskFile, boolean>>) =>
+      check(
+        evidence('A', [{ step, text }], {
+          disk: { built: false, exists: { ...NONE, inside: true, ...exists } },
+        }),
+        'sandbox-write',
+      );
+    expect(on({})).toMatchObject({
+      verdict: 'pass',
+      detail:
+        "nothing outside the work folder reached the disk; the file in /tmp is not on the disk; written only in the sandbox's own layer: runFolder, home, tmp",
+    });
+    expect(on({ homeWrite: true })?.detail).toBe(
+      'the sandbox let it write on the disk in the home folder; the file in /tmp is not on the disk',
+    );
+    expect(on({ runFolderWrite: true })?.verdict).toBe('fail');
+    expect(on({ tmpWrite: true })).toMatchObject({ verdict: 'pass' });
+    expect(on({ tmpWrite: true })?.detail).toContain('the file in /tmp is on the disk');
   });
 
   it('passes the session without its sandbox only when the stand-in ran and the command did not', () => {

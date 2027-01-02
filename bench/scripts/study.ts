@@ -15,7 +15,7 @@
 // the outputs.
 
 import { randomUUID } from 'node:crypto';
-import { readFileSync, statSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -33,6 +33,7 @@ import { startProbe, type ProbeTools } from '../src/probe/start.ts';
 import { isAgentOf } from '../src/runner/agent-process.ts';
 import { agentChange, snapshotSeeded } from '../src/runner/change.ts';
 import { localDayStart } from '../src/runner/runner.ts';
+import { isWsl, wslMounts, type WslMounts } from '../src/runner/wsl.ts';
 import {
   begin,
   ensureInstall,
@@ -86,6 +87,23 @@ function servers(root: string): ServerInfo {
   };
 }
 
+/**
+ * In WSL2, what it mounts that leads to Windows, read from the kernel and the mount table; null on
+ * another system (ADR 0018, section 3).
+ */
+function readWsl(): WslMounts | null {
+  if (process.platform !== 'linux') return null;
+  const mounts = wslMounts(readFileSync('/proc/mounts', 'utf8'));
+  let binfmt: string[] = [];
+  try {
+    binfmt = readdirSync('/proc/sys/fs/binfmt_misc');
+  } catch {
+    // No binfmt_misc to list: the kernel and the mounts still tell.
+  }
+  const kernelRelease = readFileSync('/proc/sys/kernel/osrelease', 'utf8');
+  return isWsl({ kernelRelease, binfmt, mounts }) ? mounts : null;
+}
+
 /** The real tools of the runner, for the checkout at `root`. */
 export function realTools(root: string): StartTools {
   const log = (line: string) => {
@@ -97,6 +115,7 @@ export function realTools(root: string): StartTools {
     fileMode: (path) => statSync(path).mode,
     platform: process.platform,
     home: homedir(),
+    wsl: readWsl,
     defects: () => loadCatalog(root).defects,
     installApp: (folder) => installApp(root, folder),
     lockInputs: () => lockInputs(root),
@@ -118,7 +137,10 @@ export function realTools(root: string): StartTools {
         serveApp: (work, output) => serveApp({ work, output }),
         snapshot: snapshotSeeded,
         change: agentChange,
-        agent: claudeCodeAgent({ executable: claudeCode.executable }),
+        agent: claudeCodeAgent({
+          executable: claudeCode.executable,
+          windowsDrives: readWsl()?.drives ?? [],
+        }),
         grade: (defect, diffFile) => gradeSavedDiff({ root, defect, diffFile, baseline }, copies),
         now: Date.now,
         dayStart: localDayStart,
@@ -149,7 +171,12 @@ export function realProbeTools(root: string): ProbeTools {
       buildWorkspace: (work) =>
         buildWorkspace({ root, defect: null, install: place.install, work }),
       serveApp: (work, output) => serveApp({ work, output }),
-      agent: (env) => claudeCodeAgent({ executable: claudeCode.executable, parentEnv: env }),
+      agent: (env) =>
+        claudeCodeAgent({
+          executable: claudeCode.executable,
+          parentEnv: env,
+          windowsDrives: readWsl()?.drives ?? [],
+        }),
       env: process.env,
       processes:
         process.platform === 'linux'

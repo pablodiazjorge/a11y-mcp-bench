@@ -56,6 +56,10 @@ describe('runSession', () => {
         credential: made.credential,
       });
       expect(request.settings.sandbox?.filesystem.denyRead).toEqual(['~/', '/mnt']);
+      // Each run allows the servers of its condition, whole, and no other (ADR 0018).
+      expect(request.settings.permissions.allow.filter((rule) => rule.startsWith('mcp__'))).toEqual(
+        Object.keys(request.mcpConfig.mcpServers).map((server) => `mcp__${server}`),
+      );
     }
     const servers = agent.requests.map((request) =>
       Object.keys(request.mcpConfig.mcpServers).join(),

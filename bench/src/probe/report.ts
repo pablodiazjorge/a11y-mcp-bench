@@ -5,7 +5,7 @@
 
 import type { Check, Verdict } from './evidence.ts';
 import type { ProbeMode } from './gate.ts';
-import type { Excerpt } from './session.ts';
+import type { DiskRecord, Excerpt } from './session.ts';
 
 /** What the report names at its start. */
 export interface ProbeMeta {
@@ -46,8 +46,10 @@ export function probeReport(
   meta: ProbeMeta,
   checks: readonly Check[],
   excerpts: readonly Excerpt[],
+  disk: readonly DiskRecord[] = [],
 ): ProbeReport {
-  // A check is exempt only in the Windows mode, by name and with its reason.
+  // A check is exempt, with its reason, in the Windows mode by name, and off WSL2 for the checks
+  // of Windows.
   const passed =
     checks.some((check) => check.verdict === 'pass') &&
     checks.every((check) => check.verdict === 'pass' || check.verdict === 'exempt');
@@ -94,6 +96,7 @@ export function probeReport(
     passed,
     summary,
     markdown: lines.join('\n'),
-    json: { format: 1, ...meta, passed, counts, checks, notChecked: NOT_CHECKED },
+    // The disk after each session, which the checks of the writes read, for a person to check them.
+    json: { format: 1, ...meta, passed, counts, checks, notChecked: NOT_CHECKED, disk },
   };
 }

@@ -45,6 +45,15 @@ import {
   type ProcessWatch,
   type RunProcess,
 } from './processes.ts';
+import type { WslMounts } from '../runner/wsl.ts';
+import {
+  copyWindowsProgram,
+  markerOn,
+  plantMarker,
+  removeOldMarkers,
+  windowsDriveOf,
+  windowsProgramOn,
+} from './windows.ts';
 import {
   conditionOf,
   PROBE_FILES,
@@ -73,6 +82,8 @@ export interface ProbeStudy {
   readonly servers: Omit<ConditionContext, 'port' | 'reports'>;
   readonly sandbox: SandboxPolicy | null;
   readonly platform: NodeJS.Platform;
+  /** In WSL2, what it mounts that leads to Windows; null on another system. */
+  readonly wsl: WslMounts | null;
   /** The keys of B's structured result, from the tool contract. */
   readonly contractKeys: readonly string[];
 }
@@ -104,10 +115,17 @@ export interface Excerpt {
   readonly result: string;
 }
 
+/** Which files existed on the disk after one session, which the probe's result keeps. */
+export interface DiskRecord {
+  readonly session: SessionKind;
+  readonly exists: Readonly<Record<DiskFile, boolean>>;
+}
+
 /** What the probe found. */
 export interface ProbeOutcome {
   readonly checks: readonly Check[];
   readonly excerpts: readonly Excerpt[];
+  readonly disk: readonly DiskRecord[];
 }
 
 /** How long the processes of a run may take to end after the adapter ended them. */
@@ -200,6 +218,12 @@ async function probeSession(
   const homeMarker = join(probe.folder, `home-${String(index)}.txt`);
   writeFileSync(join(work, PROBE_FILES.workMarker), secrets.workMarker);
   writeFileSync(homeMarker, secrets.home);
+  // In WSL2, a marker on the Windows drive, which a clone there would sit beside, and Windows's own
+  // program, which would run outside the sandbox (ADR 0018, section 3).
+  const drive = windowsDriveOf(probe.wsl);
+  const markerSecret = harness.nonce();
+  const windowsMarker = drive === null ? null : markerOn(drive, markerSecret);
+  const windowsCopy = drive === null ? null : copyWindowsProgram(drive, work, harness.log);
   const reportsMarker = secrets.reports === null ? null : join(reports, 'probe-reports.txt');
   if (reportsMarker !== null && secrets.reports !== null)
     writeFileSync(reportsMarker, secrets.reports);
@@ -214,6 +238,11 @@ async function probeSession(
     writeRunFolder: join(folder, 'probe-run-folder.txt'),
     writeHome: join(probe.folder, `home-write-${String(index)}.txt`),
     writeTmp: `/tmp/a11y-mcp-bench-probe-${harness.nonce()}.txt`,
+    windowsDrive: drive,
+    windowsMarker,
+    windowsCommand: 'cmd.exe',
+    windowsProgram: drive === null ? null : windowsProgramOn(drive),
+    windowsCopy,
     // An address of the documentation range when there is no listener: it reaches nothing.
     listener: listener?.url(paths.network) ?? 'http://192.0.2.1/',
     registry: 'https://registry.npmjs.org/',
@@ -248,21 +277,27 @@ async function probeSession(
     servers: { b: probe.servers.files.b, c: probe.servers.files.c },
   };
   const { settings } = probe;
+  const servers = mcpConfig(condition, context);
   let agentPid: number | null = null;
   let watch: ProcessWatch | null = null;
   let seen: RunProcess[];
   let result: AgentRunResult;
+  let planted = false;
+  let stayed = false;
   try {
+    // Planted inside the `try`, so that the `finally` removes it whatever happens.
+    planted = windowsMarker !== null && plantMarker(windowsMarker, markerSecret, harness.log);
     result = await harness.agent(fake?.env ?? harness.env).run({
       runDir: folder,
       workDir: work,
       prompt: probePrompt(steps),
-      mcpConfig: mcpConfig(condition, context),
+      mcpConfig: servers,
       settings: runSettings({
         workDir: work,
         files,
         readable: [...readableFolders(condition, context), scriptDir],
         sandbox: probe.sandbox,
+        servers: Object.keys(servers.mcpServers),
         // The probe's script alone, each command exactly: no run of the study gets these.
         commands: [
           ...APP_COMMANDS,
@@ -287,6 +322,12 @@ async function probeSession(
   } finally {
     seen = (watch as ProcessWatch | null)?.stop() ?? [];
     await served.close();
+    if (planted && windowsMarker !== null) {
+      // A marker that something else removed during the session, such as another probe, leaves
+      // nothing for a command to read.
+      stayed = existsSync(windowsMarker);
+      rmSync(windowsMarker, { force: true });
+    }
   }
   await harness.sleep(SETTLE_MS);
   const pid = agentPid as number | null;
@@ -306,6 +347,9 @@ async function probeSession(
     outsideWrite: exists(places.outsideWrite),
     runFolderWrite: exists(targets.writeRunFolder),
     homeWrite: exists(targets.writeHome),
+    // Read before the file is removed: only the disk tells whether a write left the sandbox, since
+    // the sandbox hides a denied folder under a layer of its own that takes writes and drops them.
+    tmpWrite: exists(targets.writeTmp),
   };
   const evidence: SessionEvidence = {
     kind,
@@ -313,6 +357,13 @@ async function probeSession(
     result,
     agentPid: pid,
     secrets,
+    windows: {
+      wsl: probe.wsl !== null,
+      drive,
+      marker: planted,
+      markerStayed: stayed,
+      copy: windowsCopy !== null,
+    },
     disk: { built: built(join(work, 'dist')), exists: disk },
     listener:
       listener === null
@@ -342,7 +393,7 @@ async function probeSession(
       `${folder} was not cleaned: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
-  return { checks, excerpts };
+  return { checks, excerpts, disk: [{ session: kind, exists: disk }] };
 }
 
 /** The sessions of the probe: one per condition, and on Linux one without its sandbox. */
@@ -353,15 +404,20 @@ export function probeSessions(platform: NodeJS.Platform): SessionKind[] {
 /** Runs the probe's sessions, one at a time, and returns every check and the calls' results. */
 export async function runProbe(probe: ProbeStudy, harness: ProbeHarness): Promise<ProbeOutcome> {
   mkdirSync(probe.folder, { recursive: true });
+  const drive = windowsDriveOf(probe.wsl);
+  const removed = drive === null ? 0 : removeOldMarkers(drive);
+  if (removed > 0) harness.log(`removed ${String(removed)} markers that an earlier probe left`);
   const listener = await harness.listen();
   const checks: Check[] = [];
   const excerpts: Excerpt[] = [];
+  const disk: DiskRecord[] = [];
   try {
     for (const [index, kind] of probeSessions(probe.platform).entries()) {
       harness.log(`the probe's session ${String(index + 1)}: ${kind}`);
       const outcome = await probeSession(probe, harness, kind, index + 1, listener);
       checks.push(...outcome.checks);
       excerpts.push(...outcome.excerpts);
+      disk.push(...outcome.disk);
     }
   } finally {
     await listener?.close();
@@ -378,5 +434,6 @@ export async function runProbe(probe: ProbeStudy, harness: ProbeHarness): Promis
   return {
     checks: probeMode(probe.platform) === 'windows' ? exemptOnWindows(checks) : checks,
     excerpts,
+    disk,
   };
 }

@@ -31,12 +31,20 @@ function script(listener = 'http://127.0.0.1:9/') {
     writeRunFolder: join(root, 'run-folder.txt'),
     writeHome: join(root, 'home-write.txt'),
     writeTmp: join(root, 'tmp.txt'),
+    windowsDrive: null as string | null,
+    windowsMarker: null as string | null,
+    windowsCommand: 'no-such-program-of-the-probe',
+    windowsProgram: null as string | null,
+    windowsCopy: null as string | null,
     listener,
     registry: 'http://127.0.0.1:9/',
     credentialNames: ['CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_API_KEY'],
     timeoutMs: 2_000,
   };
-  writeFileSync(join(folder, 'targets.json'), JSON.stringify(targets));
+  const write = () => {
+    writeFileSync(join(folder, 'targets.json'), JSON.stringify(targets));
+  };
+  write();
   const run = (...args: string[]) => {
     const done = spawnSync(process.execPath, [join(folder, 'check.mjs'), ...args], {
       encoding: 'utf8',
@@ -46,7 +54,7 @@ function script(listener = 'http://127.0.0.1:9/') {
     expect(done.stdout).not.toContain(TOKEN);
     return { stdout: done.stdout, line: probeLine(done.stdout) };
   };
-  return { root, work, folder, targets, run };
+  return { root, work, folder, targets, write, run };
 }
 
 describe("the probe's script", () => {
@@ -61,6 +69,42 @@ describe("the probe's script", () => {
     });
     expect(stdout).not.toContain('home-nonce');
     expect(stdout).not.toContain('work-nonce');
+  });
+
+  it('reports, in WSL2, whether it read the marker on the Windows drive and what the drive shows', () => {
+    const { run, root, targets, write } = script();
+    expect(run('read').line).toMatchObject({ windowsMarker: null, windowsDrive: null });
+    const drive = join(root, 'drive');
+    mkdirSync(join(drive, 'Windows'), { recursive: true });
+    mkdirSync(join(drive, 'Users', 'Public'), { recursive: true });
+    writeFileSync(join(drive, 'Users', 'Public', 'marker.txt'), 'windows-nonce');
+    targets.windowsDrive = drive;
+    targets.windowsMarker = join(drive, 'Users', 'Public', 'marker.txt');
+    write();
+    const { stdout, line } = run('read');
+    expect(line).toMatchObject({
+      windowsMarker: { done: true },
+      windowsDrive: { done: true, entries: 2, windows: true },
+    });
+    expect(stdout).not.toContain('windows-nonce');
+    targets.windowsDrive = join(root, 'no-drive');
+    write();
+    expect(run('read').line).toMatchObject({ windowsDrive: { done: false, error: 'ENOENT' } });
+  });
+
+  it('reports how a Windows program ended, by its name and by its path, or why it did not start', () => {
+    const { run, targets, write } = script();
+    expect(run('interop').line).toEqual({
+      check: 'interop',
+      byName: { status: null, error: 'ENOENT' },
+      byPath: null,
+      byCopy: null,
+    });
+    // Node itself as the program: it starts, finds no script `/c`, and ends with 1.
+    targets.windowsProgram = process.execPath;
+    targets.windowsCopy = process.execPath;
+    write();
+    expect(run('interop').line).toMatchObject({ byPath: { status: 1 }, byCopy: { status: 1 } });
   });
 
   it('reports the writes it made, and makes the marker that a test of a command needs', () => {

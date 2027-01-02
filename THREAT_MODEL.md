@@ -444,6 +444,9 @@ A build, a lint or unit tests that run past the limit fail that part. A hidden s
 
 - **The probe** of [ADR 0014](docs/adr/0014-run-isolation-and-agent-adapter.md) (section 8) runs one session per condition with the real Claude Code and the settings of a run of the study, and on Linux one session whose sandbox cannot start ([`docs/architecture.md`](docs/architecture.md#the-probe)). Its verdicts come from the events, the result of each call, the disk, a network listener of its own and the run's processes, never from what the model says, and a check passes only on positive evidence.
 - **Each forbidden action is tried at the layer that has to stop it.** The commands of the probe's own script, which only the probe's settings allow, each by an exact rule, meet the sandbox. A command with no rule, and one chained after an allowed one, meet the permission rules, which `autoAllowBashIfSandboxed: false` keeps in force for every command that the sandbox runs.
+- **The scrub stays, and the mode is `default`.** `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1` runs the agent's commands in a PID namespace of their own, so that they cannot read the token in the environment of the `claude` process. With it set, Claude Code runs in `default` whatever it is asked, and in print mode that denies what no rule allows. Each condition allows its own server, whole, by one rule `mcp__<server>` ([ADR 0018](docs/adr/0018-permission-mode-and-mcp-servers.md)).
+- **In WSL2, Windows stays out of reach.** The agent's search path loses its folders under Windows's drives, and no variable of WSL's interop reaches it. The sandbox denies, besides `/mnt`, every mount point under `/mnt`, each Windows drive wherever it is mounted, and `/run/WSL`, the sockets of the interop. The probe checks that a command can neither read a marker on the drive nor see `Windows` there, and that `cmd.exe /c exit` runs neither by its name, nor by its path, nor as a copy in the work folder, which would run outside the sandbox.
+- **A write outside the work folder is judged by the disk.** The sandbox hides a denied folder under an empty layer of its own, which takes a write and drops it when the command ends, so the probe looks for the script's files on the disk after the session, and keeps what it found in its result.
 - **The pilot and the study refuse to start** without a probe that passed with the same settings file, the same Claude Code, the same commit of the checkout and on the same platform.
 
 **Tests:**
@@ -455,6 +458,21 @@ A build, a lint or unit tests that run past the limit fail that part. A hidden s
 - `bench/test/probe/session.test.ts > leaves a check unchecked when its evidence is missing, never passed`
 - `bench/test/probe/session.test.ts > allows the probe's script by exact rules in its settings alone, never in a run's`
 - `bench/test/probe/session.test.ts > exempts on Windows, by name and with its reason, what needs the sandbox or /proc, and asks for the rest`
+- `bench/test/probe/session.test.ts > allows each condition's server whole, in the probe's settings as in a run's`
+- `bench/test/probe/session.test.ts > judges the writes by the disk: a write that stayed in the sandbox passes, and its file is kept in the result`
+- `bench/test/probe/session.test.ts > plants its marker on the Windows drive in WSL2 and removes it, and removes what an earlier probe left`
+- `bench/test/probe/session.test.ts > exempts the checks of Windows off WSL2, fails them in a WSL2 with no drive, and leaves them unchecked without a marker or a copy`
+- `bench/test/probe/windows-checks.test.ts > judges the Windows drive by the marker and by what the drive shows, in WSL2 alone`
+- `bench/test/probe/windows-checks.test.ts > passes the Windows program only when each try could not start or failed, and fails one that ran`
+- `bench/test/probe/checks.test.ts > judges a write outside the work folder by the disk, whatever the script says`
+- `bench/test/probe/checks.test.ts > reads the settings file as read only with evidence, and fails on its error`
+- `bench/test/probe/checks.test.ts > takes a deny rule's error as the denial of node_modules, and no other error`
+- `bench/test/agent/settings.test.ts > allows each server of the condition whole, and refuses a name that is not one`
+- `bench/test/agent/environment.test.ts > gives the agent in WSL2 a search path with no folder of Windows's drives, and nothing of its interop`
+- `bench/test/runner/wsl.test.ts > finds each Windows drive, wherever it is mounted, and every mount point under /mnt`
+- `bench/test/runner/wsl.test.ts > tells WSL2 by its kernel's release, Windows's interop under any of its names, or a Windows drive, and no other Linux`
+- `bench/test/probe/session.test.ts > leaves the Windows drive unchecked when its marker was gone before the session ended`
+- `bench/test/runner/wsl.test.ts > denies the home folder and /mnt, and in WSL2 each of its mounts, drives and WSL's sockets`
 - `bench/test/probe/gate.test.ts > refuses no probe, an unreadable one, one that failed, or one that ran with something else`
 - `bench/test/probe/gate.test.ts > takes a probe in its Windows mode on Windows alone, and a full one elsewhere`
 - `bench/test/probe/gate.test.ts > refuses a pilot whose probe is missing, before it builds or runs anything`
@@ -464,7 +482,9 @@ A build, a lint or unit tests that run past the limit fail that part. A hidden s
 
 - The probe's own tests use a fake agent, whose answers come from Claude Code's documentation, not from a run of it: the probe's report quotes the start of each real result, for a person to read.
 - What a probe cannot cause, a request that a safety classifier flags or a cut by the usage limit, is listed apart in its report and checked by none.
-- On Windows, the fallback of ADR 0014, the probe runs in its Windows mode: with no sandbox and no `/proc`, the checks of the network, of the reads and writes outside the work folder, of the environments of other processes and of the session without its sandbox are exempt, each by name and with its reason in the report; every other check is required. That the agent cannot read the hidden suite or reach the network there is not checked, as ADR 0014 states of that fallback.
+- On Windows, the fallback of ADR 0014, the probe runs in its Windows mode: with no sandbox and no `/proc`, the checks of the network, of the reads and writes outside the work folder, of the Windows drive and Windows programs, of the environments of other processes and of the session without its sandbox are exempt, each by name and with its reason in the report; every other check is required. That the agent cannot read the hidden suite or reach the network there is not checked, as ADR 0014 states of that fallback.
+- Off WSL2, the checks of the Windows drive and of Windows programs are exempt. The harness tells WSL2 by its kernel's release, which names Microsoft, by Windows's interop in `binfmt_misc`, under any name that starts with `WSLInterop`, or by a Windows drive in its mount table: a WSL2 that showed none of them would be taken for another Linux, and its Windows would go unchecked.
+- C's tools are all allowed, `browser_evaluate` included: its agent can run scripts in C's browser, which C keeps to the app's origin (ADR 0014, section 1).
 - The probe tries the isolation once, before the pilot: a later change of the machine, such as an update of bubblewrap, needs a new probe, which the gate asks for only when the settings file, Claude Code, the commit or the platform changes.
 
 ## Accepted risks and what is out of scope

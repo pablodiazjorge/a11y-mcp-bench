@@ -19,6 +19,7 @@ import { dirname, join } from 'node:path';
 import type { ClaudeCodeBinary } from '../agent/binary.ts';
 import type { Credential } from '../agent/port.ts';
 import type { SandboxPolicy } from '../agent/settings.ts';
+import type { WslMounts } from './wsl.ts';
 import type { ServerBrowser } from '../conditions/browser.ts';
 import type { ServerFiles } from '../conditions/conditions.ts';
 import type { Defect } from '../defects/catalog.ts';
@@ -75,6 +76,8 @@ export interface StartTools {
   readonly fileMode: (path: string) => number;
   readonly platform: NodeJS.Platform;
   readonly home: string;
+  /** In WSL2, what it mounts that leads to Windows; null on another system (ADR 0018). */
+  readonly wsl: () => WslMounts | null;
   readonly defects: () => readonly Defect[];
   readonly installApp: (folder: string) => Promise<string>;
   readonly lockInputs: () => LockInputs;
@@ -99,12 +102,22 @@ export interface StartTools {
 /** A refusal to start, with what to fix. */
 export class StartRefused extends Error {}
 
+/** The folder of WSL's own sockets, among them those of its interop with Windows. */
+export const WSL_RUNTIME = '/run/WSL';
+
 /**
  * The sandbox of the agent's commands on `platform` (ADR 0014, section 1): reads denied in the home
- * folder, which holds the clone and the outputs, and under `/mnt`; none on Windows, the fallback.
+ * folder, which holds the clone and the outputs, and under `/mnt`; in WSL2, also in every mount
+ * point under `/mnt`, each Windows drive wherever it is mounted, and WSL's own sockets, each by
+ * name (ADR 0018, section 3); none on Windows, the fallback.
  */
-export function sandboxOf(platform: NodeJS.Platform): SandboxPolicy | null {
-  return platform === 'win32' ? null : { denyRead: ['~/', '/mnt'] };
+export function sandboxOf(
+  platform: NodeJS.Platform,
+  wsl: WslMounts | null = null,
+): SandboxPolicy | null {
+  if (platform === 'win32') return null;
+  const windows = wsl === null ? [] : [...new Set([...wsl.underMnt, ...wsl.drives]), WSL_RUNTIME];
+  return { denyRead: ['~/', '/mnt', ...windows] };
 }
 
 /** What `act` gives, or a refusal that says what failed, `what`, and why. */
@@ -336,7 +349,7 @@ export async function startStudy(
     },
     lockSha256: check.lockSha256,
     servers: { node: info.node, files: info.files, browser: inputs.browser },
-    sandbox: sandboxOf(tools.platform),
+    sandbox: sandboxOf(tools.platform, tools.wsl()),
   };
   if (tools.platform === 'win32') {
     tools.log(

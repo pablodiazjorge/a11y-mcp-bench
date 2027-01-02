@@ -45,15 +45,33 @@ export function credentialValue(credential: Credential): string {
   return value;
 }
 
-/** The environment of one run of the agent. */
+/**
+ * A search path of Linux without its folders under `drives`, Windows's drives that WSL2 mounts and
+ * whose search path it appends, so that the agent's commands find no Windows program by name
+ * (ADR 0018, section 3).
+ */
+export const withoutFoldersOf = (path: string, drives: readonly string[]): string =>
+  path
+    .split(':')
+    .filter((folder) => !drives.some((drive) => folder === drive || folder.startsWith(`${drive}/`)))
+    .join(':');
+
+/**
+ * The environment of one run of the agent; in WSL2, `windowsDrives` names Windows's drives. No
+ * variable of WSL's interop, such as `WSL_INTEROP`, is kept.
+ */
 export function childEnvironment(
   parent: NodeJS.ProcessEnv,
   files: RunFiles,
   credential: Credential,
+  windowsDrives: readonly string[] = [],
 ): Record<string, string> {
   const env: Record<string, string> = {};
   for (const [name, value] of Object.entries(parent)) {
     if (value !== undefined && isKept(name)) env[name] = value;
+  }
+  if (env.PATH !== undefined && windowsDrives.length > 0) {
+    env.PATH = withoutFoldersOf(env.PATH, windowsDrives);
   }
   const secret = credentialValue(credential);
   return {
