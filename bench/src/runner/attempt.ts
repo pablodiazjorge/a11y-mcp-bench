@@ -22,7 +22,15 @@ import type { Grading } from '../grader/grade.ts';
 import { NO_BYTES_SHA256, runRecordSchema, type RunRecord } from '../runs/record.ts';
 import type { Workspace } from '../workspace/builder.ts';
 import type { ServedApp } from '../workspace/serve.ts';
-import { holds, holdsInFolder, saveApp, UnreadableChange, type Snapshot } from './change.ts';
+import {
+  dropSandboxMountPoints,
+  holds,
+  holdsInFolder,
+  sandboxNamesIn,
+  saveApp,
+  UnreadableChange,
+  type Snapshot,
+} from './change.ts';
 import { isolationFlags } from './flags.ts';
 import { freshAttemptFolder, type Layout } from './layout.ts';
 import { agentRow, beforeAgent, failureOf, gradeRow } from './outcome.ts';
@@ -74,6 +82,8 @@ export interface Prepared {
   readonly work: string;
   readonly digest: string;
   readonly snapshot: Snapshot;
+  /** The names of the sandbox's mount points that the seeded app held, which the runner keeps. */
+  readonly seededMountPoints: readonly string[];
 }
 
 /**
@@ -128,7 +138,13 @@ export async function prepare(
     join(folder, 'work'),
   );
   const snapshot = await harness.snapshot(workspace.folder, folder);
-  return { folder, work: workspace.folder, digest: workspace.digest, snapshot };
+  return {
+    folder,
+    work: workspace.folder,
+    digest: workspace.digest,
+    snapshot,
+    seededMountPoints: sandboxNamesIn(workspace.folder),
+  };
 }
 
 /** The fields of an attempt's row that do not depend on how it ended. */
@@ -266,6 +282,34 @@ export async function runAttempt(
   return ended(study, harness, planned, copy, result, base, served.origin);
 }
 
+/**
+ * Removes from the work folder the empty files that the sandbox left as mount points, before the
+ * diff, and logs which. Without the sandbox, as in the Windows fallback, nothing mounted them. A
+ * file that cannot be removed stops the runner, as an app that cannot be saved does.
+ */
+export function dropMountPoints(
+  study: Study,
+  harness: Harness,
+  planned: PlannedRun,
+  copy: Prepared,
+  drop: typeof dropSandboxMountPoints = dropSandboxMountPoints,
+): void {
+  if (study.sandbox === null) return;
+  let dropped: string[];
+  try {
+    dropped = drop(copy.work, copy.seededMountPoints);
+  } catch (error) {
+    throw new RunnerStop(
+      `the sandbox's mount points in ${copy.work} could not be removed: ${message(error)}`,
+    );
+  }
+  if (dropped.length > 0) {
+    harness.log(
+      `${planned.task} ${planned.condition}: before the diff, removed the empty files that the sandbox left as mount points: ${dropped.join(', ')}`,
+    );
+  }
+}
+
 /** The row of an attempt whose agent ran: its checks, its change and its grade. */
 async function ended(
   study: Study,
@@ -295,6 +339,7 @@ async function ended(
   let change: Uint8Array = new Uint8Array();
   let unreadable: string | null = null;
   if (!result.credentialLeaked && isolation.problems.length === 0) {
+    dropMountPoints(study, harness, planned, copy);
     try {
       change = await harness.change(copy.snapshot, copy.work);
     } catch (error) {

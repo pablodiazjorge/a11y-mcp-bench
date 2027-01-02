@@ -394,6 +394,7 @@ A build, a lint or unit tests that run past the limit fail that part. A hidden s
 - `bench/test/grader/grade.test.ts > fails both parts of a hidden suite past its limit, when the clean app stays within it, with its end in the log`
 - `bench/test/grader/grade-stops.test.ts > on %s`, for a hidden suite past its time limit on the clean app too, and for a rerun on the clean app that fails a test
 - `bench/test/grader/grade-stops.test.ts > stops the session when a step of the clean app runs past its limit`
+- `bench/test/runner/change.test.ts > drops the empty files that the sandbox left at the root, and keeps what the agent or the seed made`
 
 **What remains:**
 
@@ -407,6 +408,7 @@ A build, a lint or unit tests that run past the limit fail that part. A hidden s
 - Two processes of a step run outside its process group. The unit tests in bubblewrap end with it, which only the check by hand below shows: no test runs bubblewrap. The Chromium that the hidden suite starts runs in a group of its own, as Playwright starts it, and should end when its pipe to the suite closes; it may leave its temporary profile behind. No test runs it past a limit.
 - On 2026-12-10 a check by hand in WSL2 (Ubuntu 24.04, bubblewrap 0.9.0), with the grader's own code, found what the paragraphs above state: a step past its limit ended with its children, in bubblewrap too; after a normal end, a child that kept the output open ended at once; and a grader that got SIGINT ended its step first. Of two processes started as Playwright starts Chromium, the one that watches its pipe ended with the step, and the one that watches none outlived it, so Chromium, which watches its pipe, should end with the step. Chromium itself was not run there.
 - On Windows, `taskkill /T` misses a process whose parent already ended, so what a step leaves running after a normal end goes on; the study runs on Linux.
+- Before the diff of a run in the sandbox, the runner removes the empty files that Claude Code's sandbox leaves at the root of the work folder as mount points, by a list of 16 names: an empty file of that list that the agent made itself goes too, and holds nothing.
 
 ### The credential and the outputs of the runner
 

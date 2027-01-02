@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { runFiles, toolResultsFolder } from '../../src/agent/files.ts';
-import { PENDING_ROW } from '../../src/runner/attempt.ts';
+import { dropMountPoints, PENDING_ROW, RunnerStop } from '../../src/runner/attempt.ts';
 import { UnreadableChange } from '../../src/runner/change.ts';
 import { RUN_MARKER } from '../../src/runner/layout.ts';
 import { BEFORE_AGENT } from '../../src/runner/outcome.ts';
@@ -217,6 +217,38 @@ describe('runSession', () => {
     expect(end.stopped).toBeNull();
     expect(seen.log.join('\n')).toMatch(/was not cleaned: .* is not a folder of the runner/);
     expect(seen.log.join('\n')).toContain(': a link');
+  });
+
+  it("stops when the sandbox's mount points cannot be removed, and leaves them with no sandbox", () => {
+    const made = study();
+    const { harness: tools, seen } = harness(fakeAgent());
+    const [planned] = planOf(made.settings.seed);
+    const work = temporary();
+    const copy = {
+      folder: dirname(work),
+      work,
+      digest: 'd',
+      snapshot: { gitDir: 'g', globalConfig: 'c', tree: 't' },
+      seededMountPoints: [],
+    };
+    if (planned === undefined) throw new Error('no run planned');
+    const busy = () => {
+      throw new Error('EBUSY: .env');
+    };
+    expect(() => dropMountPoints(made, tools, planned, copy, busy)).toThrow(RunnerStop);
+    expect(() => dropMountPoints(made, tools, planned, copy, busy)).toThrow(
+      `the sandbox's mount points in ${work} could not be removed: EBUSY: .env`,
+    );
+    // Without the sandbox, as in the Windows fallback, nothing mounted them.
+    writeFileSync(join(work, '.env'), '');
+    dropMountPoints({ ...made, sandbox: null }, tools, planned, copy);
+    expect(existsSync(join(work, '.env'))).toBe(true);
+    expect(seen.log).toEqual([]);
+    dropMountPoints(made, tools, planned, copy);
+    expect(existsSync(join(work, '.env'))).toBe(false);
+    expect(seen.log).toEqual([
+      `${planned.task} ${planned.condition}: before the diff, removed the empty files that the sandbox left as mount points: .env`,
+    ]);
   });
 
   it('stops before writing a row that the file would not take', async () => {
