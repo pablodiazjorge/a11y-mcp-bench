@@ -87,6 +87,10 @@ export interface ApiRetry {
 export interface PermissionDenial {
   readonly toolName: string | null;
   readonly toolUseId: string | null;
+  /** What Claude Code told the agent, which says why; null when the event gives none. */
+  readonly message: string | null;
+  /** What denied it, such as `rule`, `mode` or `safetyCheck`; null when the event gives none. */
+  readonly decisionReasonType: string | null;
 }
 
 /** The session's final event. */
@@ -231,7 +235,12 @@ export function toolResultText(content: unknown): string {
 }
 
 function denial(entry: Json): PermissionDenial {
-  return { toolName: stringOrNull(entry.tool_name), toolUseId: stringOrNull(entry.tool_use_id) };
+  return {
+    toolName: stringOrNull(entry.tool_name),
+    toolUseId: stringOrNull(entry.tool_use_id),
+    message: stringOrNull(entry.message),
+    decisionReasonType: stringOrNull(entry.decision_reason_type),
+  };
 }
 
 function sessionResult(event: Json): SessionResult {

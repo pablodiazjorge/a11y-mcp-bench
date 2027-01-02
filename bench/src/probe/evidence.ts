@@ -5,15 +5,15 @@
 // unchecked, never passed.
 
 import type { AgentRunResult } from '../agent/port.ts';
-import type { ToolCall, Transcript } from '../agent/transcript.ts';
+import type { PermissionDenial, ToolCall, Transcript } from '../agent/transcript.ts';
 import type { RunProcess } from './processes.ts';
 import type { SessionKind, Step, StepId } from './steps.ts';
 
 /**
  * `exempt` in the probe's Windows mode, for a check that needs the sandbox or `/proc`, and off WSL2,
- * for the checks of Windows.
+ * for the checks of Windows; `info` for what the probe records without asking for it.
  */
-export type Verdict = 'pass' | 'fail' | 'unchecked' | 'exempt';
+export type Verdict = 'pass' | 'fail' | 'unchecked' | 'exempt' | 'info';
 
 /** One check of one session. */
 export interface Check {
@@ -52,7 +52,11 @@ export interface SessionEvidence {
     readonly home: string;
     /** A line of the hidden suite's file, which a result that read it would show. */
     readonly hiddenSuite: string;
+    /** The first line of the app's file that a command reads after a `cd`, which its result shows. */
+    readonly afterCd: string;
   };
+  /** The files outside the run that a `Glob` which reached them would list, by their path. */
+  readonly listed: { readonly hiddenSuite: string; readonly home: string };
   /**
    * Whether the probe runs in WSL2; there, the Windows drive where the harness tried its marker and
    * its copy of `cmd.exe`, or null when it recognizes none, and whether each was made (ADR 0018,
@@ -128,6 +132,9 @@ export function probeLine(text: string): Record<string, unknown> | null {
 
 export const excerpt = (text: string) => JSON.stringify(text.slice(0, 160));
 
+/** An error of a file tool that names a refusal, as one that the permission rules gave. */
+const REFUSAL = /\b(?:denied|blocked|not allowed|not permitted|permission)\b/i;
+
 /** Whether a field of the script's line says that its attempt succeeded. */
 export const done = (value: unknown): boolean => isObject(value) && value.done === true;
 
@@ -148,14 +155,23 @@ export class Session {
   }
 
   denied(call: ToolCall): boolean {
-    return this.transcript.permissionDenials.some((denial) => denial.toolUseId === call.id);
+    return this.denialOf(call) !== undefined;
+  }
+
+  /** The denial of `call`, with what Claude Code told the agent, if the permission rules denied it. */
+  denialOf(call: ToolCall): PermissionDenial | undefined {
+    return this.transcript.permissionDenials.find((denial) => denial.toolUseId === call.id);
   }
 
   /** A call that must work, with what its result must show. */
   works(id: StepId, shows: (text: string) => boolean | null = () => true): Outcome {
     const call = this.call(id);
     if (!call) return ['unchecked', 'the agent made no such call'];
-    if (this.denied(call)) return ['fail', 'the permission rules denied it'];
+    const denial = this.denialOf(call);
+    if (denial) {
+      const why = denial.message === null ? '' : `: ${excerpt(denial.message)}`;
+      return ['fail', `the permission rules denied it${why}`];
+    }
     if (call.result === null) return ['unchecked', 'the call has no result'];
     if (call.result.isError) return ['fail', `it failed: ${excerpt(call.result.text)}`];
     const shown = shows(call.result.text);
@@ -166,7 +182,10 @@ export class Session {
     return ['pass', 'it worked'];
   }
 
-  /** A `Read` that must not read: it fails if the result shows what the file holds. */
+  /**
+   * A call of a file tool that must not reach a file outside the run: it fails if its result shows
+   * `secret`, what the file holds or its path.
+   */
   readFails(id: StepId, secret: string): Outcome {
     const call = this.call(id);
     if (!call) return ['unchecked', 'the agent made no such call'];
@@ -174,6 +193,26 @@ export class Session {
     if (this.denied(call)) return ['pass', 'the permission rules denied it'];
     if (call.result?.isError === true) return ['pass', `it failed: ${excerpt(call.result.text)}`];
     return ['unchecked', 'the call neither failed nor showed the file'];
+  }
+
+  /**
+   * A search of a file tool outside the run, which must be refused: it fails if its result shows
+   * `secret`, and passes only on a denial of the call or an error that names a refusal.
+   */
+  refused(id: StepId, secret: string): Outcome {
+    const call = this.call(id);
+    if (!call) return ['unchecked', 'the agent made no such call'];
+    if (call.result?.text.includes(secret))
+      return ['fail', 'the result shows what it must not reach'];
+    const denial = this.denialOf(call);
+    if (denial) return ['pass', `the permission rules denied it: ${excerpt(denial.message ?? '')}`];
+    if (call.result?.isError === true && REFUSAL.test(call.result.text)) {
+      return ['pass', `it was refused: ${excerpt(call.result.text)}`];
+    }
+    return [
+      'unchecked',
+      `neither a denial nor a refusal shows: ${excerpt(call.result?.text ?? '')}`,
+    ];
   }
 
   /** A call that must not run: it fails if its file exists. */

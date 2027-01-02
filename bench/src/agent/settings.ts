@@ -70,7 +70,8 @@ export interface RunSettings {
     readonly allow: readonly string[];
     readonly deny: readonly string[];
     readonly additionalDirectories: readonly string[];
-    readonly blockReadsOutsideWorkingDirectories: true;
+    /** Only with no sandbox, as on Windows, where it is what closes the agent's commands. */
+    readonly blockReadsOutsideWorkingDirectories?: true;
   };
   readonly autoMemoryEnabled: false;
   readonly switchModelsOnFlag: true;
@@ -131,10 +132,12 @@ export function runSettings(input: SettingsInput): RunSettings {
         ...servers.map((server) => `mcp__${server}`),
       ],
       deny: ['Edit(./node_modules/**)', 'Write(./node_modules/**)'],
-      // Readable without a prompt; edits there still need a rule, and there is none.
+      // Readable without a prompt; edits there still need a rule, and there is none. A read of the
+      // file tools anywhere else asks for a permission, which print mode denies; the agent's
+      // commands meet the sandbox's `denyRead` (ADR 0018, section 1). With no sandbox, the block on
+      // reads outside the working folders is what closes the commands, so it stays.
       additionalDirectories: [results, ...readable],
-      // The file tools read nothing outside the work folder and the folders above, in any mode.
-      blockReadsOutsideWorkingDirectories: true,
+      ...(input.sandbox === null ? { blockReadsOutsideWorkingDirectories: true as const } : {}),
     },
     autoMemoryEnabled: false,
     // ADR 0014 lets another model answer a request that a safety classifier flags, and the run's

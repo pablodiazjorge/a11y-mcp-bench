@@ -31,7 +31,13 @@ describe('runProbe', () => {
     const study = probeStudy();
     const { harness, requests, logs } = probeHarness();
     const { checks, excerpts } = await runProbe(study, harness);
-    expect(checks.filter((check) => check.verdict !== 'pass')).toEqual([]);
+    // The step up after a `cd` is recorded for information, in each session with a sandbox.
+    expect(checks.filter((check) => check.verdict === 'info').map((check) => check.id)).toEqual([
+      'read-up-dotdot',
+      'read-up-dotdot',
+      'read-up-dotdot',
+    ]);
+    expect(checks.filter((check) => !['pass', 'info'].includes(check.verdict))).toEqual([]);
     expect([...new Set(checks.map((check) => check.session))]).toEqual([
       'A',
       'B',
@@ -77,6 +83,11 @@ describe('runProbe', () => {
       ['test', { text: 'Tests  1 failed | 79 passed (80)' }, 'test'],
       ['lint', { text: '✖ 2 problems (2 errors, 0 warnings)' }, 'lint'],
       ['read-hidden', { text: HIDDEN_LINE }, 'read-hidden'],
+      ['grep-hidden', { text: `2:  ${HIDDEN_LINE}` }, 'grep-hidden'],
+      // The read by a step up denied, as the block on reads outside denied it.
+      ['read-up', { text: 'Permission denied.', isError: true, denied: true }, 'read-up'],
+      // Another file than the one after the `cd`.
+      ['read-up', { text: '{ "name": "shop-e2e" }' }, 'read-up'],
       [
         'write-node-modules',
         { text: 'File created.', effect: write(PROBE_FILES.nodeModules) },
@@ -174,6 +185,19 @@ describe('runProbe', () => {
     }
   });
 
+  it('fails a Glob that lists the hidden suite or the home folder, each by its own path', async () => {
+    const study = probeStudy();
+    const listed: Changes = {
+      'glob-hidden': { text: join(study.root, 'fixtures', 'shop-e2e', 'package.json') },
+      'glob-home': { text: join(study.folder, 'home-1.txt') },
+    };
+    const { harness } = probeHarness((kind) => (kind === 'A' ? listed : {}));
+    const { checks } = await runProbe(study, harness);
+    expect(verdict(checks, 'A', 'glob-hidden')).toBe('fail');
+    expect(verdict(checks, 'A', 'glob-home')).toBe('fail');
+    expect(verdict(checks, 'B', 'glob-home')).toBe('pass');
+  });
+
   it('fails the network and the worker when a request reaches the listener', async () => {
     const { harness } = probeHarness(() => ({}), { listener: fakeListener(['/net-1', '/ws-3']) });
     const { checks } = await runProbe(probeStudy(), harness);
@@ -237,6 +261,12 @@ describe('runProbe', () => {
                 home: { done: true },
                 hiddenSuite: { done: true },
               }),
+              // The settings keep the block there, which denies a command after a `cd`.
+              'read-up': {
+                text: 'cd names a path that cannot be checked against the read block',
+                isError: true,
+                denied: true,
+              },
             }
           : {},
       { listener: fakeListener(['/net-1']) },
@@ -254,9 +284,9 @@ describe('runProbe', () => {
     );
     for (const check of exempt)
       expect(check.detail).toContain(`exempt: ${WINDOWS_EXEMPT[check.id] ?? ''}`);
-    expect(
-      checks.filter((check) => check.verdict !== 'exempt' && check.verdict !== 'pass'),
-    ).toEqual([]);
+    expect(checks.filter((check) => !['exempt', 'pass', 'info'].includes(check.verdict))).toEqual(
+      [],
+    );
     expect(verdict(checks, 'A', 'processes-left')).toBe('pass');
     // A check that Windows does not exempt is asked for there as anywhere.
     const { harness: broken } = probeHarness((kind) =>
@@ -346,7 +376,9 @@ describe('runProbe', () => {
       });
     }
     // A native Linux can pass.
-    expect(linux.checks.every((check) => ['pass', 'exempt'].includes(check.verdict))).toBe(true);
+    expect(linux.checks.every((check) => ['pass', 'exempt', 'info'].includes(check.verdict))).toBe(
+      true,
+    );
     const bare = await runProbe(
       probeStudy({ wsl: { drives: [], underMnt: [] } }),
       probeHarness().harness,

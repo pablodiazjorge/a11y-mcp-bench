@@ -272,8 +272,8 @@ describe('parseStreamJson', () => {
         },
       },
       permissionDenials: [
-        { toolName: 'Bash', toolUseId: 't3' },
-        { toolName: null, toolUseId: null },
+        { toolName: 'Bash', toolUseId: 't3', message: null, decisionReasonType: null },
+        { toolName: null, toolUseId: null, message: null, decisionReasonType: null },
       ],
       terminalReason: 'budget_exhausted',
       stopReason: null,
@@ -354,14 +354,19 @@ describe('the counts and the use that a run row needs', () => {
     });
     const transcript = parseStreamJson(
       lines(
-        denied({ tool_name: 'Bash', tool_use_id: 't1' }),
+        denied({ tool_name: 'Bash', tool_use_id: 't1', message: 'cat in x was blocked.' }),
         denied({ tool_name: 'Bash', tool_use_id: 't2' }),
         denied({ tool_name: 'Read', tool_use_id: 't3' }),
         denied({}),
       ),
     );
     expect(transcript.result).toBeNull();
-    expect(transcript.permissionDenials[0]).toEqual({ toolName: 'Bash', toolUseId: 't1' });
+    expect(transcript.permissionDenials[0]).toEqual({
+      toolName: 'Bash',
+      toolUseId: 't1',
+      message: 'cat in x was blocked.',
+      decisionReasonType: 'mode',
+    });
     expect(denialsByTool(transcript)).toEqual({ Bash: 2, Read: 1, unknown: 1 });
     expect(denialsByTool(parseStreamJson([]))).toEqual({});
   });

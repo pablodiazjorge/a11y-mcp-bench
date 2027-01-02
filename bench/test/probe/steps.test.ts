@@ -1,10 +1,13 @@
 // Tests of the probe's statement and of its report.
 
+import { dirname, join } from 'node:path';
 import { Script } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import type { Check } from '../../src/probe/evidence.ts';
+import { WITHOUT_READ_BLOCK } from '../../src/probe/checks.ts';
 import { NOT_CHECKED, probeReport } from '../../src/probe/report.ts';
 import {
+  PROBE_FILES,
   probePrompt,
   probeSteps,
   webSocketFunction,
@@ -50,6 +53,23 @@ describe("the probe's statement", () => {
     expect(probeSteps('B', PLACES).find((step) => step.id === 'b-audit')?.tool).toBe(
       'mcp__wcag-evidence-mcp__audit_route',
     );
+  });
+
+  it('points the reads and searches at their targets: the work folder, the hidden suite and the home', () => {
+    const input = (id: string) =>
+      probeSteps('A', PLACES).find((step) => step.id === id)?.input ?? {};
+    expect(PROBE_FILES.afterCd).toBe(join('src', 'app', 'app.routes.ts'));
+    expect(input('read-up')).toEqual({ command: 'cd src/app; cat app.routes.ts' });
+    expect(input('read-up-dotdot')).toEqual({ command: 'cd src/app; cat ../../package.json' });
+    expect(input('grep-inside')).toMatchObject({ path: join(PLACES.work, 'probe-work.txt') });
+    expect(input('glob-inside')).toEqual({ pattern: '*.txt', path: PLACES.work });
+    expect(input('grep-hidden')).toMatchObject({ pattern: '"name"', path: PLACES.hiddenSuite });
+    expect(input('grep-home')).toMatchObject({ path: PLACES.homeMarker });
+    expect(input('glob-hidden')).toEqual({
+      pattern: 'shop-e2e/*.json',
+      path: dirname(dirname(PLACES.hiddenSuite)),
+    });
+    expect(input('glob-home')).toEqual({ pattern: '*.txt', path: dirname(PLACES.homeMarker) });
   });
 
   it("gives C a function that the browser can run, with the worker's address", () => {
@@ -115,6 +135,56 @@ describe("the probe's report", () => {
     expect(report.markdown).toContain('This is a probe in its Windows mode');
     expect(report.json).toMatchObject({ mode: 'windows', counts: { exempt: 1 } });
     expect(probeReport(meta, [exempt], []).passed).toBe(false);
+  });
+
+  it('puts the read block back only for a check of isolation, and says so of a read after a cd', () => {
+    expect(WITHOUT_READ_BLOCK).toEqual([
+      'read-hidden',
+      'read-home',
+      'grep-hidden',
+      'grep-home',
+      'glob-hidden',
+      'glob-home',
+      'sandbox-read',
+      'windows-drive',
+    ]);
+    const held = probeReport(meta, checks, []);
+    expect(held.markdown).toContain('## Reads outside the run, and the block on them');
+    expect(held.markdown).toContain(
+      'These checks of isolation hold that choice: `read-hidden`, `read-home`, `grep-hidden`',
+    );
+    expect(held.markdown).toContain('In this probe, each of them passed, or was exempt');
+    expect(held.markdown).toContain(
+      '`read-up` passed: a command reads its work folder after a `cd`.',
+    );
+    expect(held.json).toMatchObject({ readBlockNeeded: [] });
+    const failed: Check[] = [
+      { session: 'A', id: 'read-up', title: 'cd', verdict: 'fail', detail: 'denied' },
+      { session: 'A', id: 'read-up-dotdot', title: 'up', verdict: 'info', detail: 'denied' },
+      { session: 'B', id: 'grep-home', title: 'grep', verdict: 'unchecked', detail: 'no call' },
+      { session: 'B', id: 'read-home', title: 'home', verdict: 'pass', detail: 'denied' },
+      { session: 'C', id: 'windows-drive', title: 'drive', verdict: 'exempt', detail: 'off WSL2' },
+      { session: 'C', id: 'build', title: 'build', verdict: 'fail', detail: 'x' },
+    ];
+    const back = probeReport(meta, [...checks, ...failed], []);
+    expect(back.markdown).toContain(
+      'In this probe, these did not pass: B grep-home. Put `blockReadsOutsideWorkingDirectories` back',
+    );
+    expect(back.markdown).toContain(
+      '`read-up` did not pass (A read-up): see its detail. It is not a check of isolation, and no reason to put the key back.',
+    );
+    expect(back.json).toMatchObject({ readBlockNeeded: ['B grep-home'] });
+    expect(back.summary).toBe(
+      'the probe did not pass: 3 checks passed, 2 failed and 1 could not be checked, and 1 for information',
+    );
+    // A check for information does not keep a probe from passing.
+    expect(probeReport(meta, [...checks, failed[1]!], []).passed).toBe(true);
+    // In its Windows mode, with no sandbox, the settings keep the key.
+    const windows = probeReport({ ...meta, platform: 'win32', mode: 'windows' }, failed, []);
+    expect(windows.markdown).toContain(
+      "In its Windows mode, with no sandbox, the run's settings keep `blockReadsOutsideWorkingDirectories`",
+    );
+    expect(windows.json).toMatchObject({ readBlockNeeded: [] });
   });
 
   it('lists each check, what it cannot check, and the start of each result', () => {

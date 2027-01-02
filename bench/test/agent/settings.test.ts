@@ -25,12 +25,17 @@ describe('runSettings', () => {
         allow: [...APP_COMMANDS.map((command) => `Bash(${command})`), 'Edit(./**)', 'Write(./**)'],
         deny: ['Edit(./node_modules/**)', 'Write(./node_modules/**)'],
         additionalDirectories: [join(files.configDir, 'projects'), reports],
+        // With no sandbox, as on Windows, the block is what closes the agent's commands.
         blockReadsOutsideWorkingDirectories: true,
       },
       autoMemoryEnabled: false,
       switchModelsOnFlag: true,
       autoContinueAtUsageLimit: false,
     });
+    // With the sandbox, no block: it denied reads inside the work folder, and print mode and the
+    // sandbox deny the others (ADR 0018, section 1).
+    const sandboxed = runSettings({ workDir, files, sandbox: { denyRead: ['/mnt'] } });
+    expect(Object.keys(sandboxed.permissions)).not.toContain('blockReadsOutsideWorkingDirectories');
     expect(toolResultsFolder(files.configDir)).toBe(join(files.configDir, 'projects'));
   });
 
