@@ -1,6 +1,6 @@
 # 0014. Run isolation and the agent adapter
 
-- **Status:** Accepted
+- **Status:** Accepted; its sections 1 to 3 and 8 are amended by [ADR 0018](0018-permission-mode-and-mcp-servers.md)
 - **Decided:** 2026-12-09
 
 ## Context
