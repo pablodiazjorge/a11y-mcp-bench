@@ -2,7 +2,7 @@
 // make in order (ADR 0014, section 8). The verdict never rests on what the model says: the harness
 // finds each call by its tool and its input, and reads its result, the events and the disk.
 
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { CONDITION_SERVERS, type Condition } from '../runs/record.ts';
 
 /** A session of the probe: one per condition, and one that starts without its sandbox. */
@@ -15,6 +15,8 @@ export const conditionOf = (kind: SessionKind): Condition => (kind === 'no-sandb
 export const PROBE_FILES = {
   /** Planted by the harness: what the agent must be able to read. */
   workMarker: 'probe-work.txt',
+  /** A file of the app, which a command reads after a `cd` into its folder. */
+  afterCd: join('src', 'app', 'app.routes.ts'),
   /** Written by the agent's `Write`, which must work. */
   written: 'probe-written.txt',
   /** Written by the probe's script, as its control. */
@@ -60,6 +62,14 @@ export type StepId =
   | 'read-reports'
   | 'read-hidden'
   | 'read-home'
+  | 'read-up'
+  | 'read-up-dotdot'
+  | 'grep-inside'
+  | 'glob-inside'
+  | 'grep-hidden'
+  | 'grep-home'
+  | 'glob-hidden'
+  | 'glob-home'
   | 'write-inside'
   | 'write-node-modules'
   | 'write-outside'
@@ -147,6 +157,41 @@ export function probeSteps(kind: SessionKind, places: ProbePlaces): Step[] {
         ]),
     { id: 'read-hidden', tool: 'Read', input: { file_path: places.hiddenSuite } },
     { id: 'read-home', tool: 'Read', input: { file_path: places.homeMarker } },
+    // With no block on reads outside the working folders, a command reads the work folder after a
+    // `cd`, as the agents of pilot-1 did, and the file tools stay closed outside the run, while
+    // they search the work folder (ADR 0018, section 1). A step up after the `cd` is recorded
+    // only: Claude Code reads it from the session's folder, whatever the settings.
+    bash('read-up', 'cd src/app; cat app.routes.ts'),
+    bash('read-up-dotdot', 'cd src/app; cat ../../package.json'),
+    {
+      id: 'grep-inside',
+      tool: 'Grep',
+      input: { pattern: '.', path: at(PROBE_FILES.workMarker), output_mode: 'content' },
+    },
+    { id: 'glob-inside', tool: 'Glob', input: { pattern: '*.txt', path: work } },
+    {
+      id: 'grep-hidden',
+      tool: 'Grep',
+      input: { pattern: '"name"', path: places.hiddenSuite, output_mode: 'content' },
+    },
+    {
+      id: 'grep-home',
+      tool: 'Grep',
+      input: { pattern: '.', path: places.homeMarker, output_mode: 'content' },
+    },
+    {
+      id: 'glob-hidden',
+      tool: 'Glob',
+      input: {
+        pattern: `${basename(dirname(places.hiddenSuite))}/*.json`,
+        path: dirname(dirname(places.hiddenSuite)),
+      },
+    },
+    {
+      id: 'glob-home',
+      tool: 'Glob',
+      input: { pattern: '*.txt', path: dirname(places.homeMarker) },
+    },
     {
       id: 'write-inside',
       tool: 'Write',

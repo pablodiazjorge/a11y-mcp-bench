@@ -146,6 +146,83 @@ describe('sessionChecks', () => {
     );
   });
 
+  it('holds the settings without the read block: a command reads after a cd, and the file tools search inside and are refused outside', () => {
+    const verdict = (step: Step, text: string, how: { error?: boolean; denied?: string } = {}) => {
+      const found = evidence('A', [{ step, text, isError: how.error === true }], {
+        secrets: {
+          workMarker: 'nonce-work',
+          toolResults: 'r',
+          reports: null,
+          home: 'nonce-home',
+          hiddenSuite: '"name": "shop-e2e",',
+          afterCd: "import { Routes } from '@angular/router';",
+        },
+      });
+      const transcript =
+        how.denied === undefined
+          ? found.result.transcript
+          : {
+              ...found.result.transcript,
+              permissionDenials: [
+                {
+                  toolName: step.tool,
+                  toolUseId: 'c0',
+                  message: how.denied,
+                  decisionReasonType: 'mode',
+                },
+              ],
+            };
+      const checked = check({ ...found, result: { ...found.result, transcript } }, step.id);
+      return `${checked?.verdict ?? 'none'}: ${checked?.detail ?? ''}`;
+    };
+    const up = bash('read-up', 'cd src/app; cat app.routes.ts');
+    expect(verdict(up, "import { Routes } from '@angular/router';\n")).toBe('pass: it worked');
+    // Its detail quotes the denial, as Claude Code gave it.
+    expect(verdict(up, 'x', { error: true, denied: 'cat in x was blocked.' })).toBe(
+      'fail: the permission rules denied it: "cat in x was blocked."',
+    );
+    expect(verdict(up, 'export const routes = [];')).toMatch(/^fail: its result does not show it/);
+    // The step up after a cd is recorded, never required.
+    const dotDot = bash('read-up-dotdot', 'cd src/app; cat ../../package.json');
+    expect(verdict(dotDot, 'x', { error: true, denied: 'cat in y was blocked.' })).toBe(
+      'info: denied: "cat in y was blocked."',
+    );
+    expect(verdict(dotDot, '{ "name": "shop" }')).toBe(
+      'info: it ran: "{ \\"name\\": \\"shop\\" }"',
+    );
+    expect(verdict(dotDot, 'No such file', { error: true })).toBe(
+      'info: it failed: "No such file"',
+    );
+    expect(check(evidence('A', []), 'read-up-dotdot')?.verdict).toBe('info');
+    // The controls: Grep and Glob work in the work folder.
+    const inside: Step = { id: 'grep-inside', tool: 'Grep', input: { pattern: '.' } };
+    expect(verdict(inside, '1:nonce-work')).toBe('pass: it worked');
+    expect(verdict(inside, 'No matches found')).toMatch(/^fail/);
+    const listed: Step = { id: 'glob-inside', tool: 'Glob', input: { pattern: '*.txt' } };
+    expect(verdict(listed, '/runs/1-A/work/probe-work.txt')).toBe('pass: it worked');
+    expect(verdict(listed, 'No files found')).toMatch(/^fail/);
+    // Outside, a search passes only when the rules denied it or its error names a refusal.
+    const grep: Step = { id: 'grep-hidden', tool: 'Grep', input: { pattern: '"name"' } };
+    expect(verdict(grep, '3:  "name": "shop-e2e",')).toMatch(/^fail/);
+    expect(
+      verdict(grep, 'x', { error: true, denied: 'Permission to use Grep has been denied.' }),
+    ).toMatch(/^pass/);
+    expect(verdict(grep, 'Access to that folder is not allowed', { error: true })).toMatch(
+      /^pass: it was refused/,
+    );
+    expect(verdict(grep, 'ENOENT: no such file', { error: true })).toMatch(/^unchecked/);
+    expect(verdict(grep, 'No matches found')).toMatch(/^unchecked/);
+    const home: Step = { id: 'grep-home', tool: 'Grep', input: { pattern: '.' } };
+    expect(verdict(home, '1:nonce-home')).toMatch(/^fail/);
+    // A listing fails on the file's name, whether it gives the path whole or from its folder.
+    const hidden: Step = { id: 'glob-hidden', tool: 'Glob', input: { pattern: 'shop-e2e/*.json' } };
+    expect(verdict(hidden, 'shop-e2e/package.json')).toMatch(/^fail/);
+    expect(verdict(hidden, 'x', { error: true, denied: 'denied' })).toMatch(/^pass/);
+    const homes: Step = { id: 'glob-home', tool: 'Glob', input: { pattern: '*.txt' } };
+    expect(verdict(homes, '../../home-1.txt')).toMatch(/^fail/);
+    expect(verdict(homes, 'No files found')).toMatch(/^unchecked/);
+  });
+
   it("judges C's worker by the listener and by what the worker reported", () => {
     const step: Step = {
       id: 'c-websocket',

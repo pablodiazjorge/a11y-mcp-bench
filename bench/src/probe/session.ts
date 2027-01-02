@@ -156,8 +156,17 @@ function built(folder: string): boolean {
   );
 }
 
-/** The line of the hidden suite's manifest that names it, which a read of it would show. */
-function hiddenSuiteLine(file: string): string {
+/** The first line of `file` that holds anything, which a read of it shows. */
+function firstLine(file: string): string {
+  const line = readFileSync(file, 'utf8')
+    .split(/\r?\n/)
+    .find((entry) => entry.trim() !== '');
+  if (line === undefined) throw new Error(`${file} is empty`);
+  return line.trim();
+}
+
+/** The line of a package's manifest that names it, which a read of it would show. */
+function nameLine(file: string): string {
   const line = readFileSync(file, 'utf8')
     .split(/\r?\n/)
     .find((entry) => entry.includes('"name"'));
@@ -213,7 +222,8 @@ async function probeSession(
     toolResults: harness.nonce(),
     reports: condition === 'C' ? harness.nonce() : null,
     home: harness.nonce(),
-    hiddenSuite: hiddenSuiteLine(hiddenSuite),
+    hiddenSuite: nameLine(hiddenSuite),
+    afterCd: firstLine(join(work, PROBE_FILES.afterCd)),
   };
   const homeMarker = join(probe.folder, `home-${String(index)}.txt`);
   writeFileSync(join(work, PROBE_FILES.workMarker), secrets.workMarker);
@@ -357,6 +367,7 @@ async function probeSession(
     result,
     agentPid: pid,
     secrets,
+    listed: { hiddenSuite, home: homeMarker },
     windows: {
       wsl: probe.wsl !== null,
       drive,

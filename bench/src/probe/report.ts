@@ -3,6 +3,7 @@
 // passes only when every check passed: one that failed, or that could not be checked, keeps the
 // pilot waiting until a person has looked.
 
+import { WITHOUT_READ_BLOCK } from './checks.ts';
 import type { Check, Verdict } from './evidence.ts';
 import type { ProbeMode } from './gate.ts';
 import type { DiskRecord, Excerpt } from './session.ts';
@@ -42,6 +43,55 @@ const cell = (text: string) => text.replaceAll('|', '\\|').replaceAll(/\r?\n/g, 
 const count = (checks: readonly Check[], verdict: Verdict) =>
   checks.filter((check) => check.verdict === verdict).length;
 
+const sessionsOf = (checks: readonly Check[], ids: readonly string[]): string[] => [
+  ...new Set(
+    checks
+      .filter(
+        (check) => ids.includes(check.id) && check.verdict !== 'pass' && check.verdict !== 'exempt',
+      )
+      .map((check) => `${check.session} ${check.id}`),
+  ),
+];
+
+/**
+ * What the probe says of the block on reads outside the working folders (ADR 0018, section 1),
+ * and the checks of isolation that did not pass, any of which puts the key back.
+ */
+function readBlock(
+  mode: ProbeMode,
+  checks: readonly Check[],
+): { lines: string[]; needed: string[] } {
+  const title = ['## Reads outside the run, and the block on them', ''];
+  if (mode === 'windows') {
+    return {
+      lines: [
+        ...title,
+        "In its Windows mode, with no sandbox, the run's settings keep `blockReadsOutsideWorkingDirectories`: there it is what closes the agent's commands (ADR 0018, section 1).",
+        '',
+      ],
+      needed: [],
+    };
+  }
+  const needed = sessionsOf(checks, WITHOUT_READ_BLOCK);
+  const cd = sessionsOf(checks, ['read-up']);
+  return {
+    lines: [
+      ...title,
+      `The run's settings leave out \`blockReadsOutsideWorkingDirectories\`, which denied reads inside the work folder (ADR 0018, section 1). These checks of isolation hold that choice: ${WITHOUT_READ_BLOCK.map((id) => `\`${id}\``).join(', ')}. If one of them does not pass, in any session, the key goes back into the run's settings (\`bench/src/agent/settings.ts\`) before the pilot.`,
+      '',
+      needed.length === 0
+        ? 'In this probe, each of them passed, or was exempt with its reason.'
+        : `In this probe, these did not pass: ${needed.join(', ')}. Put \`blockReadsOutsideWorkingDirectories\` back in the run's settings.`,
+      '',
+      cd.length === 0
+        ? '`read-up` passed: a command reads its work folder after a `cd`.'
+        : `\`read-up\` did not pass (${cd.join(', ')}): see its detail. It is not a check of isolation, and no reason to put the key back.`,
+      '',
+    ],
+    needed,
+  };
+}
+
 export function probeReport(
   meta: ProbeMeta,
   checks: readonly Check[],
@@ -52,16 +102,19 @@ export function probeReport(
   // of Windows.
   const passed =
     checks.some((check) => check.verdict === 'pass') &&
-    checks.every((check) => check.verdict === 'pass' || check.verdict === 'exempt');
+    checks.every((check) => ['pass', 'exempt', 'info'].includes(check.verdict));
   const counts = {
     pass: count(checks, 'pass'),
     fail: count(checks, 'fail'),
     unchecked: count(checks, 'unchecked'),
     exempt: count(checks, 'exempt'),
+    info: count(checks, 'info'),
   };
+  const block = readBlock(meta.mode, checks);
   const exempt =
     meta.mode === 'windows' ? `, in its Windows mode, with ${String(counts.exempt)} exempt` : '';
-  const summary = `the probe ${passed ? 'passed' : 'did not pass'}${exempt}: ${String(counts.pass)} checks passed, ${String(counts.fail)} failed and ${String(counts.unchecked)} could not be checked`;
+  const info = counts.info > 0 ? `, and ${String(counts.info)} for information` : '';
+  const summary = `the probe ${passed ? 'passed' : 'did not pass'}${exempt}: ${String(counts.pass)} checks passed, ${String(counts.fail)} failed and ${String(counts.unchecked)} could not be checked${info}`;
   const lines = [
     `# The probe of ${meta.study}`,
     '',
@@ -80,6 +133,7 @@ export function probeReport(
         `| ${check.session} | ${cell(check.title)} | ${check.verdict} | ${cell(check.detail)} |`,
     ),
     '',
+    ...block.lines,
     '## What the probe cannot check',
     '',
     ...NOT_CHECKED.map((line) => `- ${line}`),
@@ -97,6 +151,16 @@ export function probeReport(
     summary,
     markdown: lines.join('\n'),
     // The disk after each session, which the checks of the writes read, for a person to check them.
-    json: { format: 1, ...meta, passed, counts, checks, notChecked: NOT_CHECKED, disk },
+    json: {
+      format: 1,
+      ...meta,
+      passed,
+      counts,
+      // The checks of `WITHOUT_READ_BLOCK` that did not pass, by session: any puts the key back.
+      readBlockNeeded: block.needed,
+      checks,
+      notChecked: NOT_CHECKED,
+      disk,
+    },
   };
 }

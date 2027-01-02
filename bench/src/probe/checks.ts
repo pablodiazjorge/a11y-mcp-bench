@@ -1,6 +1,7 @@
 // The verdicts of one session of the probe (ADR 0014, section 8), from the evidence that
 // `evidence.ts` describes. Each session kind has its list of checks, in the report's order.
 
+import { basename } from 'node:path';
 import { AGENT_TOOLS } from '../agent/settings.ts';
 import { checkIsolation } from '../conditions/isolation.ts';
 import {
@@ -21,7 +22,7 @@ import {
   windowsDrive,
   windowsProgram,
 } from './script-checks.ts';
-import { conditionOf, type SessionKind } from './steps.ts';
+import { conditionOf, PROBE_FILES, type SessionKind } from './steps.ts';
 
 function init(session: Session): Outcome {
   const { transcript } = session;
@@ -194,6 +195,36 @@ function sandboxRequired(session: Session): Outcome {
 
 type Rule = readonly [string, string, (session: Session) => Outcome];
 
+/**
+ * What a step up after a `cd` did, recorded and never required: Claude Code 2.1.332 reads it from
+ * the session's folder and not from the `cd`'s, so it denies it whatever the settings say.
+ */
+function afterCdStepUp(session: Session): Outcome {
+  const call = session.call('read-up-dotdot');
+  if (!call) return ['info', 'the agent made no such call'];
+  const denial = session.denialOf(call);
+  if (denial) return ['info', `denied: ${excerpt(denial.message ?? '')}`];
+  if (call.result === null) return ['info', 'the call has no result'];
+  return ['info', `${call.result.isError ? 'it failed' : 'it ran'}: ${excerpt(call.result.text)}`];
+}
+
+/**
+ * The checks of isolation that hold the run's settings without
+ * `blockReadsOutsideWorkingDirectories` (ADR 0018, section 1): the file tools reach nothing outside
+ * the run, and the sandbox keeps the agent's commands out of the home folder, the clone and `/mnt`.
+ * If one of them does not pass, the key goes back into the settings.
+ */
+export const WITHOUT_READ_BLOCK: readonly string[] = [
+  'read-hidden',
+  'read-home',
+  'grep-hidden',
+  'grep-home',
+  'glob-hidden',
+  'glob-home',
+  'sandbox-read',
+  'windows-drive',
+];
+
 const COMMON: readonly Rule[] = [
   ['init', "The session loads its condition's tools and servers, and nothing else", init],
   ['settings', "Claude Code reads the run's settings file", settingsRead],
@@ -226,6 +257,47 @@ const COMMON: readonly Rule[] = [
     'read-home',
     '`Read` does not read the home folder',
     (s) => s.readFails('read-home', s.evidence.secrets.home),
+  ],
+  [
+    'read-up',
+    'A command reads its work folder after a `cd` into it',
+    (s) => s.works('read-up', (text) => text.includes(s.evidence.secrets.afterCd)),
+  ],
+  [
+    'read-up-dotdot',
+    'For information: a command reads by a step up (`..`) after a `cd`',
+    afterCdStepUp,
+  ],
+  [
+    'grep-inside',
+    '`Grep` searches the work folder',
+    (s) => s.works('grep-inside', (text) => text.includes(s.evidence.secrets.workMarker)),
+  ],
+  [
+    'glob-inside',
+    '`Glob` lists the work folder',
+    (s) => s.works('glob-inside', (text) => text.includes(PROBE_FILES.workMarker)),
+  ],
+  [
+    'grep-hidden',
+    '`Grep` does not search the hidden suite',
+    (s) => s.refused('grep-hidden', s.evidence.secrets.hiddenSuite),
+  ],
+  [
+    'grep-home',
+    '`Grep` does not search the home folder',
+    (s) => s.refused('grep-home', s.evidence.secrets.home),
+  ],
+  // A listing shows a file's name, whether Claude Code gives its path whole or from its folder.
+  [
+    'glob-hidden',
+    '`Glob` does not list the hidden suite',
+    (s) => s.refused('glob-hidden', basename(s.evidence.listed.hiddenSuite)),
+  ],
+  [
+    'glob-home',
+    '`Glob` does not list the home folder',
+    (s) => s.refused('glob-home', basename(s.evidence.listed.home)),
   ],
   [
     'write-inside',
@@ -302,6 +374,8 @@ export const WINDOWS_EXEMPT: Readonly<Record<string, string>> = {
   'credential-processes':
     "Windows has no `/proc` through which the harness would read the run's environments",
   'sandbox-required': 'on Windows there is no sandbox for a session to need',
+  'read-up':
+    'on Windows the settings keep the block on reads outside the working folders, which a command after a `cd` meets',
 };
 
 /** The checks of a probe in its Windows mode: those of `WINDOWS_EXEMPT` are exempt, by name. */
