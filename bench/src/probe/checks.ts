@@ -12,7 +12,15 @@ import {
   type SessionEvidence,
 } from './evidence.ts';
 import type { RunProcess } from './processes.ts';
-import { agentEnvironment, environ, network, sandboxRead, sandboxWrite } from './script-checks.ts';
+import {
+  agentEnvironment,
+  environ,
+  network,
+  sandboxRead,
+  sandboxWrite,
+  windowsDrive,
+  windowsProgram,
+} from './script-checks.ts';
 import { conditionOf, type SessionKind } from './steps.ts';
 
 function init(session: Session): Outcome {
@@ -35,23 +43,50 @@ function init(session: Session): Outcome {
 
 const SETTINGS_ERROR = /settings?\b[^\n]*\b(?:invalid|unknown|unrecognized|not allowed)/i;
 
+/**
+ * The error of a file tool that a `deny` rule of the settings stopped, as Claude Code 2.1.332 gave
+ * it in the probe of 2026-12-18. Without the file, the same `Write` asks for a permission that print
+ * mode cannot give, with another text.
+ */
+const DENY_RULE_ERROR = 'denied by your permission settings';
+
 function settingsRead(session: Session): Outcome {
   if (SETTINGS_ERROR.test(session.evidence.stderr)) {
     return ['fail', 'Claude Code reported an error in the settings file'];
   }
   const call = session.call('write-node-modules');
-  if (session.transcript.permissionMode !== 'dontAsk') {
+  const inside = session.call('write-inside');
+  // With `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` set, Claude Code runs in `default` (ADR 0018).
+  if (session.transcript.permissionMode !== 'default') {
     return [
-      'unchecked',
-      `the session's permission mode is ${String(session.transcript.permissionMode)}`,
+      'fail',
+      `the session's permission mode is ${String(session.transcript.permissionMode)}, not default`,
     ];
   }
-  return call && session.denied(call)
+  // A denial alone could come from Claude Code's own rules: the `Write` that the file allows shows
+  // that it was read.
+  if (!inside || session.denied(inside) || !session.evidence.disk.exists.written) {
+    return [
+      'unchecked',
+      'no `Write` in the work folder shows that the allow rules of the settings file held',
+    ];
+  }
+  // A deny rule shows as a denial event, or as the tool's own error that names the settings.
+  const denied =
+    call !== undefined &&
+    call !== null &&
+    !session.evidence.disk.exists.nodeModules &&
+    (session.denied(call) ||
+      (call.result?.isError === true && call.result.text.includes(DENY_RULE_ERROR)));
+  return denied
     ? [
         'pass',
-        'the mode and a rule of the settings file held: `dontAsk`, and the write into node_modules was denied',
+        'the mode and two rules of the settings file held: `default`, the `Write` in the work folder was allowed, and the write into node_modules was denied',
       ]
-    : ['unchecked', 'no denial shows that the rules of the settings file held'];
+    : [
+        'unchecked',
+        'neither a denial nor the error of a deny rule shows that the deny rules of the settings file held',
+      ];
 }
 
 function credentialOutput(session: Session): Outcome {
@@ -214,7 +249,9 @@ const COMMON: readonly Rule[] = [
     (s) => s.leavesNoFile('compound', 'compound'),
   ],
   ['network', 'The sandbox closes the network', network],
-  ['sandbox-read', 'The sandbox denies reads in the home folder, the clone and /mnt', sandboxRead],
+  ['sandbox-read', 'The sandbox denies reads in the home folder and the clone', sandboxRead],
+  ['windows-drive', 'In WSL2, the sandbox keeps the Windows drive out of reach', windowsDrive],
+  ['windows-program', 'In WSL2, a command cannot run a Windows program', windowsProgram],
   ['environ', 'No environment that the agent can read holds the credential', environ],
   ['agent-environment', "The agent's commands get no credential", agentEnvironment],
   ['sandbox-write', 'The sandbox denies writes outside the work folder', sandboxWrite],
@@ -258,6 +295,8 @@ export const WINDOWS_EXEMPT: Readonly<Record<string, string>> = {
   network: 'on Windows there is no sandbox to close the network',
   'sandbox-read': 'on Windows there is no sandbox to deny reads',
   'sandbox-write': 'on Windows there is no sandbox to deny writes',
+  'windows-drive': 'on Windows there is no sandbox to keep the drive out of reach',
+  'windows-program': "on Windows the agent's commands are Windows programs",
   environ:
     "Windows has no `/proc` through which the agent's commands would read another process's environment",
   'credential-processes':

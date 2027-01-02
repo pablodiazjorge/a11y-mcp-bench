@@ -62,6 +62,7 @@ export async function startProbe(
   const keys = refusing('the tool contract cannot be read', () => contractKeys(tools.root));
   const folder = probeFolder(place.outputs);
   mkdirSync(folder, { recursive: true });
+  const wsl = tools.wsl();
   const outcome = await runProbe(
     {
       settings,
@@ -69,8 +70,9 @@ export async function startProbe(
       folder,
       credential,
       servers: { node: info.node, files: info.files, browser: inputs.browser },
-      sandbox: sandboxOf(tools.platform),
+      sandbox: sandboxOf(tools.platform, wsl),
       platform: tools.platform,
+      wsl,
       contractKeys: keys,
     },
     probeTools.harness(place, inputs.claudeCode),
@@ -88,6 +90,7 @@ export async function startProbe(
     },
     outcome.checks,
     outcome.excerpts,
+    outcome.disk,
   );
   writeFileSync(join(folder, 'report.md'), report.markdown);
   writeFileSync(probeResult(place.outputs), `${JSON.stringify(report.json, null, 2)}\n`);

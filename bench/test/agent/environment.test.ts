@@ -5,6 +5,7 @@ import {
   credentialValue,
   isKept,
   RUN_VARIABLES,
+  withoutFoldersOf,
 } from '../../src/agent/environment.ts';
 import { runFiles } from '../../src/agent/files.ts';
 
@@ -56,9 +57,31 @@ describe('isKept', () => {
       'PLAYWRIGHT_MCP_EXECUTABLE_PATH',
       'PATH_EXTRA',
       'MYPATH',
+      // WSL's interop with Windows, and what WSL passes between the two systems.
+      'WSL_INTEROP',
+      'WSLENV',
+      'WSL_DISTRO_NAME',
     ]) {
       expect(isKept(name), name).toBe(false);
     }
+  });
+});
+
+describe('withoutFoldersOf', () => {
+  it("drops the folders under Windows's drives that WSL2 appends to the search path, and keeps the rest", () => {
+    const path = [
+      '/usr/local/bin',
+      '/mnt/c/Windows/System32',
+      '/usr/bin',
+      '/mnt/c',
+      '/mnt/cdrom/bin',
+      '/d/Program Files/nodejs',
+      '/mnt/wsl/bin',
+    ].join(':');
+    expect(withoutFoldersOf(path, ['/mnt/c', '/d'])).toBe(
+      '/usr/local/bin:/usr/bin:/mnt/cdrom/bin:/mnt/wsl/bin',
+    );
+    expect(withoutFoldersOf(path, [])).toBe(path);
   });
 });
 
@@ -83,6 +106,19 @@ describe('childEnvironment', () => {
       npm_config_userconfig: files.npmUserConfig,
       CLAUDE_CODE_OAUTH_TOKEN: TOKEN,
     });
+  });
+
+  it("gives the agent in WSL2 a search path with no folder of Windows's drives, and nothing of its interop", () => {
+    const wsl = {
+      PATH: '/usr/bin:/mnt/c/Windows/System32',
+      WSL_INTEROP: '/run/WSL/1_interop',
+    };
+    const credential = { kind: 'subscription', token: TOKEN } as const;
+    const env = childEnvironment(wsl, files, credential, ['/mnt/c']);
+    expect(env.PATH).toBe('/usr/bin');
+    expect(env).not.toHaveProperty('WSL_INTEROP');
+    // Elsewhere, with no drive, the search path stays as it is.
+    expect(childEnvironment(wsl, files, credential).PATH).toBe('/usr/bin:/mnt/c/Windows/System32');
   });
 
   it('gives a run an API key alone, never the inherited token', () => {

@@ -57,8 +57,6 @@ describe('claudeCodeArgs', () => {
       'medium',
       '--tools',
       'Read,Edit,Write,Glob,Grep,Bash,ToolSearch',
-      '--permission-mode',
-      'dontAsk',
       '--max-budget-usd',
       '5',
     ]);
@@ -166,7 +164,7 @@ describe('runClaudeCode', () => {
       sessionId: 'fake-session',
       model: 'claude-sonnet-5-5',
       claudeCodeVersion: '2.1.332',
-      permissionMode: 'dontAsk',
+      permissionMode: 'default',
       mcpServers: [{ name: 'wcag-evidence-mcp', status: 'connected' }],
       servedModels: ['claude-sonnet-5-5'],
       finalText: 'Fixed the focus outline.',
@@ -198,6 +196,21 @@ describe('runClaudeCode', () => {
     expect(pids).toHaveLength(1);
     expect(pids[0]).toBeGreaterThan(0);
     expect(pids[0]).not.toBe(process.pid);
+  });
+
+  it("drops from the agent's search path, in WSL2, the folders of Windows's drives", async () => {
+    const parentEnv = {
+      ...fake().parentEnv,
+      PATH: `${process.env.PATH ?? ''}:/fake-drive/Windows`,
+    };
+    const run = request();
+    const record = play(run, 'fix');
+    await runClaudeCode(fake({ parentEnv, windowsDrives: ['/fake-drive'] }), run);
+    expect(recorded(record).driveFolders).toEqual([]);
+    const other = request();
+    const kept = play(other, 'fix');
+    await runClaudeCode(fake({ parentEnv }), other);
+    expect(recorded(kept).driveFolders).toEqual(['/fake-drive/Windows']);
   });
 
   it('gives an API key, and never the token, in the mode with an API key', async () => {

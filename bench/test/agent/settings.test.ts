@@ -25,7 +25,6 @@ describe('runSettings', () => {
         allow: [...APP_COMMANDS.map((command) => `Bash(${command})`), 'Edit(./**)', 'Write(./**)'],
         deny: ['Edit(./node_modules/**)', 'Write(./node_modules/**)'],
         additionalDirectories: [join(files.configDir, 'projects'), reports],
-        defaultMode: 'dontAsk',
         blockReadsOutsideWorkingDirectories: true,
       },
       autoMemoryEnabled: false,
@@ -60,6 +59,22 @@ describe('runSettings', () => {
         allowWrite: [join(runDir, 'npm-cache')],
       },
     });
+  });
+
+  it('allows each server of the condition whole, and refuses a name that is not one', () => {
+    const settings = runSettings({ workDir, files, sandbox: null, servers: ['wcag-evidence-mcp'] });
+    expect(settings.permissions.allow.filter((rule) => rule.startsWith('mcp__'))).toEqual([
+      'mcp__wcag-evidence-mcp',
+    ]);
+    expect(runSettings({ workDir, files, sandbox: null }).permissions.allow.join()).not.toContain(
+      'mcp__',
+    );
+    expect(() => runSettings({ workDir, files, sandbox: null, servers: ['a b'] })).toThrow(
+      /Not a server's name/,
+    );
+    expect(() => runSettings({ workDir, files, sandbox: null, servers: ['x)'] })).toThrow(
+      /Not a server's name/,
+    );
   });
 
   it('refuses a folder that is not absolute', () => {

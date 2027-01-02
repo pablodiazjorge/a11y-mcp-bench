@@ -76,8 +76,8 @@ export function claudeCodeArgs(request: AgentRunRequest, files: RunFiles): strin
     request.effort,
     '--tools',
     request.tools.join(','),
-    '--permission-mode',
-    'dontAsk',
+    // No `--permission-mode`: with `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` set, Claude Code runs in
+    // `default` whatever it is asked, and in print mode that denies what no rule allows (ADR 0018).
     '--max-budget-usd',
     String(request.maxBudgetUsd),
   ];
@@ -217,6 +217,8 @@ export interface ClaudeCodeOptions {
   readonly executable: string;
   /** The harness's environment, which the run's is made from; this process's by default. */
   readonly parentEnv?: NodeJS.ProcessEnv;
+  /** In WSL2, Windows's drives, whose folders the agent's search path loses (ADR 0018). */
+  readonly windowsDrives?: readonly string[];
   readonly platform?: NodeJS.Platform;
   /** How long to wait for the output to close after a kill at the time cap. */
   readonly graceMs?: number;
@@ -245,7 +247,12 @@ export async function runClaudeCode(
     command,
     args,
     cwd: request.workDir,
-    env: childEnvironment(options.parentEnv ?? process.env, files, request.credential),
+    env: childEnvironment(
+      options.parentEnv ?? process.env,
+      files,
+      request.credential,
+      options.windowsDrives ?? [],
+    ),
     prompt: request.prompt,
     timeoutMs: request.timeoutMs,
     files,

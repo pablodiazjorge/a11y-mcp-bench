@@ -104,6 +104,7 @@ export interface Recorded {
   envNames: string[];
   env: Record<string, string | undefined>;
   configDirFiles: string[];
+  driveFolders: string[];
   settings: unknown;
 }
 

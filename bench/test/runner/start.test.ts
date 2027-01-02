@@ -188,6 +188,25 @@ describe('startStudy', () => {
     ).rejects.toThrow('no defect of kind pilot');
   });
 
+  it('denies, in WSL2, its mounts, its drives and its sockets by name in the sandbox of every run', async () => {
+    const agent = fakeAgent();
+    const { tools: value, home } = tools({
+      wsl: () => ({ drives: ['/mnt/c'], underMnt: ['/mnt/c', '/mnt/wsl'] }),
+      harness: () => harness(agent).harness,
+    });
+    await startStudy(value, SETTINGS, join(home, 'out'), credentialIn(home));
+    expect(agent.requests.length).toBeGreaterThan(0);
+    for (const request of agent.requests) {
+      expect(request.settings.sandbox?.filesystem.denyRead).toEqual([
+        '~/',
+        '/mnt',
+        '/mnt/c',
+        '/mnt/wsl',
+        '/run/WSL',
+      ]);
+    }
+  });
+
   it('runs a study without a sandbox on Windows, and says so', async () => {
     const { tools: value, done, home } = tools({ platform: 'win32' });
     const end = await startStudy(value, SETTINGS, join(home, 'out'), credentialIn(home));

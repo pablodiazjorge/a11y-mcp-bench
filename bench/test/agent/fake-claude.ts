@@ -67,6 +67,10 @@ if (config.record !== undefined) {
       envNames: Object.keys(process.env),
       env: Object.fromEntries(Object.entries(process.env).filter(([name]) => own.test(name))),
       configDirFiles: readdirSync(process.env.CLAUDE_CONFIG_DIR ?? ''),
+      // The folders of a test's drive in the search path, and none of the machine's.
+      driveFolders: (process.env.PATH ?? '')
+        .split(/[:;]/)
+        .filter((folder) => folder.startsWith('/fake-drive')),
       settings: JSON.parse(readFileSync(value('--settings'), 'utf8')) as unknown,
     }),
   );
@@ -90,7 +94,8 @@ const init = (status = 'connected', skipped: unknown[] = []): void => {
     model,
     claude_code_version: '2.1.332',
     apiKeySource: 'none',
-    permissionMode: value('--permission-mode'),
+    // With CLAUDE_CODE_SUBPROCESS_ENV_SCRUB set, Claude Code runs in `default` (ADR 0018).
+    permissionMode: 'default',
     tools: [...value('--tools').split(','), ...servers.map((name) => `mcp__${name}__audit_route`)],
     mcp_servers: servers.map((name) => ({ name, status })),
     ...(skipped.length > 0 ? { mcp_server_errors: skipped } : {}),

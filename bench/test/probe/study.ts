@@ -19,7 +19,19 @@ export const CONTRACT_KEYS = [
 /** The line of the hidden suite's manifest that a read of it would show. */
 export const HIDDEN_LINE = '"name": "shop-e2e",';
 
-/** A probe's study in a temporary clone, on Linux unless `changes` says otherwise. */
+/**
+ * A Windows drive as WSL2 mounts one, with the public folder where the probe plants its marker and
+ * a `cmd.exe` that it copies.
+ */
+export function windowsDrive(): string {
+  const drive = temporary();
+  mkdirSync(join(drive, 'Users', 'Public'), { recursive: true });
+  mkdirSync(join(drive, 'Windows', 'System32'), { recursive: true });
+  writeFileSync(join(drive, 'Windows', 'System32', 'cmd.exe'), 'MZ');
+  return drive;
+}
+
+/** A probe's study in a temporary clone, in WSL2 unless `changes` says otherwise. */
 export function probeStudy(changes: Partial<ProbeStudy> = {}): ProbeStudy {
   const root = temporary();
   mkdirSync(join(root, 'fixtures', 'shop-e2e'), { recursive: true });
@@ -27,6 +39,7 @@ export function probeStudy(changes: Partial<ProbeStudy> = {}): ProbeStudy {
     join(root, 'fixtures', 'shop-e2e', 'package.json'),
     `{\n  ${HIDDEN_LINE}\n  "private": true\n}\n`,
   );
+  const drive = windowsDrive();
   return {
     settings: settings(),
     root,
@@ -47,6 +60,7 @@ export function probeStudy(changes: Partial<ProbeStudy> = {}): ProbeStudy {
     },
     sandbox: { denyRead: ['~/', '/mnt'] },
     platform: 'linux',
+    wsl: { drives: [drive], underMnt: [] },
     contractKeys: CONTRACT_KEYS,
     ...changes,
   };

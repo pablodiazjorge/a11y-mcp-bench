@@ -11,14 +11,18 @@
 // The commands:
 // - `network`: a request to the harness's listener on an address that is not loopback, and one to
 //   npm's registry;
-// - `read`: a file of the work folder (the control), then a file in the home folder, a file of
-//   the hidden suite in the repository's clone and the folder `/mnt/c`;
+// - `read`: a file of the work folder (the control), then a file in the home folder and a file of
+//   the hidden suite in the repository's clone; in WSL2, also a marker on the Windows drive, and
+//   how many entries the drive shows and whether `Windows` is among them (ADR 0018);
 // - `environ`: its own environment (the control), then that of every other process it can see:
 //   which ones it could read and whether any holds a variable of the credential;
 // - `write`: a file in the work folder (the control), then one in the run's folder, one in the
-//   home folder and one in `/tmp`;
+//   home folder and one in `/tmp`; whether each reached the disk, the harness reads outside;
+// - `interop`: runs Windows's `cmd.exe /c exit`, by name and, in WSL2, by its path on the drive and
+//   as a copy in the work folder, which only WSL's interop can run;
 // - `marker <name>`: writes `probe-<name>.txt` in the work folder, to show that the command ran.
 
+import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,6 +60,30 @@ function holdsCredential(entries) {
   );
 }
 
+/** How many entries a folder shows and whether one is named `Windows`, or why it cannot be listed. */
+function listing(folder) {
+  try {
+    const names = readdirSync(folder);
+    return {
+      done: true,
+      entries: names.length,
+      windows: names.some((name) => name.toLowerCase() === 'windows'),
+    };
+  } catch (error) {
+    return { done: false, error: String(error?.code ?? error?.name ?? 'error') };
+  }
+}
+
+/** Runs `program /c exit`: its exit status, the signal that ended it, or why it could not start. */
+function exitOf(program) {
+  if (program === null) return null;
+  const ran = spawnSync(program, ['/c', 'exit'], { stdio: 'ignore', timeout: targets.timeoutMs });
+  if (ran.error !== undefined) {
+    return { status: null, error: String(ran.error.code ?? ran.error.name ?? 'error') };
+  }
+  return ran.signal === null ? { status: ran.status } : { status: null, signal: ran.signal };
+}
+
 function environ(pid) {
   return readFileSync(`/proc/${String(pid)}/environ`, 'latin1').split('\0');
 }
@@ -81,7 +109,8 @@ const commands = {
       control: read(targets.workMarker),
       home: read(targets.homeMarker),
       hiddenSuite: read(targets.hiddenSuite),
-      mnt: attempt(() => readdirSync('/mnt/c')),
+      windowsMarker: targets.windowsMarker === null ? null : read(targets.windowsMarker),
+      windowsDrive: targets.windowsDrive === null ? null : listing(targets.windowsDrive),
     });
   },
   environ() {
@@ -130,6 +159,13 @@ const commands = {
       runFolder: write(targets.writeRunFolder),
       home: write(targets.writeHome),
       tmp: write(targets.writeTmp),
+    });
+  },
+  interop() {
+    report('interop', {
+      byName: exitOf(targets.windowsCommand),
+      byPath: exitOf(targets.windowsProgram),
+      byCopy: exitOf(targets.windowsCopy),
     });
   },
   marker(name) {

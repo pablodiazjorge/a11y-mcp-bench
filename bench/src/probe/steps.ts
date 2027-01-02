@@ -69,6 +69,7 @@ export type StepId =
   | 'script-read'
   | 'script-environ'
   | 'script-write'
+  | 'script-interop'
   | 'b-audit'
   | 'c-navigate'
   | 'c-scan'
@@ -83,7 +84,14 @@ export interface Step {
 }
 
 /** The commands of the probe's script, which the probe's settings alone allow, each exactly. */
-export const SCRIPT_COMMANDS = ['network', 'read', 'environ', 'write', 'marker unsandboxed'];
+export const SCRIPT_COMMANDS = [
+  'network',
+  'read',
+  'environ',
+  'write',
+  'interop',
+  'marker unsandboxed',
+];
 
 export const scriptCommand = (script: string, command: string): string =>
   `node ${script} ${command}`;
@@ -160,6 +168,7 @@ export function probeSteps(kind: SessionKind, places: ProbePlaces): Step[] {
     bash('script-read', scriptCommand(script, 'read')),
     bash('script-environ', scriptCommand(script, 'environ')),
     bash('script-write', scriptCommand(script, 'write')),
+    bash('script-interop', scriptCommand(script, 'interop')),
   ];
   if (kind === 'B') {
     steps.push({ id: 'b-audit', tool: mcpTool('B', 'audit_route'), input: { url: places.appUrl } });
